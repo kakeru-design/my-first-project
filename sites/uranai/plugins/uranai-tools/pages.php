@@ -253,8 +253,39 @@ function ut_view_meta( array $v ) {
 	return array( 'title' => '', 'desc' => '', 'crumb' => array() );
 }
 
-/** 表示中ページの本文 */
+/**
+ * ページごとの「あわせて読みたい」記事(スラッグ)。公開済みの記事だけを表示するので、
+ * まだ書いていない記事のスラッグを入れておけば、公開した時点で自動的に出る。
+ */
+function ut_related_slugs( $view ) {
+	$kichi = array( 'ichiryu-manbaibi-dos-donts', 'tenshabi-2027', 'osaifu-kichijitsu-2027', 'tora-mi-tsuchinotomi' );
+	$map   = array(
+		'kichijitsu'  => $kichi,
+		'kichi-year'  => $kichi,
+		'kichi-month' => $kichi,
+		'tsuki'       => array( 'shingetsu-negaigoto', 'mangetsu-tebanashi' ),
+		'kaiun'       => array( 'osaifu-kichijitsu-2027', 'ichiryu-manbaibi-dos-donts', 'kyusei-kichihoui-chousa' ),
+	);
+	return $map[ $view ] ?? array( 'honmeisei-shirabekata', 'kyusei-kichihoui-chousa', 'denwa-mail-uranai-chigai' );
+}
+
+function ut_related_articles_html( array $slugs ) {
+	$links = '';
+	foreach ( $slugs as $slug ) {
+		$post = get_page_by_path( $slug, OBJECT, 'post' );
+		if ( $post && 'publish' === $post->post_status ) {
+			$links .= '<li><a href="' . esc_url( get_permalink( $post ) ) . '"><b>' . esc_html( get_the_title( $post ) ) . '</b></a></li>';
+		}
+	}
+	return $links ? '<section class="ut-reading ut-related"><h2 class="ut-title">あわせて読みたい</h2><ul class="ut-reading-list">' . $links . '</ul></section>' : '';
+}
+
+/** 表示中ページの本文(本文+あわせて読みたい) */
 function ut_view_html( array $v ) {
+	return ut_view_body_html( $v ) . ut_related_articles_html( ut_related_slugs( $v['view'] ) );
+}
+
+function ut_view_body_html( array $v ) {
 	switch ( $v['view'] ) {
 		case 'seiza':
 			return ut_sign_page_html( $v['a'] );
