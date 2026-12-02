@@ -12,13 +12,16 @@
  *   /kichijitsu/          開運日・吉日カレンダー
  *   /kichijitsu/{年}/     年別の吉日一覧(昨年〜来年)
  *   /kichijitsu/{年}/{月}/ 月別の吉日
+ *   /unsei/{年}/          年間の運勢(一覧)
+ *   /unsei/{年}/{キー}/   12星座・九星ごとの年間の運勢(nenun.php)
  */
 
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/content.php';
+require_once __DIR__ . '/nenun.php';
 
-const UT_REWRITE_VERSION = '5';
+const UT_REWRITE_VERSION = '6';
 
 add_action(
 	'init',
@@ -32,6 +35,8 @@ add_action(
 		add_rewrite_rule( '^tsuki/?$', 'index.php?ut_view=tsuki', 'top' );
 		add_rewrite_rule( '^kaiun/?$', 'index.php?ut_view=kaiun', 'top' );
 		add_rewrite_rule( '^kichijitsu/?$', 'index.php?ut_view=kichijitsu', 'top' );
+		add_rewrite_rule( '^unsei/([0-9]{4})/?$', 'index.php?ut_view=unsei&ut_a=$matches[1]', 'top' );
+		add_rewrite_rule( '^unsei/([0-9]{4})/([a-z]+)/?$', 'index.php?ut_view=unsei&ut_a=$matches[1]&ut_b=$matches[2]', 'top' );
 		add_rewrite_rule( '^kichijitsu/([0-9]{4})/?$', 'index.php?ut_view=kichijitsu&ut_a=$matches[1]', 'top' );
 		add_rewrite_rule( '^kichijitsu/([0-9]{4})/([0-9]{1,2})/?$', 'index.php?ut_view=kichijitsu&ut_a=$matches[1]&ut_b=$matches[2]', 'top' );
 		// プラグインを入れ替えたとき(有効化フックが走らない)にも一度だけ反映する
@@ -76,6 +81,9 @@ function ut_view() {
 		$cache = ut_birthday_valid( $a, $b ) && ltrim( $a, '0' ) === $a && ltrim( $b, '0' ) === $b
 			? array( 'view' => 'tanjobi', 'a' => (int) $a, 'b' => (int) $b )
 			: array( 'view' => '404' );
+	} elseif ( 'unsei' === $view ) {
+		$ok    = in_array( (int) $a, ut_nenun_years(), true ) && ( '' === $b || ut_nenun( (int) $a, $b ) );
+		$cache = ! $ok ? array( 'view' => '404' ) : ( '' === $b ? array( 'view' => 'nenun-index', 'a' => (int) $a ) : array( 'view' => 'nenun', 'a' => (int) $a, 'b' => $b ) );
 	} elseif ( 'kichijitsu' === $view && '' !== $a ) {
 		$ok = in_array( (int) $a, ut_kichi_years(), true ) && ( '' === $b || ( ctype_digit( $b ) && ltrim( $b, '0' ) === $b && (int) $b >= 1 && (int) $b <= 12 ) );
 		$cache = ! $ok ? array( 'view' => '404' ) : ( '' === $b ? array( 'view' => 'kichi-year', 'a' => (int) $a ) : array( 'view' => 'kichi-month', 'a' => (int) $a, 'b' => (int) $b ) );
@@ -106,6 +114,10 @@ function ut_view_url( array $v ) {
 			return ut_birthday_url( $v['a'], $v['b'] );
 		case 'tanjobi-index':
 			return home_url( '/tanjobi/' );
+		case 'nenun-index':
+			return ut_nenun_url( $v['a'] );
+		case 'nenun':
+			return ut_nenun_url( $v['a'], $v['b'] );
 		case 'kichi-year':
 			return ut_kichi_year_url( $v['a'] );
 		case 'kichi-month':
@@ -219,6 +231,20 @@ function ut_view_meta( array $v ) {
 				'desc'  => '一粒万倍日・天赦日・寅の日・巳の日など、縁起の良い日を自動で計算。' . ( $next ? '次の一粒万倍日は' . ut_md_w( $next ) . '。' : '' ) . 'それぞれの意味と、この日にいいことも紹介します。',
 				'crumb' => array( array( '', '開運日・吉日カレンダー' ) ),
 			);
+		case 'nenun-index':
+			return array(
+				'title' => $v['a'] . '年の運勢|12星座・九星気学でみる1年',
+				'desc'  => $v['a'] . '年の運勢を12星座と九星気学(一白水星〜九紫火星)の両方から。総合運・恋愛運・仕事運・金運と、運気が上がりやすい月、ラッキーカラーを紹介します。',
+				'crumb' => array( array( '', $v['a'] . '年の運勢' ) ),
+			);
+		case 'nenun':
+			$n  = ut_nenun_name( $v['b'] );
+			$nd = ut_nenun( $v['a'], $v['b'] );
+			return array(
+				'title' => $n . 'の' . $v['a'] . '年の運勢|恋愛・仕事・金運と運気が上がる月',
+				'desc'  => $n . 'の' . $v['a'] . '年の運勢は「' . ( $nd['keyword'] ?? '' ) . '」。総合運・恋愛運・仕事運・金運と、運気が上がりやすい月、ラッキーカラー・アイテムを紹介します。',
+				'crumb' => array( array( ut_nenun_url( $v['a'] ), $v['a'] . '年の運勢' ), array( '', $n ) ),
+			);
 		case 'kichi-year':
 			$y    = $v['a'];
 			$by   = ut_kichi_by_type( ut_kichi_period( $y ) );
@@ -265,6 +291,8 @@ function ut_related_slugs( $view ) {
 		'kichi-month' => $kichi,
 		'tsuki'       => array( 'shingetsu-negaigoto', 'mangetsu-tebanashi' ),
 		'kaiun'       => array( 'osaifu-kichijitsu-2027', 'ichiryu-manbaibi-dos-donts', 'kyusei-kichihoui-chousa' ),
+		'nenun'       => array( 'honmeisei-shirabekata', 'tenshabi-2027', 'osaifu-kichijitsu-2027' ),
+		'nenun-index' => array( 'honmeisei-shirabekata', 'tenshabi-2027', 'osaifu-kichijitsu-2027' ),
 	);
 	return $map[ $view ] ?? array( 'honmeisei-shirabekata', 'kyusei-kichihoui-chousa', 'denwa-mail-uranai-chigai' );
 }
@@ -305,6 +333,10 @@ function ut_view_body_html( array $v ) {
 			return ut_kaiun_page_html();
 		case 'kichijitsu':
 			return ut_kichijitsu_page_html();
+		case 'nenun-index':
+			return ut_nenun_index_html( $v['a'] );
+		case 'nenun':
+			return ut_nenun_page_html( $v['a'], $v['b'] );
 		case 'kichi-year':
 			return ut_kichi_year_html( $v['a'] );
 		case 'kichi-month':
@@ -378,6 +410,11 @@ function ut_sign_page_html( $key ) {
 	}
 	$out .= '</nav><p class="ut-more"><a href="' . esc_url( home_url( '/' ) ) . '#zodiac-ranking">今日の12星座ランキングを見る ›</a></p></section>';
 
+	foreach ( ut_nenun_years() as $ny ) {
+		if ( ut_nenun( $ny, $key ) ) {
+			$out .= '<p class="ut-more"><a href="' . esc_url( ut_nenun_url( $ny, $key ) ) . '">' . esc_html( $d['name'] . 'の' . $ny . '年の運勢を見る' ) . ' ›</a></p>';
+		}
+	}
 	$out .= '<p class="ut-more"><a href="' . esc_url( home_url( '/kaiun/' ) ) . '#kaiun-signs">' . esc_html( $d['name'] ) . 'のラッキーアイテム・開運グッズを見る ›</a></p>';
 
 	$out .= '<section class="ut-sign-cta"><h2 class="ut-title">生年月日で、もっとくわしく</h2><p>九星気学の診断では、生年月日からあなたの本命星・今日の運勢・今月の吉方位がわかります。</p>';
@@ -394,6 +431,7 @@ function ut_sign_page_html( $key ) {
 /** プラグインが用意する全ページのURL */
 function ut_all_view_urls() {
 	$urls = array( home_url( '/shukan/' ), home_url( '/tsuki/' ), home_url( '/aisho/' ), home_url( '/tanjobi/' ), home_url( '/kaiun/' ), home_url( '/kichijitsu/' ) );
+	$urls = array_merge( $urls, ut_nenun_urls() );
 	foreach ( array_slice( ut_kichi_years(), 1 ) as $y ) {
 		$urls[] = ut_kichi_year_url( $y );
 		for ( $m = 1; $m <= 12; $m++ ) {

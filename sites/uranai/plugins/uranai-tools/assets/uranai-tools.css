@@ -262,3 +262,13 @@
 .ut-kichi-summary dl > div { display: block !important; text-align: center; padding: 10px 4px; border: 1px solid var(--c-border, #ddd); border-radius: var(--radius, 10px); }
 .ut-kichi-summary dt { font-size: .78rem; margin: 0; }
 .ut-kichi-summary dd { margin: 2px 0 0; font-weight: 700; font-size: 1.1rem; }
+
+/* 年間の運勢 */
+.ut-nenun-keyword { display: inline-block; margin: 10px 0 0 !important; padding: 6px 16px; border-radius: 999px; background: rgb(243 211 107 / .15); border: 1px solid rgb(243 211 107 / .5); color: #f3d36b; font-weight: 700; }
+.ut-nenun-score { color: #c9a227; letter-spacing: 1px; margin-left: 4px; }
+.ut-nenun-score span { color: var(--c-border, #ddd); }
+.ut-nenun-months { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.ut-nenun-months li { display: flex; gap: 12px; align-items: baseline; padding: 10px 14px; border: 1px solid var(--c-border, #ddd); border-left: 4px solid #c9a227; border-radius: 8px; background: var(--c-bg, #fff); }
+.ut-nenun-months b { flex: none; min-width: 4.5em; color: #b8860b; }
+.ut-nenun-months span { font-size: .88rem; line-height: 1.6; }
+.ut-nenun-hint { background: var(--c-surface, #f3effa); border-radius: var(--radius, 10px); padding: 4px 18px 12px; }

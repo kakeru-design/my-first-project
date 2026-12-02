@@ -24,7 +24,7 @@
 shared/themes/affiliate-base/       共通の親テーマ(OGP・説明文・パンくず・カード等)        0.1.5
 shared/mu-plugins/affiliate-toolkit.php 共通プラグイン(PR表記・/go/リンク・ランキング・GA4・Amazon・問い合わせの迷惑メール対策)  0.3.1
 sites/uranai/themes/uranai-child/   運勢日和の子テーマ(affiliate-links.json に提携リンク)   0.1.5
-sites/uranai/plugins/uranai-tools/  運勢日和の機能すべて                                     0.8.2
+sites/uranai/plugins/uranai-tools/  運勢日和の機能すべて                                     0.9.0
 sites/adult/themes/adult-child/     ファンズピックの子テーマ(年齢確認ゲート・トップの並び)   0.1.4
 sites/adult/plugins/fanza-connector/ FANZA API連携(女優・作品・値下げ記録・グッズ・注目女優・女優別/ジャンル別ページ) 0.5.1
 scripts/build-zips.py               WordPressにアップロードするzipを dist/ に作る
@@ -46,6 +46,7 @@ docs/                               各種資料(下記)
 | `kaiun.php` / `kaiun-data.php` | 開運グッズ(Amazonリンク44品) |
 | `xpost.php` | 管理画面の「今日のSNS投稿文」(X・Threads・Instagram用、曜日ごとの紹介投稿、吉日・新月満月の告知) |
 | `eyecatch.php` / `eyecatch/{スラッグ}.jpg` | 記事のアイキャッチを自動設定(同じスラッグの記事があり、アイキャッチ未設定なら、管理画面を開いたときにメディア登録して設定)。画像はMuse作、1200×630 |
+| `nenun.php` / `nenun-data.php` | 年間の運勢 /unsei/{年}/{星座 or 九星}/。原稿は docs/nenun/{年}/{キー}.md(CC会社が執筆)→ `python3 scripts/build-nenun.py` で nenun-data.php を生成。九星の年盤・吉凶方位(歳破)・運気の高い月は計算。原稿がないページは出さない |
 | `data.php` | 文例(運勢文・ラッキーカラー/アイテム・九星・月詠灯のひとこと 等) |
 
 ### fanza-connector の主なファイル
