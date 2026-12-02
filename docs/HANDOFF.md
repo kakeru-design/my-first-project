@@ -21,10 +21,10 @@
 
 ## 2. リポジトリの構成
 ```
-shared/themes/affiliate-base/       共通の親テーマ(OGP・説明文・パンくず・カード等)        0.1.4
+shared/themes/affiliate-base/       共通の親テーマ(OGP・説明文・パンくず・カード等)        0.1.5
 shared/mu-plugins/affiliate-toolkit.php 共通プラグイン(PR表記・/go/リンク・ランキング・GA4・Amazon・問い合わせの迷惑メール対策)  0.3.1
 sites/uranai/themes/uranai-child/   運勢日和の子テーマ(affiliate-links.json に提携リンク)   0.1.5
-sites/uranai/plugins/uranai-tools/  運勢日和の機能すべて                                     0.8.0
+sites/uranai/plugins/uranai-tools/  運勢日和の機能すべて                                     0.8.2
 sites/adult/themes/adult-child/     ファンズピックの子テーマ(年齢確認ゲート・トップの並び)   0.1.4
 sites/adult/plugins/fanza-connector/ FANZA API連携(女優・作品・値下げ記録・グッズ・注目女優・女優別/ジャンル別ページ) 0.5.1
 scripts/build-zips.py               WordPressにアップロードするzipを dist/ に作る
@@ -41,10 +41,11 @@ docs/                               各種資料(下記)
 | `daily.php` | 今日のまとめ(ヒーロー)、星座ごとの詳しい運勢、新月満月(Meeus)、誕生日→星座、FAQ |
 | `moon.php` | 月齢・月相・輝面比・月のSVG・今月の満ち欠けカレンダー・上弦下弦 |
 | `kichijitsu.php` | 日の干支、一粒万倍日・天赦日・寅/巳/己巳/甲子の日、/kichijitsu/ ページ、年別 /kichijitsu/{年}/・月別 /kichijitsu/{年}/{月}/(昨年〜来年) |
-| `pages.php` | 独自ページの共通ルーター(/seiza/ /aisho/ /tanjobi/ /shukan/ /tsuki/ /kaiun/ /kichijitsu/)、タイトル・説明文・canonical・サイトマップ(488件) |
+| `pages.php` | 各ページ下の「あわせて読みたい」(ut_related_slugs に記事スラッグを登録。公開済みの記事だけ表示)。独自ページの共通ルーター(/seiza/ /aisho/ /tanjobi/ /shukan/ /tsuki/ /kaiun/ /kichijitsu/)、タイトル・説明文・canonical・サイトマップ(488件) |
 | `content.php` / `content-data.php` | 相性78・誕生日366・週間ランキング・新月満月一覧・読みもの |
 | `kaiun.php` / `kaiun-data.php` | 開運グッズ(Amazonリンク44品) |
 | `xpost.php` | 管理画面の「今日のSNS投稿文」(X・Threads・Instagram用、曜日ごとの紹介投稿、吉日・新月満月の告知) |
+| `eyecatch.php` / `eyecatch/{スラッグ}.jpg` | 記事のアイキャッチを自動設定(同じスラッグの記事があり、アイキャッチ未設定なら、管理画面を開いたときにメディア登録して設定)。画像はMuse作、1200×630 |
 | `data.php` | 文例(運勢文・ラッキーカラー/アイテム・九星・月詠灯のひとこと 等) |
 
 ### fanza-connector の主なファイル

@@ -1,0 +1,6 @@
+# WordPressに取り込み済みの記事(スラッグ)。scripts/build-articles-wxr.py はここにある記事を取り込みファイルに入れない(重複防止)。
+# 取り込みが終わったら、その記事のスラッグをここに足す。
+ichiryu-manbaibi-dos-donts
+denwa-mail-uranai-chigai
+kyusei-kichihoui-chousa
+fanza-sale-types-tips
