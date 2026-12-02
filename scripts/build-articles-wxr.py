@@ -7,6 +7,7 @@
 - 先頭の「# 見出し」が記事タイトル(本文からは除く)。
 - 最初の段落を抜粋(検索結果に出る説明文)にする。
 - スラッグはファイル名。カテゴリは SITES の category。
+- docs/articles/published.txt にあるスラッグ(取り込み済み)は入れない(WordPressのインポートは日付が違うと重複して作るため)。
 - 取り込むと「公開」状態になる。同じスラッグの記事がすでにあれば、WordPress は重複として飛ばす。
 """
 import datetime
@@ -41,7 +42,12 @@ def build(site):
     cat_slug, cat_name = conf["category"]
     now = datetime.datetime.now()
     items = []
-    for n, path in enumerate(sorted((ROOT / "docs/articles" / conf.get("dir", site)).glob("*.md")), start=1):
+    done = set()
+    pub = ROOT / "docs/articles/published.txt"
+    if pub.exists():
+        done = {l.strip() for l in pub.read_text().splitlines() if l.strip() and not l.startswith("#")}
+    paths = [p for p in sorted((ROOT / "docs/articles" / conf.get("dir", site)).glob("*.md")) if p.stem not in done]
+    for n, path in enumerate(paths, start=1):
         md = path.read_text()
         title = re.search(r"^#\s+(.+)$", md, re.M).group(1).strip()
         body = legal.md_to_html(md)
