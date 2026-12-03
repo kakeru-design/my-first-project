@@ -5,6 +5,7 @@
  *   /actress/{id}/   女優別のおすすめ作品・セール情報
  *   /genre/          ジャンルから探す(一覧)
  *   /genre/{id}/     ジャンル別のおすすめ作品・セール情報
+ *   /sale/           今日の値下げ・セール作品まとめ(価格の記録から毎日更新)
  *
  * ページを作る対象(サイトマップに載せる対象)は「登録簿」で管理する。
  *   - わたしのベスト5(設定 → FANZA連携)
@@ -14,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const FZ_REWRITE_VERSION = '1';
+const FZ_REWRITE_VERSION = '2';
 const FZ_REG_OPTION      = 'fz_registry';
 const FZ_REG_MAX         = 600;
 
@@ -135,6 +136,7 @@ add_action(
 		add_rewrite_rule( '^actress/?$', 'index.php?fz_view=actress', 'top' );
 		add_rewrite_rule( '^actress/([0-9]+)/?$', 'index.php?fz_view=actress&fz_id=$matches[1]', 'top' );
 		add_rewrite_rule( '^genre/?$', 'index.php?fz_view=genre', 'top' );
+		add_rewrite_rule( '^sale/?$', 'index.php?fz_view=sale', 'top' );
 		add_rewrite_rule( '^genre/([0-9]+)/?$', 'index.php?fz_view=genre&fz_id=$matches[1]', 'top' );
 		// プラグインを入れ替えたとき(有効化フックが走らない)にも一度だけ反映する
 		if ( get_option( 'fz_rewrite_version' ) !== FZ_REWRITE_VERSION ) {
@@ -162,6 +164,10 @@ function fz_view() {
 	}
 	if ( ! fz_is_configured() && null === apply_filters( 'pre_fz_api', null, 'ActressSearch', array() ) ) {
 		return $cache = array( 'view' => '404' );
+	}
+	if ( 'sale' === $view ) {
+		$snap = function_exists( 'fz_pt_snapshot' ) ? fz_pt_snapshot() : array( 'date' => null );
+		return $cache = $snap['date'] ? array( 'view' => 'sale', 'snap' => $snap ) : array( 'view' => '404' );
 	}
 	fz_registry_refresh();
 	$reg = fz_registry();
@@ -200,6 +206,8 @@ function fz_view_url( array $v ) {
 			return fz_genre_url( $v['id'] );
 		case 'genre-index':
 			return home_url( '/genre/' );
+		case 'sale':
+			return home_url( '/sale/' );
 		default:
 			return home_url( '/actress/' );
 	}
@@ -263,6 +271,14 @@ function fz_view_meta( array $v ) {
 				'desc'  => 'FANZAの「' . $name . '」ジャンルの作品を、人気順・新着順で紹介。いまセール中の作品や、このジャンルでよく見る女優もまとめてチェックできます。',
 				'crumb' => array( array( home_url( '/genre/' ), 'ジャンルから探す' ), array( '', $name ) ),
 			);
+		case 'sale':
+			$st = fz_sale_stats( $v['snap'] );
+			$md = wp_date( 'n月j日', strtotime( $v['snap']['date'] ) );
+			return array(
+				'title' => 'FANZAの今日の値下げ・セール作品まとめ(' . $md . '更新)',
+				'desc'  => $md . '更新。FANZAで前日より値下げされた作品' . $st['drops'] . '本、いまセール中の作品を割引率の高い順に、もうすぐセールが終わる作品もまとめました。毎朝自動で更新しています。',
+				'crumb' => array( array( '', '今日の値下げ・セール' ) ),
+			);
 		case 'genre-index':
 			return array(
 				'title' => 'ジャンルから探す|FANZA作品のジャンル一覧',
@@ -316,6 +332,8 @@ function fz_view_html( array $v ) {
 			return fz_genre_page_html( $v['id'], $v['data'] );
 		case 'genre-index':
 			return fz_genre_index_html();
+		case 'sale':
+			return fz_sale_page_html( $v['snap'] );
 		default:
 			return fz_actress_index_html();
 	}
@@ -612,7 +630,7 @@ add_shortcode( 'fanza_browse', 'fz_browse_html' );
 
 function fz_all_view_urls() {
 	$reg  = fz_registry();
-	$urls = array( home_url( '/actress/' ), home_url( '/genre/' ) );
+	$urls = array( home_url( '/sale/' ), home_url( '/actress/' ), home_url( '/genre/' ) );
 	foreach ( array_keys( $reg['actress'] ) as $id ) {
 		$urls[] = fz_actress_url( $id );
 	}
@@ -644,3 +662,63 @@ add_action(
 	},
 	20
 );
+
+/* ==================================================================
+ * /sale/ 今日の値下げ・セール
+ * ================================================================== */
+
+function fz_sale_stats( array $snap ) {
+	static $cache = null;
+	if ( null === $cache ) {
+		$cache = array(
+			'drops'  => count( fz_pt_drops( $snap['rows'], $snap['prev'] ) ),
+			'sale'   => count( fz_pt_discount_ranking( $snap['rows'] ) ),
+			'ending' => count( fz_pt_ending_soon( $snap['rows'], time() ) ),
+		);
+	}
+	return $cache;
+}
+
+function fz_sale_page_html( array $snap ) {
+	$md    = wp_date( 'n月j日', strtotime( $snap['date'] ) );
+	$st    = fz_sale_stats( $snap );
+	$now   = time();
+	$drops = array_slice( fz_pt_drops( $snap['rows'], $snap['prev'] ), 0, 40 );
+	$sale  = array_slice( fz_pt_discount_ranking( $snap['rows'] ), 0, 40 );
+	$end   = array_slice( fz_pt_ending_soon( $snap['rows'], $now ), 0, 24 );
+
+	$out  = '<article class="fz-profile fz-sale">';
+	$out .= '<header class="fz-profile-head"><div><h1 class="fz-profile-name">FANZAの今日の値下げ・セール</h1><p class="fz-profile-ruby">' . esc_html( $md ) . '更新(毎朝自動更新)</p></div></header>';
+	$out .= '<p class="fz-profile-lead">ファンズピックが毎朝記録しているFANZA作品の価格から、前日より値下げされた作品・いまセール中の作品・もうすぐセールが終わる作品をまとめました。価格は記録した時点のものです。購入前にFANZAの販売ページで最新の価格をご確認ください。</p>';
+	$out .= '<ul class="fz-sale-stats"><li><a href="#drops"><b>' . (int) $st['drops'] . '</b>本<span>前日より値下げ</span></a></li><li><a href="#sale"><b>' . (int) $st['sale'] . '</b>本<span>セール中</span></a></li><li><a href="#ending"><b>' . (int) $st['ending'] . '</b>本<span>終了日つきセール</span></a></li></ul>';
+
+	$section = function ( $id, $title, $sub, $rows, $badge ) {
+		if ( ! $rows ) {
+			return '';
+		}
+		$html = '<section class="fz-section" id="' . esc_attr( $id ) . '">' . fz_section_head_html( $title, $sub ) . '<div class="fz-items">';
+		foreach ( $rows as $i => $r ) {
+			$html .= fz_item_card_html( $r['item'], $badge( $r, $i ) );
+		}
+		return $html . '</div></section>';
+	};
+	$out .= $section(
+		'drops',
+		'前日より値下げされた作品',
+		'値下げ率の高い順',
+		$drops,
+		fn( $r ) => '<span class="fz-badge fz-badge-drop">' . esc_html( number_format( $r['drop'] ) ) . '円値下げ</span><span class="fz-badge fz-badge-prev">前回 ' . esc_html( number_format( $r['prev_price'] ) ) . '円</span>'
+	);
+	if ( ! $drops ) {
+		$out .= '<p class="fz-note" id="drops">今日は前日より値下げされた作品はありませんでした。いまセール中の作品は下にまとめています。</p>';
+	}
+	$out .= $section( 'sale', 'いまセール中の作品', '定価からの割引率が高い順', $sale, fn( $r, $i ) => '<span class="fz-badge fz-badge-rank">' . (int) ( $i + 1 ) . '位</span><span class="fz-badge fz-badge-drop">' . (int) $r['off'] . '%OFF</span>' );
+	$out .= $section( 'ending', 'もうすぐセール終了', '終わる前にチェック', $end, fn( $r ) => '<span class="fz-badge fz-badge-time">' . esc_html( fz_pt_remaining_label( $r['end_ts'], $now ) ) . '</span>' );
+
+	$guide = get_page_by_path( 'fanza-sale-types-tips', OBJECT, 'post' );
+	if ( $guide && 'publish' === $guide->post_status ) {
+		$out .= '<p class="fz-more-line"><a href="' . esc_url( get_permalink( $guide ) ) . '">FANZAのセールの種類と安く買うコツ ›</a></p>';
+	}
+	$out .= fz_browse_html();
+	return $out . '</article>';
+}
