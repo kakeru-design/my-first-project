@@ -25,8 +25,8 @@ shared/themes/affiliate-base/       共通の親テーマ(OGP・説明文・パ�
 shared/mu-plugins/affiliate-toolkit.php 共通プラグイン(PR表記・/go/リンク・ランキング・GA4・Amazon・問い合わせの迷惑メール対策)  0.3.1
 sites/uranai/themes/uranai-child/   運勢日和の子テーマ(affiliate-links.json に提携リンク)   0.1.5
 sites/uranai/plugins/uranai-tools/  運勢日和の機能すべて                                     0.9.0
-sites/adult/themes/adult-child/     ファンズピックの子テーマ(年齢確認ゲート・トップの並び)   0.1.5
-sites/adult/plugins/fanza-connector/ FANZA API連携(女優・作品・値下げ記録・グッズ・注目女優・女優別/ジャンル別ページ・/sale/) 0.6.0
+sites/adult/themes/adult-child/     ファンズピックの子テーマ(年齢確認ゲート・トップの並び)   0.1.6
+sites/adult/plugins/fanza-connector/ FANZA API連携(女優・作品・値下げ記録・グッズ・注目女優・女優別/ジャンル別ページ・/sale/・ガチャ・女優の紹介文) 0.7.1
 scripts/build-zips.py               WordPressにアップロードするzipを dist/ に作る
 scripts/build-legal-wxr.py          docs/legal の原稿から固定ページの取り込みファイル(WXR)を作る
 scripts/build-articles-wxr.py       docs/articles の記事原稿から投稿の取り込みファイル(WXR)を作る
@@ -54,6 +54,8 @@ docs/                               各種資料(下記)
 |---|---|
 | `fanza-connector.php` | API呼び出し(キャッシュと障害時の前回データ)、イチオシ女優(ベスト5)、作品カード、管理画面、リンク用IDへの差し替え・https化(出力バッファで一括置換) |
 | `includes/price-tracker.php` | 毎朝5時に価格を記録(カスタムテーブル)、今日の値下げ・割引率ランキング・終了間近 |
+| `actress-data.php` | 女優の紹介文(docs/actress/{女優ID}.md をCC会社が執筆 → `python3 scripts/build-actress-intros.py` で生成)。女優ページの「◯◯さんについて」に表示 |
+| `includes/gacha.php` | 今日のガチャ [fanza_gacha]:作品(価格記録から4本)・女優(登録簿から3人)をランダム表示。「もう一回」は REST /wp-json/fanza/v1/gacha(リンク用IDへの差し替えをここで実施) |
 | `includes/goods.php` | FANZA通販のアダルトグッズ(service=mono, floor=goods) |
 | `includes/trending.php` | 今週の注目女優(人気上位100本の出演数で自動選出、ベスト5は除外) |
 | `includes/pages.php` | `/sale/`(今日の値下げ・セール中・終了間近のまとめ。価格の記録から毎日更新)、女優別 `/actress/{ID}/`・ジャンル別 `/genre/{ID}/` のページと一覧、トップの「女優から探す・ジャンルから探す」、サイトマップ。対象は登録簿(ベスト5+人気上位100本に出た女優・ジャンルが毎週たまる) |
