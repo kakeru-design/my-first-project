@@ -110,6 +110,20 @@ function fz_item_actresses( $item ) {
 	return $out;
 }
 
+/** イチオシ女優の表示名(設定で名前が空なら、登録簿 → APIの順に補う) */
+function fz_featured_name( array $row ) {
+	if ( ! empty( $row['name'] ) ) {
+		return $row['name'];
+	}
+	$id = (string) ( $row['actress_id'] ?? '' );
+	$reg = fz_registry()['actress'][ $id ]['name'] ?? '';
+	if ( '' !== $reg ) {
+		return $reg;
+	}
+	$a = ctype_digit( $id ) ? fz_actress( $id ) : null;
+	return $a['name'] ?? '';
+}
+
 /** 紹介文(docs/actress/{ID}.md → actress-data.php) */
 function fz_actress_intro( $id ) {
 	static $data = null;
@@ -470,8 +484,8 @@ function fz_other_actresses_html( $exclude_id = '' ) {
 	$seen  = array( (string) $exclude_id => true );
 	foreach ( fz_featured_rows() as $row ) {
 		$aid = (string) ( $row['actress_id'] ?? '' );
-		if ( ctype_digit( $aid ) && ! isset( $seen[ $aid ] ) && ! empty( $row['name'] ) ) {
-			$links[]      = array( fz_actress_url( $aid ), $row['name'] );
+		if ( ctype_digit( $aid ) && ! isset( $seen[ $aid ] ) && fz_featured_name( $row ) ) {
+			$links[]      = array( fz_actress_url( $aid ), fz_featured_name( $row ) );
 			$seen[ $aid ] = true;
 		}
 	}
@@ -547,8 +561,8 @@ function fz_actress_index_html() {
 
 	$best = array();
 	foreach ( fz_featured_rows() as $row ) {
-		if ( ctype_digit( (string) ( $row['actress_id'] ?? '' ) ) && ! empty( $row['name'] ) ) {
-			$best[] = array( fz_actress_url( $row['actress_id'] ), $row['name'] );
+		if ( ctype_digit( (string) ( $row['actress_id'] ?? '' ) ) && fz_featured_name( $row ) ) {
+			$best[] = array( fz_actress_url( $row['actress_id'] ), fz_featured_name( $row ) );
 		}
 	}
 	if ( $best ) {
