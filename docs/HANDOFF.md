@@ -54,6 +54,7 @@ docs/                               各種資料(下記)
 |---|---|
 | `fanza-connector.php` | API呼び出し(キャッシュと障害時の前回データ)、イチオシ女優(ベスト5)、作品カード、管理画面、リンク用IDへの差し替え・https化(出力バッファで一括置換) |
 | `includes/price-tracker.php` | 毎朝5時に価格を記録(カスタムテーブル)、今日の値下げ・割引率ランキング・終了間近 |
+| `actress-data.php` | 女優の紹介文(docs/actress/{女優ID}.md をCC会社が執筆 → `python3 scripts/build-actress-intros.py` で生成)。女優ページの「◯◯さんについて」に表示 |
 | `includes/goods.php` | FANZA通販のアダルトグッズ(service=mono, floor=goods) |
 | `includes/trending.php` | 今週の注目女優(人気上位100本の出演数で自動選出、ベスト5は除外) |
 | `includes/pages.php` | `/sale/`(今日の値下げ・セール中・終了間近のまとめ。価格の記録から毎日更新)、女優別 `/actress/{ID}/`・ジャンル別 `/genre/{ID}/` のページと一覧、トップの「女優から探す・ジャンルから探す」、サイトマップ。対象は登録簿(ベスト5+人気上位100本に出た女優・ジャンルが毎週たまる) |

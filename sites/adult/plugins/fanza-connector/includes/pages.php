@@ -110,6 +110,16 @@ function fz_item_actresses( $item ) {
 	return $out;
 }
 
+/** 紹介文(docs/actress/{ID}.md → actress-data.php) */
+function fz_actress_intro( $id ) {
+	static $data = null;
+	if ( null === $data ) {
+		$file = dirname( __DIR__ ) . '/actress-data.php';
+		$data = is_readable( $file ) ? (array) include $file : array();
+	}
+	return $data[ (string) $id ] ?? null;
+}
+
 function fz_actress_url( $id ) {
 	return home_url( '/actress/' . rawurlencode( (string) $id ) . '/' );
 }
@@ -406,6 +416,18 @@ function fz_actress_page_html( $id, array $a ) {
 	}
 	$out .= '</div></header>';
 	$out .= '<p class="fz-profile-lead">FANZAで配信中の' . esc_html( $name ) . 'さんの出演作品を、人気順と新着順で紹介します。セール中の作品があれば、いちばん上にまとめています。</p>';
+	$intro = fz_actress_intro( $id );
+	if ( $intro ) {
+		$out .= '<section class="fz-profile-intro"><h2 class="fz-section-title">' . esc_html( $name ) . 'さんについて</h2>' . wp_kses_post( $intro['intro'] );
+		if ( ! empty( $intro['recommend'] ) ) {
+			$out .= '<p class="fz-profile-rec-label">こんな人におすすめ</p><ul class="fz-profile-rec">';
+			foreach ( $intro['recommend'] as $r ) {
+				$out .= '<li>' . esc_html( $r ) . '</li>';
+			}
+			$out .= '</ul>';
+		}
+		$out .= '</section>';
+	}
 	if ( $comment ) {
 		$out .= '<div class="fz-profile-comment"><p class="fz-profile-comment-label">色欲坊主のひとこと</p><p>' . nl2br( esc_html( $comment ) ) . '</p></div>';
 	}
