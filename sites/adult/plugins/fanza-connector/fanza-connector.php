@@ -2,7 +2,7 @@
 /**
  * Plugin Name: FANZA Connector
  * Description: FANZA(DMM Webサービス API v3)から女優・作品情報を取得して表示する。トップの「イチオシ女優」は 設定 → FANZA連携 から差し替え可能。
- * Version: 0.6.0
+ * Version: 0.7.0
  * Requires PHP: 8.0
  *
  * ショートコード:
@@ -10,6 +10,7 @@
  *   [fanza_items sort="rank" hits="12"]              作品一覧(人気順)
  *   [fanza_items actress_id="12345" sort="date"]     特定女優の新着作品
  *   [fanza_items keyword="キーワード" hits="8"]       キーワード検索
+ *   [fanza_gacha]                                     今日のガチャ(作品・女優をランダム表示)
  *   [fanza_browse]                                    女優から探す・ジャンルから探す
  *
  * ページ: /actress/ /actress/{女優ID}/ /genre/ /genre/{ジャンルID}/(includes/pages.php)
@@ -26,6 +27,7 @@ require_once __DIR__ . '/includes/price-tracker.php';
 require_once __DIR__ . '/includes/goods.php';
 require_once __DIR__ . '/includes/trending.php';
 require_once __DIR__ . '/includes/pages.php';
+require_once __DIR__ . '/includes/gacha.php';
 
 /* ==================================================================
  * 設定
@@ -369,7 +371,7 @@ add_shortcode(
 add_action(
 	'wp_enqueue_scripts',
 	function () {
-		wp_enqueue_style( 'fanza-connector', plugins_url( 'assets/fanza.css', __FILE__ ), array(), '0.6.0' );
+		wp_enqueue_style( 'fanza-connector', plugins_url( 'assets/fanza.css', __FILE__ ), array(), '0.7.0' );
 	}
 );
 
