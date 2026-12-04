@@ -53,7 +53,6 @@ add_action(
 		echo do_shortcode( '[fanza_items title="人気の作品" sub="いま売れている作品" sort="rank" hits="8"]' );
 		// 同人・コミック・ゲーム(設定「扱う売り場」で選んだとき)
 		if ( function_exists( 'fz_floors' ) && count( fz_floors() ) > 1 ) {
-			echo '<section class="fz-section fz-floor-block"><h2 class="fz-section-title">同人・コミック・ゲーム</h2>' . fz_floor_nav_html( 'videoa' ) . '</section>'; // phpcs:ignore
 			foreach ( fz_floors() as $fk ) {
 				if ( 'videoa' !== $fk ) {
 					$label = fz_floor_catalog()[ $fk ]['label'];
@@ -68,13 +67,20 @@ add_action(
 	}
 );
 
-/* ヘッダーの検索フォーム(品番・女優名・キーワード) */
+/* ヘッダー: 売り場の切り替え(動画・同人・漫画・ゲーム)と検索フォーム */
 add_action(
 	'affiliate_base_header_after',
 	function () {
+		$multi = function_exists( 'fz_floors' ) && count( fz_floors() ) > 1;
+		$cur   = $multi ? fz_current_floor() : '';
+		if ( $multi ) {
+			echo '<nav class="header-floors" aria-label="売り場">' . fz_floor_nav_html( is_front_page() ? 'videoa' : $cur ) . '</nav>'; // phpcs:ignore
+		}
+		$ph = array( 'videoa' => '品番・女優名・キーワードで探す', 'doujin' => '同人を作品名・サークル・キーワードで探す', 'comic' => '漫画を作品名・作者・キーワードで探す', 'pcgame' => 'ゲームを作品名・ブランド・キーワードで探す' );
 		?>
 		<form class="header-search" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
-			<input type="search" name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="品番・女優名・キーワードで探す" aria-label="検索">
+			<?php if ( $multi ) : ?><input type="hidden" name="fz_floor" value="<?php echo esc_attr( $cur ); ?>"><?php endif; ?>
+			<input type="search" name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="<?php echo esc_attr( $ph[ $cur ] ?? $ph['videoa'] ); ?>" aria-label="検索">
 			<button type="submit">検索</button>
 		</form>
 		<?php
@@ -86,7 +92,8 @@ add_action(
 	'affiliate_base_before_loop',
 	function () {
 		if ( is_search() && function_exists( 'fz_items' ) && '' !== get_search_query( false ) ) {
-			echo '<section class="fz-section">' . fz_items_html( fz_items( array( 'keyword' => get_search_query( false ), 'hits' => 20, 'sort' => 'match' ) ) ) . '</section>'; // phpcs:ignore
+			$fk = function_exists( 'fz_current_floor' ) ? fz_current_floor() : 'videoa';
+			echo '<section class="fz-section">' . ( count( fz_floors() ) > 1 ? '<p class="fz-note">' . esc_html( fz_floor_catalog()[ $fk ]['name'] ) . 'の検索結果</p>' : '' ) . fz_items_html( fz_items( array( 'floor_key' => $fk, 'keyword' => get_search_query( false ), 'hits' => 20, 'sort' => 'match' ) ) ) . '</section>'; // phpcs:ignore
 			echo '<h2 class="section-title">サイト内の記事</h2>';
 		}
 	}
