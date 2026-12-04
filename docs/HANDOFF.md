@@ -23,6 +23,14 @@
 - 新しいドメインは取らず、ファンズピックの中に /doujin/ /comic/ /game/ と /sale/{doujin|comic|pcgame}/ を作る(「同人ハンター」案は取りやめ)。
 - 設定 → FANZA連携 →「扱う売り場」で 動画(先頭・メイン)+同人・コミック・ゲーム を選ぶと有効になる。
 
+### 競艇解析(2026-12 追加・準備中)
+- URL: https://kyotei-kaiseki.com(エックスサーバー、運勢日和と同じ契約にドメイン追加)。運営者名「競艇解析実行委員会」。
+- ボートレース公式の配布データ(https://www1.mbrace.or.jp/od2/ の番組表B・競走成績K、LZH形式)を毎日取り込み、データ予想・結果・的中実績・レース場の傾向を自動で作る。noteで有料の予想を売る予定。
+- 予想は番組表を取り込んだ時点で保存し、あとから書き換えない。実績は外れも含めて全レース公開。過去分(管理画面の「過去7日分」)は実績に入れない。
+- 景品表示法に注意(「的中率◯%保証」「必ず儲かる」などは使わない)。20歳未満の購入禁止とギャンブル等依存症の相談先をフッターに表示。
+- 運勢日和・ファンズピックとは一切つなげない。
+- モデルの検証: `php scripts/kyotei-backtest.php <LZHのフォルダ> [k] [local] [motor]`(的中率・回収率・logloss・較正)。
+
 ## 2. リポジトリの構成
 ```
 shared/themes/affiliate-base/       共通の親テーマ(OGP・説明文・パンくず・カード等)        0.1.5
@@ -30,6 +38,8 @@ shared/mu-plugins/affiliate-toolkit.php 共通プラグイン(PR表記・/go/リ
 sites/uranai/themes/uranai-child/   運勢日和の子テーマ(affiliate-links.json に提携リンク)   0.1.5
 sites/uranai/plugins/uranai-tools/  運勢日和の機能すべて                                     0.9.0
 sites/adult/themes/adult-child/     ファンズピックの子テーマ(年齢確認ゲート・トップの並び)   0.1.7
+sites/kyotei/themes/kyotei-child/   競艇解析の子テーマ                                         0.1.0
+sites/kyotei/plugins/kyotei-tools/  競艇解析の機能(公式データ取り込み・LZH展開・予想・ページ・場の紹介)   0.2.0
 sites/adult/plugins/fanza-connector/ FANZA API連携(女優・作品・値下げ記録・グッズ・注目女優・女優別/ジャンル別ページ・/sale/・ガチャ・女優の紹介文・売り場の切り替え・同人/コミック/ゲーム) 0.9.0
 scripts/build-zips.py               WordPressにアップロードするzipを dist/ に作る
 scripts/build-legal-wxr.py          docs/legal の原稿から固定ページの取り込みファイル(WXR)を作る

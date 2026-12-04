@@ -23,6 +23,11 @@ SITES = {
         "url": "https://fanz-pick.com",
         "pages": ["operator", "privacy-policy", "disclaimer", "advertising", "age-policy", "contact"],
     },
+    "kyotei": {
+        "title": "競艇解析",
+        "url": "https://kyotei-kaiseki.com",
+        "pages": ["operator", "privacy-policy", "disclaimer", "advertising", "contact"],
+    },
     "uranai": {
         "title": "運勢日和",
         "url": "https://unsei-biyori.com",
