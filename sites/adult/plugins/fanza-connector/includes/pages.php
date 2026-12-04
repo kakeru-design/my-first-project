@@ -39,7 +39,8 @@ function fz_registry() {
 function fz_registry_refresh( $force = false ) {
 	$week = fz_trend_period_key( 'week' );
 	$reg  = (array) get_option( FZ_REG_OPTION, array() );
-	if ( ! $force && ( $reg['week'] ?? '' ) === $week ) {
+	// 週に1回作り直す。扱う売り場(設定)が変わったときは、すぐに作り直す
+	if ( ! $force && ( $reg['week'] ?? '' ) === $week && ( $reg['floors'] ?? 'videoa' ) === implode( ',', fz_floors() ) ) {
 		return;
 	}
 	if ( ! fz_is_configured() ) {
@@ -89,6 +90,7 @@ function fz_registry_refresh( $force = false ) {
 		FZ_REG_OPTION,
 		array(
 			'week'    => $week,
+			'floors'  => implode( ',', fz_floors() ),
 			'actress' => $act,
 			'genre'   => $gen,
 		),
