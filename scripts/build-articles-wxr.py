@@ -24,6 +24,7 @@ spec.loader.exec_module(legal)
 
 SITES = {
     "uranai": {"title": "運勢日和", "url": "https://unsei-biyori.com", "category": ("kaiun-column", "開運コラム")},
+    "kyotei": {"title": "競艇解析", "url": "https://kyotei-kaiseki.com", "category": ("kyotei-kihon", "競艇の基本"), "dir": "kyotei"},
     "adult": {"title": "ファンズピック", "url": "https://fanz-pick.com", "category": ("guide", "FANZAの使い方"), "dir": "fanza"},
 }
 

@@ -10,13 +10,14 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const KT_REWRITE_VERSION = '1';
+const KT_REWRITE_VERSION = '2';
 
 add_action(
 	'init',
 	function () {
 		add_rewrite_rule( '^day/([0-9]{8})/?$', 'index.php?kt_view=day&kt_a=$matches[1]', 'top' );
 		add_rewrite_rule( '^race/([0-9]{8})/([0-9]{2})/([0-9]{1,2})/?$', 'index.php?kt_view=race&kt_a=$matches[1]&kt_b=$matches[2]&kt_c=$matches[3]', 'top' );
+		add_rewrite_rule( '^venue/?$', 'index.php?kt_view=venues', 'top' );
 		add_rewrite_rule( '^venue/([0-9]{2})/?$', 'index.php?kt_view=venue&kt_a=$matches[1]', 'top' );
 		add_rewrite_rule( '^record/?$', 'index.php?kt_view=record', 'top' );
 		if ( get_option( 'kt_rewrite_version' ) !== KT_REWRITE_VERSION ) {
@@ -63,6 +64,8 @@ function kt_view() {
 			return $cache = isset( $venues[ $a ] ) ? array( 'view' => 'venue', 'jcd' => $a ) : array( 'view' => '404' );
 		case 'record':
 			return $cache = array( 'view' => 'record' );
+		case 'venues':
+			return $cache = array( 'view' => 'venues' );
 	}
 	return $cache = array( 'view' => '404' );
 }
@@ -80,6 +83,8 @@ function kt_view_url( array $v ) {
 			return kt_race_url( $v['ymd'], $v['jcd'], $v['rno'] );
 		case 'venue':
 			return kt_venue_url( $v['jcd'] );
+		case 'venues':
+			return home_url( '/venue/' );
 		default:
 			return home_url( '/record/' );
 	}
@@ -149,6 +154,12 @@ function kt_view_meta( array $v ) {
 				'desc'  => 'ボートレース' . $vn . 'のレース傾向を公式データから集計。1号艇の1着率、コース別の成績、3連単の平均配当と高配当の出やすさ、開催中のレースの予想をまとめています。',
 				'crumb' => array( array( '', $vn ) ),
 			);
+		case 'venues':
+			return array(
+				'title' => '全国24レース場の傾向|コース別の1着率・水質・配当',
+				'desc'  => '全国24のボートレース場の傾向を一覧にしました。1コースの1着率、3連単の平均配当、水質・干満差など、レース場ごとの特徴を公式データから集計しています。',
+				'crumb' => array( array( '', 'レース場の傾向' ) ),
+			);
 		default:
 			return array(
 				'title' => '予想の的中実績|的中率・回収率を全レース公開',
@@ -217,6 +228,8 @@ function kt_view_html( array $v ) {
 			return kt_race_html( $v['race'] );
 		case 'venue':
 			return kt_venue_html( $v['jcd'] );
+		case 'venues':
+			return kt_venues_index_html();
 		default:
 			return kt_record_html();
 	}
@@ -448,13 +461,24 @@ function kt_venue_html( $jcd ) {
 			$out .= '</nav></section>';
 		}
 	}
-	$out .= '<section class="kt-section"><h2 class="kt-h2">ほかのレース場</h2><nav class="kt-venue-nav">';
+	$out .= '<section class="kt-section"><h2 class="kt-h2">ほかのレース場</h2><p class="kt-more"><a href="' . esc_url( home_url( '/venue/' ) ) . '">24場の一覧で比べる ›</a></p><nav class="kt-venue-nav">';
 	foreach ( kt_venues() as $j => $n ) {
 		if ( $j !== $jcd ) {
 			$out .= '<a href="' . esc_url( kt_venue_url( $j ) ) . '">' . esc_html( $n ) . '</a>';
 		}
 	}
 	return $out . '</nav></section></article>';
+}
+
+function kt_venues_index_html() {
+	$out  = '<article class="kt-venues"><h1 class="kt-title">全国24レース場の傾向</h1>';
+	$out .= '<p class="kt-lead">当サイトが記録したレース結果から、レース場ごとの1コースの1着率と3連単の平均配当を集計しています。場名を押すと、コース別の成績や特徴を見られます。</p>';
+	$out .= '<div class="kt-table-wrap"><table class="kt-months"><thead><tr><th>レース場</th><th>1コース1着率</th><th>3連単平均</th><th>記録数</th></tr></thead><tbody>';
+	foreach ( kt_venues() as $jcd => $vn ) {
+		$st   = kt_venue_stats( $jcd );
+		$out .= '<tr><td><a href="' . esc_url( kt_venue_url( $jcd ) ) . '">' . esc_html( $vn ) . '</a></td><td>' . esc_html( kt_pct( $st['course_win'][1], $st['course_n'][1] ) ) . '</td><td>' . esc_html( $st['tri_n'] ? number_format( $st['tri_sum'] / $st['tri_n'] ) . '円' : '-' ) . '</td><td>' . number_format( $st['n'] ) . '</td></tr>';
+	}
+	return $out . '</tbody></table></div></article>';
 }
 
 function kt_record_html() {
@@ -494,7 +518,7 @@ function kt_record_html() {
  * ================================================================== */
 
 function kt_sitemap_urls() {
-	$urls = array( home_url( '/record/' ) );
+	$urls = array( home_url( '/record/' ), home_url( '/venue/' ) );
 	foreach ( array_keys( kt_venues() ) as $j ) {
 		$urls[] = kt_venue_url( $j );
 	}
