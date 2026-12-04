@@ -15,7 +15,6 @@ PACKAGES = {
     "affiliate-toolkit": ("shared/mu-plugins/affiliate-toolkit.php", True),
     "adult-child": ("sites/adult/themes/adult-child", False),
     "fanza-connector": ("sites/adult/plugins/fanza-connector", False),
-    "doujin-child": ("sites/doujin/themes/doujin-child", False),
     "uranai-child": ("sites/uranai/themes/uranai-child", False),
     "uranai-tools": ("sites/uranai/plugins/uranai-tools", False),
 }

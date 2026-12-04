@@ -19,11 +19,9 @@
 | 計測 | GA4(G-JHS6H65GKV)、Search Console | GA4(G-5C6J434BKH)、Search Console |
 | SNS | X・Threads・Instagram(月詠灯。InstagramはMuseが運用) | なし |
 
-### 3つ目のサイト(準備中): 同人ハンター
-- URL: https://doujin-hunter.com(カラフルボックスに追加予定)。FANZAの同人・コミック(FANZAブックス)・PCゲーム(FANZA GAMES)のセール・値下げ情報。
-- プラグインはファンズピックと同じ fanza-connector を入れ、設定「扱う売り場」で 同人・コミック・ゲーム を選ぶ。テーマは doujin-child。
-- 固定ページの原稿は docs/legal/doujin/(運営者名・開設日は未記入)。`python3 scripts/build-legal-wxr.py doujin`。
-- 運勢日和とは一切つなげない(ファンズピックとの関係は未定)。
+### ファンズピックの同人・コミック・ゲーム(2026-12 追加)
+- 新しいドメインは取らず、ファンズピックの中に /doujin/ /comic/ /game/ と /sale/{doujin|comic|pcgame}/ を作る(「同人ハンター」案は取りやめ)。
+- 設定 → FANZA連携 →「扱う売り場」で 動画(先頭・メイン)+同人・コミック・ゲーム を選ぶと有効になる。
 
 ## 2. リポジトリの構成
 ```
@@ -31,9 +29,8 @@ shared/themes/affiliate-base/       共通の親テーマ(OGP・説明文・パ�
 shared/mu-plugins/affiliate-toolkit.php 共通プラグイン(PR表記・/go/リンク・ランキング・GA4・Amazon・問い合わせの迷惑メール対策)  0.3.1
 sites/uranai/themes/uranai-child/   運勢日和の子テーマ(affiliate-links.json に提携リンク)   0.1.5
 sites/uranai/plugins/uranai-tools/  運勢日和の機能すべて                                     0.9.0
-sites/adult/themes/adult-child/     ファンズピックの子テーマ(年齢確認ゲート・トップの並び)   0.1.6
-sites/doujin/themes/doujin-child/  同人ハンターの子テーマ(年齢確認ゲート・トップの並び)        0.1.0
-sites/adult/plugins/fanza-connector/ FANZA API連携(女優・作品・値下げ記録・グッズ・注目女優・女優別/ジャンル別ページ・/sale/・ガチャ・女優の紹介文・売り場の切り替え) 0.8.0
+sites/adult/themes/adult-child/     ファンズピックの子テーマ(年齢確認ゲート・トップの並び)   0.1.7
+sites/adult/plugins/fanza-connector/ FANZA API連携(女優・作品・値下げ記録・グッズ・注目女優・女優別/ジャンル別ページ・/sale/・ガチャ・女優の紹介文・売り場の切り替え・同人/コミック/ゲーム) 0.9.0
 scripts/build-zips.py               WordPressにアップロードするzipを dist/ に作る
 scripts/build-legal-wxr.py          docs/legal の原稿から固定ページの取り込みファイル(WXR)を作る
 scripts/build-articles-wxr.py       docs/articles の記事原稿から投稿の取り込みファイル(WXR)を作る

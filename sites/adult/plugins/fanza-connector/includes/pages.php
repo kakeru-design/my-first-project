@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const FZ_REWRITE_VERSION = '3';
+const FZ_REWRITE_VERSION = '4';
 const FZ_REG_OPTION      = 'fz_registry';
 const FZ_REG_MAX         = 600;
 
@@ -167,6 +167,7 @@ add_action(
 		add_rewrite_rule( '^actress/([0-9]+)/?$', 'index.php?fz_view=actress&fz_id=$matches[1]', 'top' );
 		add_rewrite_rule( '^genre/?$', 'index.php?fz_view=genre', 'top' );
 		add_rewrite_rule( '^sale/?$', 'index.php?fz_view=sale', 'top' );
+		add_rewrite_rule( '^(doujin|comic|game)/?$', 'index.php?fz_view=floor&fz_id=$matches[1]', 'top' );
 		add_rewrite_rule( '^sale/([a-z]+)/?$', 'index.php?fz_view=sale&fz_id=$matches[1]', 'top' );
 		add_rewrite_rule( '^genre/([0-9]+)/?$', 'index.php?fz_view=genre&fz_id=$matches[1]', 'top' );
 		// プラグインを入れ替えたとき(有効化フックが走らない)にも一度だけ反映する
@@ -195,6 +196,10 @@ function fz_view() {
 	}
 	if ( ! fz_is_configured() && null === apply_filters( 'pre_fz_api', null, 'ActressSearch', array() ) ) {
 		return $cache = array( 'view' => '404' );
+	}
+	if ( 'floor' === $view ) {
+		$fk = fz_floor_from_slug( $id );
+		return $cache = ( $fk && 'videoa' !== $fk && in_array( $fk, fz_floors(), true ) ) ? array( 'view' => 'floor', 'floor' => $fk ) : array( 'view' => '404' );
 	}
 	if ( 'sale' === $view ) {
 		$snap = function_exists( 'fz_pt_snapshot' ) ? fz_pt_snapshot() : array( 'date' => null );
@@ -246,6 +251,8 @@ function fz_view_url( array $v ) {
 			return home_url( '/genre/' );
 		case 'sale':
 			return home_url( '/sale/' . ( $v['floor'] ? $v['floor'] . '/' : '' ) );
+		case 'floor':
+			return fz_floor_url( $v['floor'] );
 		default:
 			return home_url( '/actress/' );
 	}
@@ -308,6 +315,13 @@ function fz_view_meta( array $v ) {
 				'title' => '「' . $name . '」のおすすめ作品|人気ランキング・新作・セール情報',
 				'desc'  => 'FANZAの「' . $name . '」ジャンルの作品を、人気順・新着順で紹介。いまセール中の作品や、このジャンルでよく見る女優もまとめてチェックできます。',
 				'crumb' => array( array( home_url( '/genre/' ), 'ジャンルから探す' ), array( '', $name ) ),
+			);
+		case 'floor':
+			$nm = fz_floor_catalog()[ $v['floor'] ]['name'];
+			return array(
+				'title' => $nm . 'のセール・人気作品|今日の値下げと新作まとめ',
+				'desc'  => $nm . 'の今日の値下げ・セール中の作品と、人気作品・新作をまとめました。ジャンルから探すこともできます。毎日自動で更新しています。',
+				'crumb' => array( array( '', fz_floor_catalog()[ $v['floor'] ]['label'] ) ),
 			);
 		case 'sale':
 			$st = fz_sale_stats( $v['snap'] );
@@ -373,6 +387,8 @@ function fz_view_html( array $v ) {
 			return fz_genre_index_html();
 		case 'sale':
 			return fz_sale_page_html( $v['snap'], $v['floor'] );
+		case 'floor':
+			return fz_floor_page_html( $v['floor'] );
 		default:
 			return fz_actress_index_html();
 	}
@@ -558,9 +574,12 @@ function fz_genre_page_html( $id, array $g ) {
 }
 
 /** ジャンルのチップ(最近人気の作品で見かけた順) */
-function fz_genre_chips_html( $limit = 0, $exclude = '' ) {
+function fz_genre_chips_html( $limit = 0, $exclude = '', $floor = null ) {
 	$gen = fz_registry()['genre'];
 	unset( $gen[ (string) $exclude ] );
+	if ( null !== $floor ) {
+		$gen = array_filter( $gen, fn( $g ) => ( $g['floor'] ?? fz_floors()[0] ) === $floor );
+	}
 	uasort( $gen, fn( $x, $y ) => array( $y['seen'], $x['name'] ) <=> array( $x['seen'], $y['name'] ) );
 	if ( $limit ) {
 		$gen = array_slice( $gen, 0, $limit, true );
@@ -651,7 +670,16 @@ function fz_kana_row( $ruby ) {
 function fz_genre_index_html() {
 	$out  = '<article class="fz-profile"><header class="fz-profile-head"><div><h1 class="fz-profile-name">ジャンルから探す</h1></div></header>';
 	$out .= '<p class="fz-profile-lead">いま人気のFANZA作品に多いジャンルの一覧です。ジャンルを押すと、人気作品・新作・セール中の作品がまとめて見られます。</p>';
-	$out .= '<section class="fz-section">' . fz_genre_chips_html() . '</section>';
+	if ( count( fz_floors() ) > 1 ) {
+		foreach ( fz_floors() as $fk ) {
+			$chips = fz_genre_chips_html( 0, '', $fk );
+			if ( $chips ) {
+				$out .= '<section class="fz-section"><h2 class="fz-section-title">' . esc_html( fz_floor_catalog()[ $fk ]['label'] ) . 'のジャンル</h2>' . $chips . '</section>';
+			}
+		}
+	} else {
+		$out .= '<section class="fz-section">' . fz_genre_chips_html() . '</section>';
+	}
 	return $out . '</article>';
 }
 
@@ -690,6 +718,9 @@ function fz_all_view_urls() {
 	if ( count( fz_floors() ) > 1 ) {
 		foreach ( fz_floors() as $fk ) {
 			$urls[] = home_url( '/sale/' . $fk . '/' );
+			if ( 'videoa' !== $fk ) {
+				$urls[] = fz_floor_url( $fk );
+			}
 		}
 	}
 	foreach ( array_keys( $reg['actress'] ) as $id ) {
@@ -738,6 +769,57 @@ function fz_sale_stats( array $snap ) {
 		);
 	}
 	return $cache;
+}
+
+/** 売り場のトップページ(/doujin/ /comic/ /game/) */
+function fz_floor_slugs() {
+	return array( 'doujin' => 'doujin', 'comic' => 'comic', 'pcgame' => 'game' );
+}
+
+function fz_floor_from_slug( $slug ) {
+	$k = array_search( $slug, fz_floor_slugs(), true );
+	return false === $k ? '' : $k;
+}
+
+function fz_floor_url( $fk ) {
+	return home_url( '/' . ( fz_floor_slugs()[ $fk ] ?? $fk ) . '/' );
+}
+
+function fz_floor_page_html( $fk ) {
+	$f    = fz_floor_catalog()[ $fk ];
+	$out  = '<article class="fz-profile fz-floor-page">';
+	$out .= '<header class="fz-profile-head"><div><h1 class="fz-profile-name">' . esc_html( $f['name'] ) . 'のセール・人気作品</h1></div></header>';
+	$out .= '<p class="fz-profile-lead">' . esc_html( $f['name'] ) . 'の今日の値下げ・セール中の作品と、人気作品・新作をまとめています。価格は毎朝記録したものです。購入前にFANZAの販売ページで最新の価格をご確認ください。</p>';
+	$out .= fz_floor_nav_html( $fk );
+	if ( function_exists( 'fz_pt_snapshot' ) ) {
+		$rows = array_values( array_filter( fz_pt_snapshot()['rows'], fn( $r ) => fz_item_floor_key( $r['item'] ) === $fk ) );
+		$sale = array_slice( fz_pt_discount_ranking( $rows ), 0, 8 );
+		if ( $sale ) {
+			$out .= '<section class="fz-section">' . fz_section_head_html( 'いまセール中', '割引率の高い順', home_url( '/sale/' . $fk . '/' ) ) . '<div class="fz-items">';
+			foreach ( $sale as $r ) {
+				$out .= fz_item_card_html( $r['item'], '<span class="fz-badge fz-badge-drop">' . (int) $r['off'] . '%OFF</span>' );
+			}
+			$out .= '</div></section>';
+		}
+	}
+	$out .= fz_list_section_html( '人気の作品', 'FANZAの売れている順', fz_items( array( 'floor_key' => $fk, 'sort' => 'rank', 'hits' => 12 ) ), 'fz_rank_badge' );
+	$out .= fz_list_section_html( '新着の作品', '最近配信された順', fz_items( array( 'floor_key' => $fk, 'sort' => 'date', 'hits' => 8 ) ) );
+	$out .= '<section class="fz-section"><h2 class="fz-section-title">' . esc_html( $f['label'] ) . 'のジャンル</h2>' . fz_genre_chips_html( 30, '', $fk ) . '</section>';
+	return $out . '</article>';
+}
+
+/** 売り場の切り替えリンク(動画=トップ / 同人 / コミック / ゲーム) */
+function fz_floor_nav_html( $current = '' ) {
+	if ( count( fz_floors() ) < 2 ) {
+		return '';
+	}
+	$out = '<ul class="fz-floor-tabs">';
+	foreach ( fz_floors() as $fk ) {
+		$url   = 'videoa' === $fk ? home_url( '/' ) : fz_floor_url( $fk );
+		$label = fz_floor_catalog()[ $fk ]['label'];
+		$out  .= '<li>' . ( $fk === $current ? '<span class="is-current">' . esc_html( $label ) . '</span>' : '<a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a>' ) . '</li>';
+	}
+	return $out . '</ul>';
 }
 
 /** /sale/ の見出しに使う売り場の名前 */

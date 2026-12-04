@@ -216,10 +216,10 @@ function fz_pt_run() {
 	}
 
 	$floors  = fz_floors();
-	// 売り場が複数のときは、売り場ごとのページ数を減らしてAPIの呼び出し回数をそろえる
-	$pages   = max( 1, (int) ceil( (int) fz_settings()['track_pages'] / count( $floors ) ) );
 	$queries = array();
-	foreach ( $floors as $fk ) {
+	foreach ( $floors as $n => $fk ) {
+		// 先頭(メイン)の売り場は設定のページ数、ほかの売り場は2ページ(200作品)まで
+		$pages = 0 === $n ? (int) fz_settings()['track_pages'] : min( 2, (int) fz_settings()['track_pages'] );
 		for ( $p = 0; $p < $pages; $p++ ) {
 			$queries[] = array( 'floor_key' => $fk, 'sort' => 'rank', 'offset' => 1 + $p * 100 );
 		}

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: FANZA Connector
  * Description: FANZA(DMM Webサービス API v3)から女優・作品情報を取得して表示する。トップの「イチオシ女優」は 設定 → FANZA連携 から差し替え可能。
- * Version: 0.8.0
+ * Version: 0.9.0
  * Requires PHP: 8.0
  *
  * ショートコード:
@@ -431,7 +431,7 @@ add_shortcode(
 add_action(
 	'wp_enqueue_scripts',
 	function () {
-		wp_enqueue_style( 'fanza-connector', plugins_url( 'assets/fanza.css', __FILE__ ), array(), '0.8.0' );
+		wp_enqueue_style( 'fanza-connector', plugins_url( 'assets/fanza.css', __FILE__ ), array(), '0.9.0' );
 	}
 );
 
@@ -594,7 +594,7 @@ function fz_render_settings_page() {
 					<?php foreach ( fz_floor_catalog() as $fk => $fv ) : ?>
 						<label style="margin-right:12px"><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[floors][]" value="<?php echo esc_attr( $fk ); ?>" <?php checked( in_array( $fk, fz_floors(), true ) ); ?>> <?php echo esc_html( $fv['label'] ); ?></label>
 					<?php endforeach; ?>
-					<p class="description">作品一覧・価格の記録・ガチャで使う売り場です。ファンズピックは「動画」だけ、同人ハンターは「同人・コミック・ゲーム」を選びます。</p></td></tr>
+					<p class="description">作品一覧・価格の記録・ガチャで使う売り場です。先頭の売り場がメインです(価格の記録ページ数もメインが一番多い)。ファンズピックでは「動画」に加えて同人・コミック・ゲームを選ぶと、/doujin/ /comic/ /game/ のページができます。</p></td></tr>
 				<tr><th>価格記録の取得ページ数</th><td><input type="number" min="1" max="20" name="<?php echo esc_attr( $name ); ?>[track_pages]" value="<?php echo esc_attr( $s['track_pages'] ); ?>"> ページ(1ページ100作品。人気順で取得)</td></tr>
 				<tr><th>キャッシュ時間</th><td><input type="number" min="1" max="48" name="<?php echo esc_attr( $name ); ?>[cache_hours]" value="<?php echo esc_attr( $s['cache_hours'] ); ?>"> 時間</td></tr>
 			</table>
