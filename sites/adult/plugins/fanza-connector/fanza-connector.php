@@ -2,7 +2,7 @@
 /**
  * Plugin Name: FANZA Connector
  * Description: FANZA(DMM Webサービス API v3)から女優・作品情報を取得して表示する。トップの「イチオシ女優」は 設定 → FANZA連携 から差し替え可能。
- * Version: 0.9.0
+ * Version: 0.10.1
  * Requires PHP: 8.0
  *
  * ショートコード:
@@ -61,7 +61,7 @@ function fz_floor_catalog() {
 	return array(
 		'videoa' => array( 'service' => 'digital', 'floor' => 'videoa', 'label' => '動画', 'name' => 'FANZA動画' ),
 		'doujin' => array( 'service' => 'doujin', 'floor' => 'digital_doujin', 'label' => '同人', 'name' => 'FANZA同人' ),
-		'comic'  => array( 'service' => 'ebook', 'floor' => 'comic', 'label' => 'コミック', 'name' => 'FANZAブックスのコミック' ),
+		'comic'  => array( 'service' => 'ebook', 'floor' => 'comic', 'label' => '漫画', 'name' => 'FANZAブックスの漫画' ),
 		'pcgame' => array( 'service' => 'pcgame', 'floor' => 'digital_pcgame', 'label' => 'ゲーム', 'name' => 'FANZA GAMES' ),
 	);
 }
@@ -431,7 +431,7 @@ add_shortcode(
 add_action(
 	'wp_enqueue_scripts',
 	function () {
-		wp_enqueue_style( 'fanza-connector', plugins_url( 'assets/fanza.css', __FILE__ ), array(), '0.9.0' );
+		wp_enqueue_style( 'fanza-connector', plugins_url( 'assets/fanza.css', __FILE__ ), array(), '0.10.1' );
 	}
 );
 
