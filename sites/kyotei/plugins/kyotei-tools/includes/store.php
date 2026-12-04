@@ -76,6 +76,9 @@ function kt_import_program( DateTimeImmutable $d, $backfill = false ) {
 			}
 			$race['event'] = $venue['event'];
 			$race['day']   = $venue['day'];
+			// 締切を過ぎてから作った予想は、的中実績に入れない(予想は締切前に保存したものだけを数える)
+			$deadline = new DateTimeImmutable( $d->format( 'Y-m-d' ) . ' ' . $race['deadline'], new DateTimeZone( 'Asia/Tokyo' ) );
+			$late     = $backfill || $deadline->getTimestamp() <= time();
 			$wpdb->insert(
 				kt_table(),
 				array(
@@ -84,7 +87,7 @@ function kt_import_program( DateTimeImmutable $d, $backfill = false ) {
 					'jcd'        => $jcd,
 					'rno'        => $rno,
 					'program'    => wp_json_encode( $race ),
-					'pred'       => wp_json_encode( kt_predict( $race['entries'] ) + ( $backfill ? array( 'backfill' => true ) : array() ) ),
+					'pred'       => wp_json_encode( kt_predict( $race['entries'] ) + array( 'made_at' => time() ) + ( $late ? array( 'backfill' => true ) : array() ) ),
 					'updated_at' => current_time( 'mysql' ),
 				)
 			);
@@ -265,13 +268,14 @@ function kt_record( $from = '', $jcd = '' ) {
 		$where .= ' AND jcd = %s';
 		$args[] = $jcd;
 	}
-	$sql  = 'SELECT race_date, settle FROM ' . kt_table() . ' WHERE ' . $where;
+	$sql  = 'SELECT race_date, settle, pred FROM ' . kt_table() . ' WHERE ' . $where;
 	$rows = $args ? $wpdb->get_results( $wpdb->prepare( $sql, ...$args ), ARRAY_A ) : $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB
 	$sum  = array( 'n' => 0, 'win' => 0, 'hit' => 0, 'cost' => 0, 'ret' => 0, 'months' => array() );
 	foreach ( (array) $rows as $r ) {
 		$s = json_decode( $r['settle'], true );
-		if ( ! empty( $s['backfill'] ) ) {
-			continue; // あとから取り込んだ過去の日は実績に入れない
+		$pd = json_decode( $r['pred'], true );
+		if ( ! empty( $s['backfill'] ) || ! empty( $pd['backfill'] ) || empty( $pd['made_at'] ) ) {
+			continue; // 締切後に作った予想・過去分は実績に入れない
 		}
 		$m = substr( $r['race_date'], 0, 7 );
 		$add = function ( &$t ) use ( $s ) {

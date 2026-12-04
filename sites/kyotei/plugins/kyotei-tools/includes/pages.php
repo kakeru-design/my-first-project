@@ -461,13 +461,16 @@ function kt_record_html() {
 	$all  = kt_record();
 	$m30  = kt_record( kt_today()->modify( '-30 day' )->format( 'Y-m-d' ) );
 	$out  = '<article class="kt-record"><h1 class="kt-title">予想の的中実績</h1>';
-	$out .= '<p class="kt-lead">競艇解析のデータ予想は、番組表が出た時点で計算して保存し、あとから書き換えません。下の数字は、<b>外れたレースも含めた全レース</b>の集計です。3連単は「◎-○▲-○▲△」の4点を各100円で買った場合として計算しています。</p>';
+	$out .= '<p class="kt-lead">競艇解析のデータ予想は、番組表が出た時点で計算して保存し、あとから書き換えません。下の数字は、<b>締切前に予想を保存したレースすべて(外れも含む)</b>の集計です。3連単は「◎-○▲-○▲△」の4点を各100円で買った場合として計算しています。</p>';
 	$box  = function ( $title, $r ) {
 		return '<section class="kt-section"><h2 class="kt-h2">' . esc_html( $title ) . '<small>' . number_format( $r['n'] ) . 'レース</small></h2><dl class="kt-stats">'
 			. '<div><dt>本命◎の1着率</dt><dd>' . esc_html( kt_pct( $r['win'], $r['n'] ) ) . '</dd></div>'
 			. '<div><dt>3連単4点の的中率</dt><dd>' . esc_html( kt_pct( $r['hit'], $r['n'] ) ) . '</dd></div>'
 			. '<div><dt>3連単4点の回収率</dt><dd>' . esc_html( kt_pct( $r['ret'], $r['cost'] ) ) . '</dd></div></dl></section>';
 	};
+	if ( ! $all['n'] ) {
+		$out .= '<p class="kt-notice">集計中です。レースが終わると、毎日自動で増えていきます。</p>';
+	}
 	$out .= $box( '直近30日', $m30 );
 	$out .= $box( '全期間', $all );
 	if ( $all['months'] ) {
