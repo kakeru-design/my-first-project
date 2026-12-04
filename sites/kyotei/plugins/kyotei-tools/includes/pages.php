@@ -284,11 +284,23 @@ function kt_day_html( $ymd, array $day, $is_top = false ) {
 		$out .= '<p class="kt-note">大穴候補は配当が高くなりやすい一方、的中しにくいレースです(過去約400レースの検証では、3連単4点の的中率は約14%)。無理のない範囲でお楽しみください。</p>';
 	}
 
-	// 場ごと
-	$out .= '<section class="kt-section"><h2 class="kt-h2">レース場ごとの予想</h2>';
+	// 場ごと(折りたたみ。閉じているときは次のレースだけ見せる)
+	$out .= '<section class="kt-section"><h2 class="kt-h2">レース場ごとの予想<small>押すと全レースが開きます</small></h2>';
 	foreach ( $day as $jcd => $races ) {
 		$first = reset( $races );
-		$out  .= '<div class="kt-venue-day"><h3><a href="' . esc_url( kt_venue_url( $jcd ) ) . '">' . esc_html( $venues[ $jcd ] ) . '</a><small>' . esc_html( $first['program']['event'] . ' ' . $first['program']['day'] . '日目' ) . '</small></h3><ol class="kt-races">';
+		$next  = null;
+		$hits  = 0;
+		foreach ( $races as $r ) {
+			if ( ! $next && ! $r['result'] && kt_deadline_ts( $r ) > $now ) {
+				$next = $r;
+			}
+			$hits += ! empty( $r['settle']['bet_hit'] ) ? 1 : 0;
+		}
+		$summary = $next
+			? '次は' . (int) $next['rno'] . 'R ' . esc_html( $next['program']['deadline'] ) . ' ◎' . kt_boat_html( $next['pred']['order'][0] )
+			: '本日のレースは終了' . ( $hits ? '(3連単 的中' . $hits . 'R)' : '' );
+		$out .= '<details class="kt-venue-day"><summary><b>' . esc_html( $venues[ $jcd ] ) . '</b><span class="kt-venue-next">' . $summary . '</span></summary>';
+		$out .= '<p class="kt-venue-event">' . esc_html( $first['program']['event'] . ' ' . $first['program']['day'] . '日目' ) . ' / <a href="' . esc_url( kt_venue_url( $jcd ) ) . '">' . esc_html( $venues[ $jcd ] ) . 'の傾向 ›</a></p><ol class="kt-races">';
 		foreach ( $races as $rno => $r ) {
 			$top  = $r['pred']['order'][0];
 			$win  = $r['result'] ? kt_winner( $r['result'] ) : 0;
@@ -296,7 +308,7 @@ function kt_day_html( $ymd, array $day, $is_top = false ) {
 			$out .= '<li><a href="' . esc_url( kt_race_url( $ymd, $jcd, $rno ) ) . '" class="' . ( $r['result'] ? ( $hit ? 'is-hit' : 'is-done' ) : '' ) . '"><b>' . (int) $rno . 'R</b><span>' . esc_html( $r['program']['deadline'] ) . '</span>◎' . kt_boat_html( $top )
 				. ( $win ? '<em>' . ( $hit ? '3連単 的中' : '1着は' . $win . '号艇' ) . '</em>' : '' ) . '</a></li>';
 		}
-		$out .= '</ol></div>';
+		$out .= '</ol></details>';
 	}
 	$out .= '</section>';
 
