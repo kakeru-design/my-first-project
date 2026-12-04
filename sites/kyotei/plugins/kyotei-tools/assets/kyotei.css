@@ -1,0 +1,84 @@
+/* Kyotei Tools – テーマの CSS 変数を利用(未定義時はフォールバック) */
+.kt-notice { border: 1px dashed #e03131; color: #e03131; padding: 8px 12px; border-radius: 6px; font-size: .85rem; }
+.kt-title { font-size: 1.45rem; margin: 16px 0 12px; line-height: 1.4; }
+.kt-title small { display: block; font-size: .8rem; font-weight: 400; color: var(--c-muted, #666); margin-top: 4px; }
+.kt-h2 { font-size: 1.15rem; margin: 0 0 12px; padding-left: 10px; border-left: 4px solid var(--c-primary, #0b5fff); }
+.kt-h2 small { margin-left: 8px; font-size: .75rem; font-weight: 400; color: var(--c-muted, #666); }
+.kt-section { margin: 28px 0; }
+.kt-lead, .kt-event { color: var(--c-muted, #555); font-size: .9rem; line-height: 1.8; }
+.kt-note { color: var(--c-muted, #777); font-size: .78rem; line-height: 1.7; }
+.kt-more a { margin-right: 12px; font-size: .9rem; }
+
+/* 艇番の色(1白 2黒 3赤 4青 5黄 6緑) */
+.kt-boat { display: inline-flex; align-items: center; justify-content: center; width: 1.6em; height: 1.6em; border-radius: 4px; font-weight: 700; font-size: .85em; border: 1px solid #bbb; vertical-align: middle; }
+.kt-boat.kt-boat-1 { background: #fff; color: #111 !important; }
+.kt-boat.kt-boat-2 { background: #111; color: #fff !important; border-color: #111; }
+.kt-boat.kt-boat-3 { background: #e03131; color: #fff !important; border-color: #e03131; }
+.kt-boat.kt-boat-4 { background: #1c62d6; color: #fff !important; border-color: #1c62d6; }
+.kt-boat.kt-boat-5 { background: #f5d000; color: #111 !important; border-color: #e0be00; }
+.kt-boat.kt-boat-6 { background: #2f9e44; color: #fff !important; border-color: #2f9e44; }
+
+/* 実績の要約 */
+.kt-record-mini { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; padding: 12px 16px; border-radius: 10px; background: var(--c-surface, #f1f5ff); border: 1px solid var(--c-border, #d6e0f5); color: inherit; text-decoration: none; font-size: .85rem; }
+.kt-record-mini span { width: 100%; color: var(--c-muted, #666); font-size: .78rem; }
+.kt-record-mini b { color: var(--c-primary, #0b5fff); }
+.kt-record-mini em { font-style: normal; font-size: .78rem; color: var(--c-muted, #666); }
+
+/* 注目レース */
+.kt-picks { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+@media (min-width: 700px) { .kt-picks { grid-template-columns: repeat(2, 1fr); } }
+.kt-picks a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--c-border, #ddd); border-radius: 10px; color: inherit; text-decoration: none; background: var(--c-bg, #fff); }
+.kt-picks b { min-width: 5.5em; }
+.kt-picks span { font-size: .82rem; color: var(--c-muted, #666); }
+.kt-pick-mark { margin-left: auto; color: inherit !important; font-weight: 700; }
+.kt-pick-res { font-size: .72rem !important; padding: 2px 6px; border-radius: 4px; background: var(--c-surface, #eee); }
+.kt-pick-res.is-hit { background: #e03131; color: #fff !important; }
+
+/* 場ごとのレース */
+.kt-venue-day { margin: 0 0 18px; }
+.kt-venue-day h3 { margin: 0 0 8px; font-size: 1rem; }
+.kt-venue-day h3 small { margin-left: 8px; font-weight: 400; font-size: .75rem; color: var(--c-muted, #666); }
+.kt-races { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+@media (min-width: 700px) { .kt-races { grid-template-columns: repeat(6, 1fr); } }
+.kt-races a { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; padding: 6px 8px; border: 1px solid var(--c-border, #ddd); border-radius: 8px; color: inherit; text-decoration: none; font-size: .78rem; }
+.kt-races b { font-size: .9rem; }
+.kt-races span { color: var(--c-muted, #777); }
+.kt-races em { width: 100%; font-style: normal; font-size: .7rem; color: var(--c-muted, #777); }
+.kt-races a.is-hit { border-color: #e03131; }
+.kt-races a.is-hit em { color: #e03131; font-weight: 700; }
+
+/* 出走表・結果 */
+.kt-table-wrap { overflow-x: auto; }
+.kt-entries, .kt-result, .kt-months { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.kt-entries th, .kt-entries td, .kt-result th, .kt-result td, .kt-months th, .kt-months td { border-bottom: 1px solid var(--c-border, #ddd); padding: 8px 6px; text-align: center; white-space: nowrap; }
+.kt-entries th, .kt-result th, .kt-months th { font-size: .72rem; color: var(--c-muted, #666); font-weight: 400; }
+.kt-entries td small { display: block; font-size: .68rem; color: var(--c-muted, #888); }
+.kt-racer { text-align: left !important; }
+.kt-racer b { display: block; }
+.kt-racer span { font-size: .7rem; color: var(--c-muted, #777); }
+.kt-mark b { font-size: 1.2rem; color: #e03131; }
+.kt-bets { padding: 10px 14px; border-radius: 8px; background: var(--c-surface, #f1f5ff); font-size: .9rem; }
+.kt-bets b { display: block; font-size: .75rem; color: var(--c-muted, #666); }
+.kt-weather { font-size: .85rem; color: var(--c-muted, #555); }
+.kt-payouts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 12px 0; }
+.kt-payouts div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border: 1px solid var(--c-border, #ddd); border-radius: 6px; font-size: .85rem; }
+.kt-payouts dt { color: var(--c-muted, #666); }
+.kt-payouts dd { margin: 0; }
+.kt-payouts dd b { margin-left: 8px; }
+.kt-verdict { font-weight: 700; padding: 10px 14px; border-radius: 8px; background: var(--c-surface, #f3f3f3); }
+.kt-verdict.is-hit { background: #fff0f0; color: #c92a2a; }
+.kt-race-nav, .kt-venue-nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0; }
+.kt-race-nav a, .kt-race-nav span, .kt-venue-nav a { padding: 5px 10px; border: 1px solid var(--c-border, #ddd); border-radius: 999px; color: inherit; text-decoration: none; font-size: .85rem; }
+.kt-race-nav .is-current { background: var(--c-primary, #0b5fff); border-color: var(--c-primary, #0b5fff); color: #fff; font-weight: 700; }
+
+/* 傾向・実績 */
+.kt-course { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.kt-course th { text-align: left; white-space: nowrap; padding: 6px 8px 6px 0; font-weight: 400; }
+.kt-course td { padding: 6px 0; }
+.kt-course td:first-of-type { width: 60%; }
+.kt-bar { display: block; height: 12px; border-radius: 6px; background: var(--c-primary, #0b5fff); min-width: 2px; }
+.kt-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0; }
+.kt-stats div { padding: 12px; border-radius: 10px; border: 1px solid var(--c-border, #ddd); text-align: center; }
+.kt-stats dt { font-size: .75rem; color: var(--c-muted, #666); }
+.kt-stats dd { margin: 4px 0 0; font-size: 1.35rem; font-weight: 700; }
+.kt-pager { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 24px 0; font-size: .9rem; }

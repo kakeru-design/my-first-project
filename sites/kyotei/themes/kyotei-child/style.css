@@ -1,0 +1,23 @@
+/*
+Theme Name: Kyotei Child
+Template: affiliate-base
+Description: 競艇解析(競艇のデータ予想サイト)の子テーマ。
+Version: 0.1.0
+Text Domain: kyotei-child
+*/
+
+:root {
+	/* 水面の青を基調に、数字が読みやすい白地。強調は艇番の赤ではなく濃い青 */
+	--c-bg: #ffffff;
+	--c-surface: #f1f5fc;
+	--c-text: #1b2333;
+	--c-muted: #5b6475;
+	--c-border: #d9e1ee;
+	--c-primary: #0b5fd6;
+	--c-primary-text: #ffffff;
+	--c-accent: #0b5fd6;
+	--c-header-bg: #0a2a5c;
+	--c-header-text: #ffffff;
+}
+body { font-feature-settings: "tnum"; }
+.site-title a { color: #fff; letter-spacing: .04em; }
