@@ -215,28 +215,33 @@ function fz_pt_run() {
 		@set_time_limit( 300 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
 	}
 
-	$pages   = (int) fz_settings()['track_pages'];
+	$floors  = fz_floors();
 	$queries = array();
-	for ( $p = 0; $p < $pages; $p++ ) {
-		$queries[] = array( 'sort' => 'rank', 'offset' => 1 + $p * 100 );
+	foreach ( $floors as $n => $fk ) {
+		// 先頭(メイン)の売り場は設定のページ数、ほかの売り場は2ページ(200作品)まで
+		$pages = 0 === $n ? (int) fz_settings()['track_pages'] : min( 2, (int) fz_settings()['track_pages'] );
+		for ( $p = 0; $p < $pages; $p++ ) {
+			$queries[] = array( 'floor_key' => $fk, 'sort' => 'rank', 'offset' => 1 + $p * 100 );
+		}
+		$queries[] = array( 'floor_key' => $fk, 'sort' => 'date', 'offset' => 1 ); // 新作も1ページ分
 	}
-	$queries[] = array( 'sort' => 'date', 'offset' => 1 ); // 新作も1ページ分
 
 	$collected = array();
-	$rank_done = false;
+	$rank_done = array();
 	foreach ( $queries as $i => $q ) {
-		if ( $rank_done && 'rank' === $q['sort'] ) {
+		$fk = $q['floor_key'];
+		if ( ! empty( $rank_done[ $fk ] ) && 'rank' === $q['sort'] ) {
 			continue;
 		}
+		unset( $q['floor_key'] );
 		$r = fz_api(
 			'ItemList',
 			array_merge(
 				array(
-					'site'    => 'FANZA',
-					'service' => 'digital',
-					'floor'   => 'videoa',
-					'hits'    => 100,
+					'site' => 'FANZA',
+					'hits' => 100,
 				),
+				fz_floor_args( $fk ),
 				$q
 			),
 			true
@@ -254,7 +259,7 @@ function fz_pt_run() {
 			}
 		}
 		if ( 'rank' === $q['sort'] && count( $items ) < 100 ) {
-			$rank_done = true; // 人気順の最終ページに達した
+			$rank_done[ $fk ] = true; // 人気順の最終ページに達した
 		}
 	}
 

@@ -51,6 +51,16 @@ add_action(
 		echo do_shortcode( '[fanza_price_drops hits="8" more="' . esc_url( home_url( '/sale/' ) ) . '"]' );
 		echo do_shortcode( '[fanza_ending_soon hits="8" more="' . esc_url( home_url( '/sale/#ending' ) ) . '"]' );
 		echo do_shortcode( '[fanza_items title="人気の作品" sub="いま売れている作品" sort="rank" hits="8"]' );
+		// 同人・コミック・ゲーム(設定「扱う売り場」で選んだとき)
+		if ( function_exists( 'fz_floors' ) && count( fz_floors() ) > 1 ) {
+			echo '<section class="fz-section fz-floor-block"><h2 class="fz-section-title">同人・コミック・ゲーム</h2>' . fz_floor_nav_html( 'videoa' ) . '</section>'; // phpcs:ignore
+			foreach ( fz_floors() as $fk ) {
+				if ( 'videoa' !== $fk ) {
+					$label = fz_floor_catalog()[ $fk ]['label'];
+					echo do_shortcode( '[fanza_items floor="' . esc_attr( $fk ) . '" title="' . esc_attr( $label ) . 'の人気作品" sub="いま売れている順" sort="rank" hits="4" more="' . esc_url( fz_floor_url( $fk ) ) . '"]' );
+				}
+			}
+		}
 		echo do_shortcode( '[fanza_gacha]' );
 		echo do_shortcode( '[fanza_items title="新着作品" sub="最近配信された作品" sort="date" hits="8"]' );
 		echo do_shortcode( '[fanza_goods title="人気のアダルトグッズ" sub="FANZA通販で売れているグッズ" sort="rank" hits="8"]' );

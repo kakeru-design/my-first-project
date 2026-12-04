@@ -2,7 +2,7 @@
 /**
  * Plugin Name: FANZA Connector
  * Description: FANZA(DMM Webサービス API v3)から女優・作品情報を取得して表示する。トップの「イチオシ女優」は 設定 → FANZA連携 から差し替え可能。
- * Version: 0.7.1
+ * Version: 0.9.0
  * Requires PHP: 8.0
  *
  * ショートコード:
@@ -42,6 +42,8 @@ function fz_settings() {
 		'featured_title' => 'わたしのベスト5',
 		'featured'       => array(),
 		'track_pages'    => 5,
+		'floors'         => array( 'videoa' ),
+		'operator_name'  => '色欲坊主',
 	);
 	return wp_parse_args( (array) get_option( FZ_OPTION, array() ), $defaults );
 }
@@ -49,6 +51,42 @@ function fz_settings() {
 function fz_is_configured() {
 	$s = fz_settings();
 	return '' !== $s['api_id'] && '' !== $s['affiliate_id'];
+}
+
+/**
+ * 扱えるフロア(FANZAの売り場)。キー => API の service / floor と表示名
+ * 設定「扱う売り場」で選んだもの(先頭が既定)を、作品一覧・価格の記録・ガチャで使う。
+ */
+function fz_floor_catalog() {
+	return array(
+		'videoa' => array( 'service' => 'digital', 'floor' => 'videoa', 'label' => '動画', 'name' => 'FANZA動画' ),
+		'doujin' => array( 'service' => 'doujin', 'floor' => 'digital_doujin', 'label' => '同人', 'name' => 'FANZA同人' ),
+		'comic'  => array( 'service' => 'ebook', 'floor' => 'comic', 'label' => 'コミック', 'name' => 'FANZAブックスのコミック' ),
+		'pcgame' => array( 'service' => 'pcgame', 'floor' => 'digital_pcgame', 'label' => 'ゲーム', 'name' => 'FANZA GAMES' ),
+	);
+}
+
+/** このサイトで扱う売り場のキー(先頭が既定) */
+function fz_floors() {
+	$cat  = fz_floor_catalog();
+	$keys = array_values( array_filter( (array) fz_settings()['floors'], fn( $k ) => isset( $cat[ $k ] ) ) );
+	return $keys ?: array( 'videoa' );
+}
+
+/** 作品の売り場キー(APIの floor_code から) */
+function fz_item_floor_key( $item ) {
+	foreach ( fz_floor_catalog() as $k => $f ) {
+		if ( ( $item['floor_code'] ?? '' ) === $f['floor'] ) {
+			return $k;
+		}
+	}
+	return '';
+}
+
+/** 売り場キー → ItemList の service/floor */
+function fz_floor_args( $key ) {
+	$f = fz_floor_catalog()[ $key ] ?? fz_floor_catalog()[ fz_floors()[0] ];
+	return array( 'service' => $f['service'], 'floor' => $f['floor'] );
 }
 
 /** 表示対象のイチオシ女優(空行を除く) */
@@ -134,14 +172,19 @@ function fz_actress( $actress_id ) {
 
 /** @return array|WP_Error */
 function fz_items( array $args = array() ) {
+	if ( isset( $args['floor_key'] ) ) {
+		$args = array_merge( $args, fz_floor_args( $args['floor_key'] ) );
+		unset( $args['floor_key'] );
+	}
 	$args = wp_parse_args(
 		$args,
-		array(
-			'site'    => 'FANZA',
-			'service' => 'digital',
-			'floor'   => 'videoa',
-			'hits'    => 12,
-			'sort'    => 'rank',
+		array_merge(
+			array(
+				'site' => 'FANZA',
+				'hits' => 12,
+				'sort' => 'rank',
+			),
+			fz_floor_args( fz_floors()[0] )
 		)
 	);
 	$r = fz_api( 'ItemList', $args );
@@ -194,7 +237,7 @@ function fz_featured_html() {
 	}
 
 	$out = '<section class="fz-featured">'
-		. fz_section_head_html( fz_settings()['featured_title'], 'ファンズピックが推す、不動のベスト5' )
+		. fz_section_head_html( fz_settings()['featured_title'], get_bloginfo( 'name' ) . 'が推す、不動のベスト5' )
 		. '<div class="fz-featured-list">';
 
 	foreach ( $rows as $i => $row ) {
@@ -284,7 +327,8 @@ function fz_item_card_html( $item, $badge = '' ) {
 	$pr        = fz_item_prices( $item );
 	$img       = $item['imageURL']['large'] ?? ( $item['imageURL']['list'] ?? '' );
 
-	$out  = '<article class="fz-item">';
+	$fk   = fz_item_floor_key( $item );
+	$out  = '<article class="fz-item' . ( $fk ? ' fz-floor-' . esc_attr( $fk ) : '' ) . '">';
 	$out .= '<a class="fz-item-link" href="' . esc_url( $url ) . '" ' . fz_link_attrs() . '>';
 	$out .= '<div class="fz-item-thumb">' . ( $img ? '<img src="' . esc_url( $img ) . '" alt="" loading="lazy">' : '' ) . '</div>';
 	$out .= '<div class="fz-item-body">';
@@ -298,6 +342,17 @@ function fz_item_card_html( $item, $badge = '' ) {
 	if ( $actresses ) {
 		$names = array_slice( $actresses, 0, 3 );
 		$out  .= '<p class="fz-item-actress">出演:' . esc_html( implode( '・', $names ) . ( count( $actresses ) > 3 ? '…' : '' ) ) . '</p>';
+	} else {
+		// 同人・コミック・ゲーム: サークル(メーカー)・作者
+		$maker  = array_column( $item['iteminfo']['maker'] ?? array(), 'name' );
+		$author = array_column( $item['iteminfo']['author'] ?? array(), 'name' );
+		$who    = $author ? '作者:' . implode( '・', array_slice( $author, 0, 2 ) ) : ( $maker ? ( 'pcgame' === $fk ? 'ブランド:' : 'サークル:' ) . $maker[0] : '' );
+		if ( $who ) {
+			$out .= '<p class="fz-item-actress">' . esc_html( $who ) . '</p>';
+		}
+	}
+	if ( $fk && count( fz_floors() ) > 1 ) {
+		$out .= '<span class="fz-floor-tag">' . esc_html( fz_floor_catalog()[ $fk ]['label'] ) . '</span>';
 	}
 	if ( $pr['price'] ) {
 		$out .= '<p class="fz-price">' . ( $pr['off'] ? '<del>' . number_format( $pr['list'] ) . '円</del> ' : '' )
@@ -338,7 +393,7 @@ add_shortcode(
 				'genre_id'   => '',
 				'sort'       => 'rank',
 				'hits'       => 12,
-				'floor'      => 'videoa',
+				'floor'      => '',
 				'title'      => '',
 				'sub'        => '',
 				'more'       => '',
@@ -349,8 +404,13 @@ add_shortcode(
 			'keyword' => $a['keyword'],
 			'sort'    => in_array( $a['sort'], array( 'rank', 'date', 'review', 'price', '-price', 'match' ), true ) ? $a['sort'] : 'rank',
 			'hits'    => max( 1, min( 100, (int) $a['hits'] ) ),
-			'floor'   => preg_replace( '/[^a-z_]/', '', $a['floor'] ),
 		);
+		$floor = preg_replace( '/[^a-z_]/', '', $a['floor'] );
+		if ( isset( fz_floor_catalog()[ $floor ] ) ) {
+			$args['floor_key'] = $floor; // 売り場キー(doujin/comic/pcgame など)
+		} elseif ( '' !== $floor ) {
+			$args['floor'] = $floor;     // 従来どおり API の floor を直接指定
+		}
 		if ( $a['actress_id'] ) {
 			$args['article']    = 'actress';
 			$args['article_id'] = preg_replace( '/\D/', '', $a['actress_id'] );
@@ -371,7 +431,7 @@ add_shortcode(
 add_action(
 	'wp_enqueue_scripts',
 	function () {
-		wp_enqueue_style( 'fanza-connector', plugins_url( 'assets/fanza.css', __FILE__ ), array(), '0.7.1' );
+		wp_enqueue_style( 'fanza-connector', plugins_url( 'assets/fanza.css', __FILE__ ), array(), '0.9.0' );
 	}
 );
 
@@ -403,6 +463,8 @@ function fz_sanitize( $input ) {
 		'link_affiliate_id' => preg_replace( '/[^A-Za-z0-9_-]/', '', $input['link_affiliate_id'] ?? '' ),
 		'cache_hours'    => max( 1, min( 48, (int) ( $input['cache_hours'] ?? 6 ) ) ),
 		'track_pages'    => max( 1, min( 20, (int) ( $input['track_pages'] ?? 5 ) ) ),
+		'operator_name'  => sanitize_text_field( $input['operator_name'] ?? '' ),
+		'floors'         => array_values( array_intersect( array_keys( fz_floor_catalog() ), (array) ( $input['floors'] ?? array( 'videoa' ) ) ) ) ?: array( 'videoa' ),
 		'featured_title' => sanitize_text_field( $input['featured_title'] ?? '' ),
 		'featured'       => array(),
 	);
@@ -527,6 +589,12 @@ function fz_render_settings_page() {
 				<tr><th>API ID</th><td><input type="text" class="regular-text" name="<?php echo esc_attr( $name ); ?>[api_id]" value="<?php echo esc_attr( $s['api_id'] ); ?>"></td></tr>
 				<tr><th>アフィリエイトID</th><td><input type="text" class="regular-text" name="<?php echo esc_attr( $name ); ?>[affiliate_id]" value="<?php echo esc_attr( $s['affiliate_id'] ); ?>"><p class="description">API用のID(末尾が -990〜-999 のもの)</p></td></tr>
 				<tr><th>リンク用アフィリエイトID</th><td><input type="text" class="regular-text" placeholder="例: fanzpick-001" name="<?php echo esc_attr( $name ); ?>[link_affiliate_id]" value="<?php echo esc_attr( $s['link_affiliate_id'] ); ?>"><p class="description">サイトに表示するリンクに使うID(サイト登録で発行された、末尾が -001〜-989 のもの)。空欄なら上のAPI用IDのまま表示します。</p></td></tr>
+				<tr><th>運営者名</th><td><input type="text" name="<?php echo esc_attr( $name ); ?>[operator_name]" value="<?php echo esc_attr( $s['operator_name'] ); ?>" class="regular-text"><p class="description">女優ページの「◯◯のひとこと」などに出る名前です。</p></td></tr>
+				<tr><th>扱う売り場</th><td>
+					<?php foreach ( fz_floor_catalog() as $fk => $fv ) : ?>
+						<label style="margin-right:12px"><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[floors][]" value="<?php echo esc_attr( $fk ); ?>" <?php checked( in_array( $fk, fz_floors(), true ) ); ?>> <?php echo esc_html( $fv['label'] ); ?></label>
+					<?php endforeach; ?>
+					<p class="description">作品一覧・価格の記録・ガチャで使う売り場です。先頭の売り場がメインです(価格の記録ページ数もメインが一番多い)。ファンズピックでは「動画」に加えて同人・コミック・ゲームを選ぶと、/doujin/ /comic/ /game/ のページができます。</p></td></tr>
 				<tr><th>価格記録の取得ページ数</th><td><input type="number" min="1" max="20" name="<?php echo esc_attr( $name ); ?>[track_pages]" value="<?php echo esc_attr( $s['track_pages'] ); ?>"> ページ(1ページ100作品。人気順で取得)</td></tr>
 				<tr><th>キャッシュ時間</th><td><input type="number" min="1" max="48" name="<?php echo esc_attr( $name ); ?>[cache_hours]" value="<?php echo esc_attr( $s['cache_hours'] ); ?>"> 時間</td></tr>
 			</table>
