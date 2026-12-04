@@ -2,7 +2,7 @@
 """docs/legal/<site>/*.md から、WordPress の「ツール → インポート → WordPress」で
 取り込める WXR ファイル(固定ページ一式)を dist/ に作る。
 
-使い方: python3 scripts/build-legal-wxr.py adult
+使い方: python3 scripts/build-legal-wxr.py adult   (doujin も可)
         python3 scripts/build-legal-wxr.py uranai
 
 - 各 Markdown の先頭の「# 見出し」がページタイトルになる(本文からは除く)。
@@ -21,6 +21,11 @@ SITES = {
     "adult": {
         "title": "ファンズピック",
         "url": "https://fanz-pick.com",
+        "pages": ["operator", "privacy-policy", "disclaimer", "advertising", "age-policy", "contact"],
+    },
+    "doujin": {
+        "title": "同人ハンター",
+        "url": "https://doujin-hunter.com",
         "pages": ["operator", "privacy-policy", "disclaimer", "advertising", "age-policy", "contact"],
     },
     "uranai": {
