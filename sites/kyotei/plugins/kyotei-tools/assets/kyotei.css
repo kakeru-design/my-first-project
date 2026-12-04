@@ -82,3 +82,8 @@
 .kt-stats dt { font-size: .75rem; color: var(--c-muted, #666); }
 .kt-stats dd { margin: 4px 0 0; font-size: 1.35rem; font-weight: 700; }
 .kt-pager { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 24px 0; font-size: .9rem; }
+
+/* レース場の紹介 */
+.kt-venue-intro { padding: 14px 16px; border-radius: 10px; background: var(--c-surface, #f1f5fc); font-size: .92rem; line-height: 1.9; }
+.kt-points-label { font-weight: 700; font-size: .82rem; color: var(--c-primary, #0b5fd6); margin: 10px 0 4px; }
+.kt-points { margin: 0; padding-left: 1.2em; }

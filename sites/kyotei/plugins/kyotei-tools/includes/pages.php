@@ -359,6 +359,16 @@ function kt_race_html( array $r ) {
 	return $out . '</article>';
 }
 
+/** レース場の紹介文(docs/kyotei/venues/{場}.md → venue-data.php) */
+function kt_venue_intro( $jcd ) {
+	static $data = null;
+	if ( null === $data ) {
+		$f    = dirname( __DIR__ ) . '/venue-data.php';
+		$data = is_readable( $f ) ? (array) include $f : array();
+	}
+	return $data[ $jcd ] ?? null;
+}
+
 /** レース場の傾向(保存している結果から集計) */
 function kt_venue_stats( $jcd ) {
 	global $wpdb;
@@ -400,6 +410,18 @@ function kt_venue_html( $jcd ) {
 	$vn  = kt_venues()[ $jcd ];
 	$st  = kt_venue_stats( $jcd );
 	$out = '<article class="kt-venue"><h1 class="kt-title">ボートレース' . esc_html( $vn ) . 'の傾向</h1>';
+	$intro = kt_venue_intro( $jcd );
+	if ( $intro && $intro['feature'] ) {
+		$out .= '<section class="kt-section kt-venue-intro"><h2 class="kt-h2">' . esc_html( $vn ) . 'の特徴</h2>' . wp_kses_post( $intro['feature'] );
+		if ( $intro['points'] ) {
+			$out .= '<p class="kt-points-label">予想のポイント</p><ul class="kt-points">';
+			foreach ( $intro['points'] as $pt ) {
+				$out .= '<li>' . esc_html( $pt ) . '</li>';
+			}
+			$out .= '</ul>';
+		}
+		$out .= '</section>';
+	}
 	if ( $st['n'] ) {
 		$out .= '<p class="kt-lead">当サイトが記録した' . number_format( $st['n'] ) . 'レースの結果から集計しています(記録期間が長くなるほど、数字は安定します)。</p>';
 		$out .= '<section class="kt-section"><h2 class="kt-h2">コース別の1着率</h2><table class="kt-course"><tbody>';
