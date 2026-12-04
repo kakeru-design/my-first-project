@@ -38,8 +38,8 @@ shared/mu-plugins/affiliate-toolkit.php 共通プラグイン(PR表記・/go/リ
 sites/uranai/themes/uranai-child/   運勢日和の子テーマ(affiliate-links.json に提携リンク)   0.1.5
 sites/uranai/plugins/uranai-tools/  運勢日和の機能すべて                                     0.9.0
 sites/adult/themes/adult-child/     ファンズピックの子テーマ(年齢確認ゲート・トップの並び)   0.1.7
-sites/kyotei/themes/kyotei-child/   競艇解析の子テーマ                                         0.1.0
-sites/kyotei/plugins/kyotei-tools/  競艇解析の機能(公式データ取り込み・LZH展開・予想・ページ・場の紹介)   0.2.0
+sites/kyotei/themes/kyotei-child/   競艇解析の子テーマ(トップの見出し画像・共有用画像)         0.1.1
+sites/kyotei/plugins/kyotei-tools/  競艇解析の機能(公式データ取り込み・LZH展開・予想・ページ・場の紹介・アイキャッチ)   0.2.1
 sites/adult/plugins/fanza-connector/ FANZA API連携(女優・作品・値下げ記録・グッズ・注目女優・女優別/ジャンル別ページ・/sale/・ガチャ・女優の紹介文・売り場の切り替え・同人/コミック/ゲーム) 0.9.0
 scripts/build-zips.py               WordPressにアップロードするzipを dist/ に作る
 scripts/build-legal-wxr.py          docs/legal の原稿から固定ページの取り込みファイル(WXR)を作る
