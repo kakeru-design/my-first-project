@@ -87,3 +87,25 @@
 .kt-venue-intro { padding: 14px 16px; border-radius: 10px; background: var(--c-surface, #f1f5fc); font-size: .92rem; line-height: 1.9; }
 .kt-points-label { font-weight: 700; font-size: .82rem; color: var(--c-primary, #0b5fd6); margin: 10px 0 4px; }
 .kt-points { margin: 0; padding-left: 1.2em; }
+
+/* トップ: 的中実績カード・買い目 */
+.kt-record-card { display: block; margin: 8px 0 20px; padding: 14px 16px; border-radius: 12px; background: linear-gradient(135deg, #0a2a5c, #0b5fd6); color: #fff !important; text-decoration: none; }
+.kt-record-label { display: block; font-size: .78rem; opacity: .85; }
+.kt-record-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; text-align: center; }
+.kt-record-nums span { font-size: .7rem; opacity: .9; }
+.kt-record-nums b { display: block; font-size: 1.35rem; }
+.kt-record-foot { display: block; font-size: .75rem; opacity: .85; text-align: right; }
+.kt-bet-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.kt-bet-list a { display: block; padding: 10px 12px; border: 1px solid var(--c-border, #ddd); border-radius: 10px; color: inherit; text-decoration: none; background: var(--c-bg, #fff); }
+.kt-bet-head { display: flex; align-items: center; gap: 10px; }
+.kt-bet-head span { font-size: .8rem; color: var(--c-muted, #666); }
+.kt-bet-combos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.kt-bet-combos em { font-style: normal; font-weight: 700; font-size: .9rem; padding: 2px 8px; border-radius: 6px; background: var(--c-surface, #f1f5fc); }
+.kt-bet-list .kt-pick-res { display: inline-block; margin-top: 6px; }
+.kt-bets-ana .kt-h2 { border-left-color: #e8590c; }
+.kt-bets-ana .kt-bet-combos em { background: #fff4e6; }
+/* ヘッダーのメニュー */
+.kt-header-nav { width: 100%; order: 3; }
+.kt-header-nav ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.kt-header-nav a { display: block; text-align: center; padding: 8px 4px; border-radius: 999px; background: rgb(255 255 255 / .12); color: #fff; text-decoration: none; font-size: .85rem; font-weight: 700; }
+.kt-header-nav a.is-current { background: #fff; color: #0a2a5c; }

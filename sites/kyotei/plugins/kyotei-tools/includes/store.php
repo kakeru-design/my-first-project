@@ -287,6 +287,10 @@ function kt_record( $from = '', $jcd = '' ) {
 		};
 		$add( $sum );
 		$add( $sum['months'][ $m ] );
+		if ( ( $pd['prob'][1] ?? $pd['prob']['1'] ?? 1 ) < 0.30 && 1 !== (int) ( $pd['order'][0] ?? 1 ) ) {
+			$sum['ana'] = $sum['ana'] ?? array();
+			$add( $sum['ana'] ); // 大穴候補のレースだけの集計
+		}
 	}
 	krsort( $sum['months'] );
 	return $sum;
