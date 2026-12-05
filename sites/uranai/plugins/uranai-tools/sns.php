@@ -630,7 +630,7 @@ add_action(
 					echo ' ';
 				}
 				echo '</p>';
-				echo '<p>投稿ツール(Muse など)用のデータ: <code>' . esc_html( rest_url( 'uranai/v1/sns' ) ) . '</code>(<code>?date=YYYY-MM-DD</code> で日付指定、<code>&amp;days=2</code> で翌日分も)</p>';
+				echo '<p>投稿ツール(Muse など)用のデータ: <code>' . esc_html( home_url( '/?rest_route=/uranai/v1/sns' ) ) . '</code>(<code>&amp;date=YYYY-MM-DD</code> で日付指定、<code>&amp;days=2</code> で翌日分も。/wp-json/ の形は、サーバーの国外アクセス制限で海外からは開けないことがあるため、この形を使う)</p>';
 				foreach ( $feed as $p ) {
 					echo '<hr><h2>' . esc_html( substr( $p['post_at'], 11, 5 ) . ' ' . $p['kind'] ) . '</h2><div style="display:flex;gap:8px;flex-wrap:wrap">';
 					foreach ( $p['images'] as $u ) {
