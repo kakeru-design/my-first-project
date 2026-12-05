@@ -141,3 +141,9 @@ details.kt-venue-day .kt-races, details.kt-venue-day .kt-venue-event { margin: 0
 .kt-vote { margin: 20px 0; display: grid; gap: 8px; }
 .kt-vote-btn { display: block; text-align: center; padding: 12px; border-radius: 999px; background: var(--c-primary, #0b5fd6); color: #fff !important; font-weight: 700; text-decoration: none; }
 .kt-vote-btn.is-sub { background: transparent; border: 2px solid var(--c-primary, #0b5fd6); color: var(--c-primary, #0b5fd6) !important; }
+
+/* 指定銀行 */
+.kt-banks .kt-months th { text-align: left; color: inherit; font-weight: 700; }
+.kt-bank-btn { display: inline-block; padding: 6px 14px; border-radius: 999px; background: #e8590c; color: #fff !important; font-weight: 700; text-decoration: none; font-size: .82rem; }
+.kt-bank-btn small { margin-left: 4px; font-size: .65rem; font-weight: 400; }
+.kt-vote-guide { display: block; padding: 10px 12px; border-radius: 10px; background: #fff4e6; color: #a34100 !important; text-decoration: none; font-weight: 700; font-size: .88rem; }

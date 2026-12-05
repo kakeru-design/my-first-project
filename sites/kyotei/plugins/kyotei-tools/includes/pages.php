@@ -388,6 +388,15 @@ function kt_soon_html( array $list ) {
 	return $o;
 }
 
+/** テレボートの始め方の記事への案内(記事が公開されていれば) */
+function kt_guide_link_html() {
+	$post = get_page_by_path( 'teleboat-hajimekata', OBJECT, 'post' );
+	if ( ! $post || 'publish' !== $post->post_status ) {
+		return '';
+	}
+	return '<a class="kt-vote-guide" href="' . esc_url( get_permalink( $post ) ) . '">はじめての方へ:テレボートの始め方と、必要な指定銀行の口座 ›</a>';
+}
+
 /** 公式サイト(オッズ)と投票サイトへのボタン */
 function kt_vote_links_html( array $r ) {
 	if ( kt_deadline_ts( $r ) <= time() ) {
@@ -398,6 +407,7 @@ function kt_vote_links_html( array $r ) {
 	$vote = apply_filters( 'kt_vote_url', 'https://www.boatrace.jp/owpc/VoteConfirm.xhtml?authAfterTrans=stay&voteTagId=commonHead', $r ); // 公式サイトの「投票」(テレボートのログイン)
 	return '<div class="kt-vote"><a class="kt-vote-btn is-sub" href="' . esc_url( $odds ) . '" target="_blank" rel="noopener nofollow">公式サイトで最新オッズを見る</a>'
 		. '<a class="kt-vote-btn" href="' . esc_url( $vote ) . '" target="_blank" rel="noopener nofollow">テレボート(公式のネット投票)へ</a>'
+		. kt_guide_link_html()
 		. '<p class="kt-note">テレボートを使うには、公式サイトでの<a href="https://www.boatrace.jp/bosyu/pc/apply/" target="_blank" rel="noopener nofollow">ネット投票会員登録</a>が必要です。舟券の購入は20歳以上の方に限られます。投票は公式サイトで、ご自身の判断で、無理のない範囲で行ってください。</p></div>';
 }
 
