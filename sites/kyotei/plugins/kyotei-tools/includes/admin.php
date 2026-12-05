@@ -30,7 +30,8 @@ add_action(
 				kt_log( '明日の番組表(手動)', kt_import_program( $today->modify( '+1 day' ) ) );
 				break;
 			case 'results_today':
-				kt_log( '今日の結果(手動)', kt_import_results( $today ) );
+				kt_log( '今日の結果・終わった場(手動)', kt_import_results( $today ) );
+				kt_log( '今日の結果・開催中の場(手動)', kt_import_results_pages( $today, 200 ) );
 				break;
 			case 'results_yesterday':
 				kt_log( '前日の結果(手動)', kt_import_results( $today->modify( '-1 day' ) ) );
