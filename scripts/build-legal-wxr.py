@@ -51,7 +51,11 @@ def md_to_html(md):
 
     def flush():
         if para:
-            out.append("<p>" + "<br>".join(inline(p) for p in para) + "</p>")
+            # ショートコードだけの段落([kyotei_banks] など)は <p> で囲まない
+            if len(para) == 1 and re.fullmatch(r"\[[a-z_]+(?:\s[^\]]*)?\]", para[0].strip()):
+                out.append(para[0].strip())
+            else:
+                out.append("<p>" + "<br>".join(inline(p) for p in para) + "</p>")
             para.clear()
 
     skipping = False
@@ -68,6 +72,9 @@ def md_to_html(md):
             continue
         if skipping:
             i += 1
+            continue
+        if line.strip().startswith("<!--"):
+            i += 1  # 出典メモなどのHTMLコメントは本文に入れない
             continue
         if not line.strip():
             flush()
