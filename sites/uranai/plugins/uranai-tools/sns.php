@@ -328,7 +328,10 @@ function ut_sns_posts( DateTimeImmutable $day ) {
 	$sets = ut_sns_pick_sets();
 	$dow  = (int) $day->format( 'N' );
 	if ( $sets && in_array( $dow, array( 3, 6 ), true ) ) {
-		$n     = intdiv( (int) floor( $day->getTimestamp() / 86400 ) + 3, 7 ) * 2 + ( 6 === $dow ? 1 : 0 );
+		// 2026年12月5日(土)を1回目として、水・土ごとに docs/sns/pick の番号順に進む(年末年始の回が12〜1月に来るように)
+		$start = new DateTimeImmutable( '2026-12-05', new DateTimeZone( 'Asia/Tokyo' ) );
+		$weeks = intdiv( (int) $start->diff( $day )->format( '%r%a' ), 7 );
+		$n     = max( 0, $weeks * 2 + ( 3 === $dow ? 1 : 0 ) );
 		$set   = $sets[ $n % count( $sets ) ];
 		$cards = array_map( fn( $c ) => $c['kanji'], $set['cards'] );
 		$slides = array( array( 'type' => 'pick_cover', 'theme' => $set['theme'], 'cards' => $cards ) );

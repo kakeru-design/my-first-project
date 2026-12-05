@@ -40,7 +40,7 @@
 shared/themes/affiliate-base/       共通の親テーマ(OGP・説明文・パンくず・カード等)        0.1.5
 shared/mu-plugins/affiliate-toolkit.php 共通プラグイン(PR表記・/go/リンク・ランキング・GA4・Amazon・楽天・AdSenseとads.txt・問い合わせの迷惑メール対策)  0.4.0
 sites/uranai/themes/uranai-child/   運勢日和の子テーマ(affiliate-links.json に提携リンク)   0.1.5
-sites/uranai/plugins/uranai-tools/  運勢日和の機能すべて                                      0.10.0
+sites/uranai/plugins/uranai-tools/  運勢日和の機能すべて                                      0.10.1
 sites/adult/themes/adult-child/     ファンズピックの子テーマ(年齢確認ゲート・トップの並び・ヘッダーの売り場切り替え)   0.1.8
 sites/kyotei/themes/kyotei-child/   競艇解析の子テーマ(見出し画像・共有用画像・ヘッダーのメニュー・銀行の提携リンク・記事末のAmazon枠・フッターのnoteリンク)   0.1.5
 sites/kyotei/plugins/kyotei-tools/  競艇解析の機能(公式データ取り込み・LZH展開・予想・ページ・場の紹介・アイキャッチ・おすすめ買い目/大穴候補・場ごとの折りたたみ・結果の早い反映・開催中の結果・直前予想・まもなく締切・投票リンク・指定銀行の表・note下書き・Amazon/楽天枠)   0.6.1
