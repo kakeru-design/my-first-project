@@ -284,6 +284,13 @@ function kt_day_html( $ymd, array $day, $is_top = false ) {
 	$now      = time();
 	$upcoming = fn( $r ) => ! $r['result'] && kt_deadline_ts( $r ) > $now;
 
+	// まもなく締切(次に締切が来る3レース)
+	$soon = array_values( array_filter( $all, $upcoming ) );
+	usort( $soon, fn( $a, $b ) => kt_deadline_ts( $a ) <=> kt_deadline_ts( $b ) );
+	if ( $soon ) {
+		$out .= kt_soon_html( array_slice( $soon, 0, 3 ) );
+	}
+
 	// おすすめの買い目: ◎の1着の見込みが高い順
 	$best = $all;
 	usort( $best, fn( $a, $b ) => array( $upcoming( $b ), $b['pred']['conf'] ) <=> array( $upcoming( $a ), $a['pred']['conf'] ) );
@@ -362,6 +369,38 @@ function kt_record_card_html() {
 	return $out . '</a>';
 }
 
+/** まもなく締切のレース(あと◯分は画面で毎分更新) */
+function kt_soon_html( array $list ) {
+	$venues = kt_venues();
+	$o      = '<section class="kt-section kt-soon"><h2 class="kt-h2">まもなく締切<small>次に締切が来るレース</small></h2><ul class="kt-bet-list">';
+	foreach ( $list as $r ) {
+		$pd  = kt_shown_pred( $r );
+		$dl  = kt_deadline_ts( $r );
+		$o  .= '<li><a href="' . esc_url( kt_race_url( $r['ymd'], $r['jcd'], $r['rno'] ) ) . '">'
+			. '<span class="kt-bet-head"><b>' . esc_html( $venues[ $r['jcd'] ] . ' ' . $r['rno'] . 'R' ) . '</b><span class="kt-countdown" data-deadline="' . (int) $dl . '">締切 ' . esc_html( $r['program']['deadline'] ) . '(あと' . max( 0, (int) ceil( ( $dl - time() ) / 60 ) ) . '分)</span>'
+			. ( $r['pred2'] ? '<span class="kt-pre-badge">直前</span>' : '' )
+			. '<span class="kt-pick-mark">◎' . kt_boat_html( $pd['order'][0] ) . ' ' . esc_html( number_format( 100 * $pd['conf'] ) ) . '%</span></span>'
+			. '<span class="kt-bet-combos">' . implode( '', array_map( fn( $b ) => '<em>' . esc_html( $b ) . ( isset( $pd['ev'][ $b ]['odds'] ) ? '<small>' . esc_html( number_format( $pd['ev'][ $b ]['odds'], 1 ) ) . '倍</small>' : '' ) . '</em>', $pd['bets'] ) ) . '</span>'
+			. '</a></li>';
+	}
+	$o .= '</ul></section>';
+	$o .= '<script>(function(){function t(){var n=Date.now()/1000;document.querySelectorAll(".kt-countdown").forEach(function(e){var d=+e.dataset.deadline,m=Math.ceil((d-n)/60);e.textContent=e.textContent.replace(/(あと\d+分|締切済み)/,m>0?"あと"+m+"分":"締切済み");});}setInterval(t,30000);})();</script>';
+	return $o;
+}
+
+/** 公式サイト(オッズ)と投票サイトへのボタン */
+function kt_vote_links_html( array $r ) {
+	if ( kt_deadline_ts( $r ) <= time() ) {
+		return '';
+	}
+	$args = array( 'rno' => (int) $r['rno'], 'jcd' => $r['jcd'], 'hd' => $r['ymd'] );
+	$odds = add_query_arg( $args, 'https://www.boatrace.jp/owpc/pc/race/odds3t' );
+	$vote = apply_filters( 'kt_vote_url', 'https://www.boatrace.jp/owpc/VoteConfirm.xhtml?authAfterTrans=stay&voteTagId=commonHead', $r ); // 公式サイトの「投票」(テレボートのログイン)
+	return '<div class="kt-vote"><a class="kt-vote-btn is-sub" href="' . esc_url( $odds ) . '" target="_blank" rel="noopener nofollow">公式サイトで最新オッズを見る</a>'
+		. '<a class="kt-vote-btn" href="' . esc_url( $vote ) . '" target="_blank" rel="noopener nofollow">テレボート(公式のネット投票)へ</a>'
+		. '<p class="kt-note">テレボートを使うには、公式サイトでの<a href="https://www.boatrace.jp/bosyu/pc/apply/" target="_blank" rel="noopener nofollow">ネット投票会員登録</a>が必要です。舟券の購入は20歳以上の方に限られます。投票は公式サイトで、ご自身の判断で、無理のない範囲で行ってください。</p></div>';
+}
+
 /** 買い目つきのレース一覧 */
 function kt_bets_section_html( $title, $sub, array $list, $kind ) {
 	$venues = kt_venues();
@@ -404,6 +443,7 @@ function kt_race_html( array $r ) {
 	$out .= '<p class="kt-bets"><b>データ上の買い目(3連単4点)</b>' . esc_html( implode( ' / ', $pred['bets'] ) ) . '</p>';
 	$out .= '<p class="kt-note">%は、枠番・全国と当地の勝率・級別・モーターの2連対率から計算した1着の見込みです(朝の予想)。展示航走や当日の気象は含みません。的中や利益を保証するものではありません。</p></section>';
 	$out .= kt_prerace_html( $r );
+	$out .= kt_vote_links_html( $r );
 
 	// 結果
 	if ( $r['result'] ) {

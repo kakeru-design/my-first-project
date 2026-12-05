@@ -134,3 +134,10 @@ details.kt-venue-day .kt-races, details.kt-venue-day .kt-venue-event { margin: 0
 .kt-record-row b { display: block; font-size: 1.15rem; }
 .kt-compare th { text-align: left; font-weight: 700; color: inherit; font-size: .85rem; }
 .kt-compare-head td { text-align: left !important; background: var(--c-surface, #f1f5fc); font-size: .78rem; color: var(--c-muted, #666); }
+
+/* まもなく締切・投票ボタン */
+.kt-soon .kt-h2 { border-left-color: #e03131; }
+.kt-countdown { color: #c92a2a !important; font-weight: 700; }
+.kt-vote { margin: 20px 0; display: grid; gap: 8px; }
+.kt-vote-btn { display: block; text-align: center; padding: 12px; border-radius: 999px; background: var(--c-primary, #0b5fd6); color: #fff !important; font-weight: 700; text-decoration: none; }
+.kt-vote-btn.is-sub { background: transparent; border: 2px solid var(--c-primary, #0b5fd6); color: var(--c-primary, #0b5fd6) !important; }
