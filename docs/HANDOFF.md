@@ -30,6 +30,7 @@
 - 直前予想(includes/prerace.php): 締切3〜15分前(5分ごとのCron+レースページを開いたとき)に公式の直前情報・3連単オッズを読み取り、展示タイム(重み0.3)を加えて出し直す。買い目ごとのオッズ・期待値も保存。ページの読み取り部品は includes/beforeinfo.php(CC会社担当)。DBの pred2/settle2 に保存し、実績は朝の予想と別に集計。
 - 予想は番組表を取り込んだ時点で保存し、あとから書き換えない。実績は外れも含めて全レース公開。過去分(管理画面の「過去7日分」)は実績に入れない。
 - 景品表示法に注意(「的中率◯%保証」「必ず儲かる」などは使わない)。20歳未満の購入禁止とギャンブル等依存症の相談先をフッターに表示。
+- 収益化: テレボートの指定銀行の口座開設アフィリエイト(kyotei-child/affiliate-links.json に12行の枠。提携URLを入れた銀行だけ [kyotei_banks] にボタンが出る。ギャンブル関連サイト不可の案件があるので要確認)と note の有料予想。
 - 運勢日和・ファンズピックとは一切つなげない。
 - モデルの検証: `php scripts/kyotei-backtest.php <LZHのフォルダ> [k] [local] [motor]`(的中率・回収率・logloss・較正)。
 
@@ -40,8 +41,8 @@ shared/mu-plugins/affiliate-toolkit.php 共通プラグイン(PR表記・/go/リ
 sites/uranai/themes/uranai-child/   運勢日和の子テーマ(affiliate-links.json に提携リンク)   0.1.5
 sites/uranai/plugins/uranai-tools/  運勢日和の機能すべて                                     0.9.0
 sites/adult/themes/adult-child/     ファンズピックの子テーマ(年齢確認ゲート・トップの並び・ヘッダーの売り場切り替え)   0.1.8
-sites/kyotei/themes/kyotei-child/   競艇解析の子テーマ(見出し画像・共有用画像・ヘッダーのメニュー)   0.1.2
-sites/kyotei/plugins/kyotei-tools/  競艇解析の機能(公式データ取り込み・LZH展開・予想・ページ・場の紹介・アイキャッチ・おすすめ買い目/大穴候補・場ごとの折りたたみ・結果の早い反映・開催中の結果・直前予想)   0.4.0
+sites/kyotei/themes/kyotei-child/   競艇解析の子テーマ(見出し画像・共有用画像・ヘッダーのメニュー・銀行の提携リンク)   0.1.3
+sites/kyotei/plugins/kyotei-tools/  競艇解析の機能(公式データ取り込み・LZH展開・予想・ページ・場の紹介・アイキャッチ・おすすめ買い目/大穴候補・場ごとの折りたたみ・結果の早い反映・開催中の結果・直前予想・まもなく締切・投票リンク・指定銀行の表)   0.5.0
 sites/adult/plugins/fanza-connector/ FANZA API連携(女優・作品・値下げ記録・グッズ・注目女優・女優別/ジャンル別ページ・/sale/・ガチャ・女優の紹介文・売り場の切り替え・同人/漫画/ゲーム・媒体別ジャンル) 0.10.1
 scripts/build-zips.py               WordPressにアップロードするzipを dist/ に作る
 scripts/build-legal-wxr.py          docs/legal の原稿から固定ページの取り込みファイル(WXR)を作る

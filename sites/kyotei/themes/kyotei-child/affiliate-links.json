@@ -1,1 +1,74 @@
-{}
+{
+  "paypay-bank": {
+    "name": "PayPay銀行",
+    "url": "https://example.com/aff/paypay-bank",
+    "kind": "ネット銀行",
+    "cta": "PayPay銀行の口座開設(公式サイト)"
+  },
+  "rakuten-bank": {
+    "name": "楽天銀行",
+    "url": "https://example.com/aff/rakuten-bank",
+    "kind": "ネット銀行",
+    "cta": "楽天銀行の口座開設(公式サイト)"
+  },
+  "au-jibun-bank": {
+    "name": "auじぶん銀行",
+    "url": "https://example.com/aff/au-jibun-bank",
+    "kind": "ネット銀行",
+    "cta": "auじぶん銀行の口座開設(公式サイト)"
+  },
+  "docomo-smtb-bank": {
+    "name": "ドコモSMTBネット銀行",
+    "url": "https://example.com/aff/docomo-smtb-bank",
+    "kind": "ネット銀行",
+    "cta": "ドコモSMTBネット銀行の口座開設(公式サイト)"
+  },
+  "smbc": {
+    "name": "三井住友銀行",
+    "url": "https://example.com/aff/smbc",
+    "kind": "都市銀行",
+    "cta": "三井住友銀行の口座開設(公式サイト)"
+  },
+  "mufg": {
+    "name": "三菱UFJ銀行",
+    "url": "https://example.com/aff/mufg",
+    "kind": "都市銀行",
+    "cta": "三菱UFJ銀行の口座開設(公式サイト)"
+  },
+  "resona": {
+    "name": "りそな銀行",
+    "url": "https://example.com/aff/resona",
+    "kind": "都市銀行",
+    "cta": "りそな銀行の口座開設(公式サイト)"
+  },
+  "saitama-resona": {
+    "name": "埼玉りそな銀行",
+    "url": "https://example.com/aff/saitama-resona",
+    "kind": "地方銀行",
+    "cta": "埼玉りそな銀行の口座開設(公式サイト)"
+  },
+  "fukuoka-bank": {
+    "name": "福岡銀行",
+    "url": "https://example.com/aff/fukuoka-bank",
+    "kind": "地方銀行",
+    "cta": "福岡銀行の口座開設(公式サイト)"
+  },
+  "hiroshima-bank": {
+    "name": "広島銀行",
+    "url": "https://example.com/aff/hiroshima-bank",
+    "kind": "地方銀行",
+    "cta": "広島銀行の口座開設(公式サイト)"
+  },
+  "suruga-bank": {
+    "name": "スルガ銀行",
+    "url": "https://example.com/aff/suruga-bank",
+    "kind": "地方銀行",
+    "cta": "スルガ銀行の口座開設(公式サイト)"
+  },
+  "yucho": {
+    "name": "ゆうちょ銀行",
+    "url": "https://example.com/aff/yucho",
+    "kind": "ゆうちょ",
+    "cta": "ゆうちょ銀行の口座開設(公式サイト)"
+  }
+}
