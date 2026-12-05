@@ -140,7 +140,9 @@ function kt_note_admin_html() {
 /* ---------------- Amazon(競艇の本・観戦グッズ) ---------------- */
 
 function kt_books_html() {
-	if ( ! function_exists( 'atk_amazon_tag' ) || ! atk_amazon_tag() ) {
+	$amazon  = function_exists( 'atk_amazon_tag' ) && atk_amazon_tag();
+	$rakuten = function_exists( 'atk_rakuten_id' ) && atk_rakuten_id();
+	if ( ! $amazon && ! $rakuten ) {
 		return '';
 	}
 	$items = array(
@@ -149,9 +151,14 @@ function kt_books_html() {
 		'データ分析 入門 本'    => 'データ分析の入門書',
 		'双眼鏡 スポーツ観戦'   => '観戦用の双眼鏡',
 	);
-	$out = '<section class="kt-section kt-books"><h2 class="kt-h2">もっと楽しむためのアイテム<small>Amazonで探す</small></h2><p class="atk-pr-notice"><span class="atk-pr-label">PR</span>この枠はAmazonアソシエイトのリンクです。</p><ul class="kt-chips">';
+	$out = '<section class="kt-section kt-books"><h2 class="kt-h2">もっと楽しむためのアイテム<small>通販サイトで探す</small></h2><p class="atk-pr-notice"><span class="atk-pr-label">PR</span>この枠のリンクはアフィリエイトリンクです(' . esc_html( implode( '・', array_filter( array( $amazon ? 'Amazonアソシエイト' : '', $rakuten ? '楽天アフィリエイト' : '' ) ) ) ) . ')。</p><ul class="kt-chips">';
 	foreach ( $items as $kw => $label ) {
-		$out .= '<li>' . atk_amazon_link_html( $kw, $label ) . '</li>';
+		if ( $amazon ) {
+			$out .= '<li>' . atk_amazon_link_html( $kw, $label ) . '</li>';
+		}
+		if ( $rakuten ) {
+			$out .= '<li>' . atk_rakuten_link_html( $kw, $label ) . '</li>';
+		}
 	}
 	return $out . '</ul></section>';
 }
