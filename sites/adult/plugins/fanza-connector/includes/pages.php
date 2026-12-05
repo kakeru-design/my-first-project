@@ -342,8 +342,8 @@ function fz_view_meta( array $v ) {
 			$name = $v['data']['name'] ?? '';
 			$ruby = $v['data']['ruby'] ?? '';
 			return array(
-				'title' => $name . 'のおすすめ作品|人気ランキング・新作・セール情報',
-				'desc'  => $name . ( $ruby ? '(' . $ruby . ')' : '' ) . 'のFANZA出演作品を、人気順・新着順で紹介。いまセール中の作品や最新作もまとめてチェックできます。',
+				'title' => $name . 'のプロフィールとおすすめ作品|人気ランキング・新作・セール情報',
+				'desc'  => $name . ( $ruby ? '(' . $ruby . ')' : '' ) . 'のプロフィール(身長・スリーサイズ・出身地など)と、FANZA出演作品を人気順・新着順で紹介。いまセール中の作品や最新作もまとめてチェックできます。',
 				'crumb' => array( array( home_url( '/actress/' ), '女優から探す' ), array( '', $name ) ),
 			);
 		case 'genre':
@@ -480,6 +480,44 @@ function fz_chips_html( array $links ) {
 	return $out . '</ul>';
 }
 
+/** 女優のプロフィール(FANZAの女優情報にある項目だけ)と出演作品数 */
+function fz_actress_profile_html( $id, array $a, $newest ) {
+	$rows = array();
+	if ( ! empty( $a['birthday'] ) && strtotime( $a['birthday'] ) ) {
+		$rows[] = array( '生年月日', wp_date( 'Y年n月j日', strtotime( $a['birthday'] . ' 12:00:00' ) ) );
+	}
+	if ( ! empty( $a['height'] ) ) {
+		$rows[] = array( '身長', $a['height'] . 'cm' );
+	}
+	if ( ! empty( $a['bust'] ) && ! empty( $a['waist'] ) && ! empty( $a['hip'] ) ) {
+		$rows[] = array( 'スリーサイズ', 'B' . $a['bust'] . ( ! empty( $a['cup'] ) ? '(' . $a['cup'] . 'カップ)' : '' ) . ' / W' . $a['waist'] . ' / H' . $a['hip'] );
+	}
+	if ( ! empty( $a['blood_type'] ) ) {
+		$rows[] = array( '血液型', $a['blood_type'] . '型' );
+	}
+	if ( ! empty( $a['prefectures'] ) ) {
+		$rows[] = array( '出身地', $a['prefectures'] );
+	}
+	if ( ! empty( $a['hobby'] ) ) {
+		$rows[] = array( '趣味・特技', $a['hobby'] );
+	}
+	$r = fz_api( 'ItemList', array_merge( array( 'site' => 'FANZA', 'hits' => 1, 'sort' => 'rank' ), fz_floor_args( 'videoa' ), array( 'article' => 'actress', 'article_id' => (string) $id ) ) );
+	if ( ! is_wp_error( $r ) && ! empty( $r['total_count'] ) ) {
+		$rows[] = array( 'FANZAの配信作品数', number_format( (int) $r['total_count'] ) . '作品' );
+	}
+	if ( is_array( $newest ) && ! empty( $newest[0]['date'] ) ) {
+		$rows[] = array( '最新作の配信日', wp_date( 'Y年n月j日', strtotime( $newest[0]['date'] ) ) );
+	}
+	if ( ! $rows ) {
+		return '';
+	}
+	$out = '<section class="fz-section fz-actress-profile"><h2 class="fz-section-title">' . esc_html( $a['name'] ?? '' ) . 'さんのプロフィール</h2><dl class="fz-info">';
+	foreach ( $rows as $row ) {
+		$out .= '<div><dt>' . esc_html( $row[0] ) . '</dt><dd>' . esc_html( $row[1] ) . '</dd></div>';
+	}
+	return $out . '</dl><p class="fz-note">FANZAの女優情報をもとにしています。</p></section>';
+}
+
 function fz_actress_page_html( $id, array $a ) {
 	$name    = $a['name'] ?? '';
 	$photo   = $a['imageURL']['large'] ?? ( $a['imageURL']['small'] ?? '' );
@@ -504,6 +542,7 @@ function fz_actress_page_html( $id, array $a ) {
 	}
 	$out .= '</div></header>';
 	$out .= '<p class="fz-profile-lead">FANZAで配信中の' . esc_html( $name ) . 'さんの出演作品を、人気順と新着順で紹介します。セール中の作品があれば、いちばん上にまとめています。</p>';
+	$out .= fz_actress_profile_html( $id, $a, $newest );
 	$intro = fz_actress_intro( $id );
 	if ( $intro ) {
 		$out .= '<section class="fz-profile-intro"><h2 class="fz-section-title">' . esc_html( $name ) . 'さんについて</h2>' . wp_kses_post( $intro['intro'] );
