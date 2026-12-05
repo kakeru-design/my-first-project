@@ -127,3 +127,10 @@ details.kt-venue-day .kt-races, details.kt-venue-day .kt-venue-event { margin: 0
 .kt-pre-badge { font-size: .68rem !important; font-weight: 700; color: #fff !important; background: var(--c-primary, #0b5fd6); padding: 1px 6px; border-radius: 4px; }
 .kt-bet-combos em small { margin-left: 4px; font-size: .7rem; font-weight: 400; color: var(--c-muted, #666); }
 .kt-pre-wait { padding: 8px 12px; border: 1px dashed var(--c-border, #ccc); border-radius: 8px; }
+
+/* 実績カード: 朝/直前の2行 */
+.kt-record-row { display: grid; grid-template-columns: 4.5em repeat(3, 1fr); gap: 4px; align-items: center; margin: 8px 0; text-align: center; font-size: .68rem; }
+.kt-record-row em { font-style: normal; font-weight: 700; font-size: .78rem; text-align: left; }
+.kt-record-row b { display: block; font-size: 1.15rem; }
+.kt-compare th { text-align: left; font-weight: 700; color: inherit; font-size: .85rem; }
+.kt-compare-head td { text-align: left !important; background: var(--c-surface, #f1f5fc); font-size: .78rem; color: var(--c-muted, #666); }
