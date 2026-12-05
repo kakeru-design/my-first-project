@@ -621,7 +621,11 @@ function kt_record_html() {
 		. '<tr class="kt-compare-head"><td colspan="5">直近30日</td></tr>' . $row( '朝の予想', $m30 ) . $row( '直前予想', $pre30 )
 		. '<tr class="kt-compare-head"><td colspan="5">全期間</td></tr>' . $row( '朝の予想', $all ) . $row( '直前予想', $preal )
 		. '</tbody></table></div><p class="kt-note">朝の予想は前日の夜〜当日の朝に、直前予想は締切の約10分前(展示航走のあと)に保存したものです。直前予想ができなかったレースは、直前予想の数に入りません。</p></section>';
-	if ( ! empty( $all['ana']['n'] ) ) {
+	$nr = kt_note_record();
+	if ( $nr['n'] ) {
+		$out .= $box( 'note掲載レース(全期間)', $nr );
+	}
+		if ( ! empty( $all['ana']['n'] ) ) {
 		$out .= $box( '大穴候補のレースだけ(全期間)', $all['ana'] );
 	}
 	if ( $all['months'] ) {

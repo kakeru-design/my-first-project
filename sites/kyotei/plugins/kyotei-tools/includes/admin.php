@@ -98,6 +98,7 @@ function kt_render_admin() {
 			<p><button class="button" name="job" value="backfill">過去7日分を取り込む(最初の1回だけ)</button><br>
 			<small>レース場の傾向の集計用です。過去分の予想は「的中実績」には入りません(あとから計算した予想を実績に混ぜないため)。少し時間がかかります。</small></p>
 		</form>
+		<?php echo kt_note_admin_html(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		<h2>今日のSNS投稿文(X・Threads)</h2>
 		<textarea readonly rows="9" class="large-text" onclick="this.select()"><?php echo esc_textarea( kt_sns_text() ); ?></textarea>
 		<h2>取り込みの記録</h2>
