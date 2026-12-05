@@ -108,6 +108,7 @@ function kt_import_results_pages( DateTimeImmutable $d, $max = 30 ) {
 				array(
 					'result'     => wp_json_encode( $result ),
 					'settle'     => wp_json_encode( kt_settle_row( $r['pred'], $result ) ),
+					'settle2'    => $r['pred2'] ? wp_json_encode( kt_settle( $r['pred2'], $result ) ) : null,
 					'updated_at' => current_time( 'mysql' ),
 				),
 				array( 'race_key' => kt_race_key( $ymd, $jcd, $rno ) )

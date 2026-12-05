@@ -29,6 +29,8 @@ function kt_install() {
   pred longtext NOT NULL,
   result longtext NULL,
   settle longtext NULL,
+  pred2 longtext NULL,
+  settle2 longtext NULL,
   updated_at datetime NOT NULL,
   PRIMARY KEY  (race_key),
   KEY race_date (race_date),
@@ -112,7 +114,7 @@ function kt_import_results( DateTimeImmutable $d ) {
 	foreach ( kt_parse_results( $text ) as $jcd => $races ) {
 		foreach ( $races as $rno => $result ) {
 			$key = kt_race_key( $ymd, $jcd, $rno );
-			$row = $wpdb->get_row( $wpdb->prepare( 'SELECT pred FROM ' . kt_table() . ' WHERE race_key = %s', $key ), ARRAY_A ); // phpcs:ignore WordPress.DB
+			$row = $wpdb->get_row( $wpdb->prepare( 'SELECT pred, pred2 FROM ' . kt_table() . ' WHERE race_key = %s', $key ), ARRAY_A ); // phpcs:ignore WordPress.DB
 			if ( ! $row ) {
 				continue; // 番組表を取り込んでいないレース(予想がないので実績に入れない)
 			}
@@ -121,6 +123,7 @@ function kt_import_results( DateTimeImmutable $d ) {
 				array(
 					'result'     => wp_json_encode( $result ),
 					'settle'     => wp_json_encode( kt_settle_row( json_decode( $row['pred'], true ), $result ) ),
+					'settle2'    => ! empty( $row['pred2'] ) ? wp_json_encode( kt_settle( json_decode( $row['pred2'], true ), $result ) ) : null,
 					'updated_at' => current_time( 'mysql' ),
 				),
 				array( 'race_key' => $key )
@@ -252,8 +255,8 @@ function kt_decode_row( $r ) {
 	if ( ! $r ) {
 		return null;
 	}
-	foreach ( array( 'program', 'pred', 'result', 'settle' ) as $k ) {
-		$r[ $k ] = null !== $r[ $k ] ? json_decode( $r[ $k ], true ) : null;
+	foreach ( array( 'program', 'pred', 'result', 'settle', 'pred2', 'settle2' ) as $k ) {
+		$r[ $k ] = isset( $r[ $k ] ) ? json_decode( $r[ $k ], true ) : null;
 	}
 	$r['ymd'] = str_replace( '-', '', $r['race_date'] );
 	return $r;
@@ -286,9 +289,11 @@ function kt_days( $limit = 60 ) {
  * 的中実績(照合済みのレースの集計)
  * @param string $from 'Y-m-d'(空なら全期間)
  */
-function kt_record( $from = '', $jcd = '' ) {
+function kt_record( $from = '', $jcd = '', $which = 'pred' ) {
 	global $wpdb;
-	$where = 'settle IS NOT NULL';
+	$pcol  = 'pred2' === $which ? 'pred2' : 'pred';
+	$scol  = 'pred2' === $which ? 'settle2' : 'settle';
+	$where = $scol . ' IS NOT NULL';
 	$args  = array();
 	if ( $from ) {
 		$where .= ' AND race_date >= %s';
@@ -298,7 +303,7 @@ function kt_record( $from = '', $jcd = '' ) {
 		$where .= ' AND jcd = %s';
 		$args[] = $jcd;
 	}
-	$sql  = 'SELECT race_date, settle, pred FROM ' . kt_table() . ' WHERE ' . $where;
+	$sql  = 'SELECT race_date, ' . $scol . ' AS settle, ' . $pcol . ' AS pred FROM ' . kt_table() . ' WHERE ' . $where;
 	$rows = $args ? $wpdb->get_results( $wpdb->prepare( $sql, ...$args ), ARRAY_A ) : $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB
 	$sum  = array( 'n' => 0, 'win' => 0, 'hit' => 0, 'cost' => 0, 'ret' => 0, 'months' => array() );
 	foreach ( (array) $rows as $r ) {

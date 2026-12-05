@@ -120,3 +120,10 @@ details.kt-venue-day summary b { min-width: 4em; }
 .kt-venue-next { font-size: .82rem; color: var(--c-muted, #555); }
 details.kt-venue-day .kt-races, details.kt-venue-day .kt-venue-event { margin: 0 12px 12px; }
 .kt-venue-event { font-size: .78rem; color: var(--c-muted, #666); }
+
+/* 直前予想 */
+.kt-prerace { padding: 12px 14px; border-radius: 12px; border: 2px solid var(--c-primary, #0b5fd6); }
+.kt-ev-good { color: #c92a2a; font-weight: 700; }
+.kt-pre-badge { font-size: .68rem !important; font-weight: 700; color: #fff !important; background: var(--c-primary, #0b5fd6); padding: 1px 6px; border-radius: 4px; }
+.kt-bet-combos em small { margin-left: 4px; font-size: .7rem; font-weight: 400; color: var(--c-muted, #666); }
+.kt-pre-wait { padding: 8px 12px; border: 1px dashed var(--c-border, #ccc); border-radius: 8px; }
