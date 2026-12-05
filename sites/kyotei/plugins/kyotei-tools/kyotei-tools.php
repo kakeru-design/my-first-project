@@ -2,13 +2,13 @@
 /**
  * Plugin Name: Kyotei Tools
  * Description: 競艇解析の機能一式。ボートレース公式の配布データ(番組表・競走成績)を毎日取り込み、データ予想・結果・的中実績・レース場の傾向を自動で表示する。
- * Version: 0.3.2
+ * Version: 0.3.3
  * Requires PHP: 8.0
  */
 
 defined( 'ABSPATH' ) || exit;
 
-const KT_VERSION     = '0.3.2';
+const KT_VERSION     = '0.3.3';
 const KT_DB_VERSION  = '1';
 const KT_PLUGIN_FILE = __FILE__;
 const KT_DATA_URL    = 'https://www1.mbrace.or.jp/od2/';
@@ -17,6 +17,7 @@ require_once __DIR__ . '/includes/lzh.php';
 require_once __DIR__ . '/includes/parse.php';
 require_once __DIR__ . '/includes/predict.php';
 require_once __DIR__ . '/includes/store.php';
+require_once __DIR__ . '/includes/live.php';
 require_once __DIR__ . '/includes/pages.php';
 require_once __DIR__ . '/includes/admin.php';
 require_once __DIR__ . '/includes/eyecatch.php';

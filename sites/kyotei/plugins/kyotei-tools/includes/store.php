@@ -171,7 +171,8 @@ function kt_import_results_live( $force = false ) {
 		return;
 	}
 	set_transient( 'kt_live_lock', 1, 5 * MINUTE_IN_SECONDS );
-	kt_import_results( kt_today() );
+	kt_import_results( kt_today() );       // 全レースが終わった場(配布データ)
+	kt_import_results_pages( kt_today() ); // 開催中の場(レース結果ページ)
 	if ( $h < 8 ) { // 深夜0時台に前日の最終レースを取りこぼさないように
 		kt_import_results( kt_today()->modify( '-1 day' ) );
 	}
