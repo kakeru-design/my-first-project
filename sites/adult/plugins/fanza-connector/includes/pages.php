@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const FZ_REWRITE_VERSION = '5';
+const FZ_REWRITE_VERSION = '6';
 const FZ_REG_OPTION      = 'fz_registry';
 const FZ_REG_MAX         = 600;
 
@@ -191,6 +191,10 @@ add_action(
 		add_rewrite_rule( '^(doujin|comic|game)/?$', 'index.php?fz_view=floor&fz_id=$matches[1]', 'top' );
 		add_rewrite_rule( '^sale/([a-z]+)/?$', 'index.php?fz_view=sale&fz_id=$matches[1]', 'top' );
 		add_rewrite_rule( '^genre/([0-9]+)/?$', 'index.php?fz_view=genre&fz_id=$matches[1]', 'top' );
+		add_rewrite_rule( '^item/([a-z0-9_]+)/?$', 'index.php?fz_view=item&fz_id=$matches[1]', 'top' );
+		add_rewrite_rule( '^(doujin|game)/(circle|brand)/?$', 'index.php?fz_view=maker&fz_floor=$matches[1]&fz_kind=$matches[2]', 'top' );
+		add_rewrite_rule( '^(doujin|game)/(circle|brand)/([0-9]+)/?$', 'index.php?fz_view=maker&fz_floor=$matches[1]&fz_kind=$matches[2]&fz_id=$matches[3]', 'top' );
+		add_rewrite_rule( '^(doujin|game)/(ranking|new)/?$', 'index.php?fz_view=list&fz_floor=$matches[1]&fz_id=$matches[2]', 'top' );
 		// プラグインを入れ替えたとき(有効化フックが走らない)にも一度だけ反映する
 		if ( get_option( 'fz_rewrite_version' ) !== FZ_REWRITE_VERSION ) {
 			flush_rewrite_rules( false );
@@ -199,7 +203,7 @@ add_action(
 	}
 );
 
-add_filter( 'query_vars', fn( $vars ) => array_merge( $vars, array( 'fz_view', 'fz_id', 'fz_floor' ) ) );
+add_filter( 'query_vars', fn( $vars ) => array_merge( $vars, array( 'fz_view', 'fz_id', 'fz_floor', 'fz_kind' ) ) );
 
 /**
  * 表示中のページ。対象外なら null、表示できなければ array('view' => '404')
@@ -233,6 +237,9 @@ function fz_view() {
 		}
 		return $cache = $snap['date'] ? array( 'view' => 'sale', 'snap' => $snap, 'floor' => $floor ) : array( 'view' => '404' );
 	}
+	if ( in_array( $view, array( 'item', 'maker', 'list' ), true ) ) {
+		return $cache = fz_item_view( $view, $id );
+	}
 	fz_registry_refresh();
 	$reg = fz_registry();
 
@@ -264,6 +271,10 @@ function fz_view_ok() {
 }
 
 function fz_view_url( array $v ) {
+	$u = fz_item_view_url( $v );
+	if ( $u ) {
+		return $u;
+	}
 	switch ( $v['view'] ) {
 		case 'actress':
 			return fz_actress_url( $v['id'] );
@@ -322,6 +333,10 @@ add_filter(
 
 /** 表示中ページのタイトル・説明文・パンくず */
 function fz_view_meta( array $v ) {
+	$m = fz_item_view_meta( $v );
+	if ( $m ) {
+		return $m;
+	}
 	switch ( $v['view'] ) {
 		case 'actress':
 			$name = $v['data']['name'] ?? '';
@@ -402,6 +417,10 @@ add_action(
  * ================================================================== */
 
 function fz_view_html( array $v ) {
+	$h = fz_item_view_html( $v );
+	if ( null !== $h ) {
+		return $h;
+	}
 	switch ( $v['view'] ) {
 		case 'actress':
 			return fz_actress_page_html( $v['id'], $v['data'] );
@@ -758,7 +777,7 @@ function fz_all_view_urls() {
 	foreach ( array_keys( $reg['genre'] ) as $id ) {
 		$urls[] = fz_genre_url( $id );
 	}
-	return $urls;
+	return array_merge( $urls, fz_item_sitemap_urls() );
 }
 
 add_action(
@@ -833,6 +852,7 @@ function fz_floor_page_html( $fk ) {
 	}
 	$out .= fz_list_section_html( '人気の作品', 'FANZAの売れている順', fz_items( array( 'floor_key' => $fk, 'sort' => 'rank', 'hits' => 12 ) ), 'fz_rank_badge' );
 	$out .= fz_list_section_html( '新着の作品', '最近配信された順', fz_items( array( 'floor_key' => $fk, 'sort' => 'date', 'hits' => 8 ) ) );
+	$out .= fz_floor_links_html( $fk );
 	$out .= '<section class="fz-section"><h2 class="fz-section-title">' . esc_html( $f['label'] ) . 'のジャンル</h2>' . fz_genre_chips_html( 30, '', $fk ) . '</section>';
 	return $out . '</article>';
 }
@@ -840,8 +860,12 @@ function fz_floor_page_html( $fk ) {
 /** いま見ている売り場(ページの種類から判断。わからなければメイン) */
 function fz_current_floor() {
 	$v = fz_view();
-	if ( $v && in_array( $v['view'], array( 'floor', 'sale' ), true ) && ! empty( $v['floor'] ) ) {
+	if ( $v && in_array( $v['view'], array( 'floor', 'sale', 'maker', 'maker-index', 'list' ), true ) && ! empty( $v['floor'] ) ) {
 		return $v['floor'];
+	}
+	if ( $v && 'item' === $v['view'] ) {
+		$ifk = fz_item_floor_key( $v['data'] );
+		return in_array( $ifk, fz_floors(), true ) ? $ifk : fz_floors()[0];
 	}
 	if ( $v && 'genre' === $v['view'] ) {
 		return fz_genre_split( $v['id'] )[0];

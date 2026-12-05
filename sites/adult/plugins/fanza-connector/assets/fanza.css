@@ -140,3 +140,25 @@
 .fz-floor-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 16px; padding: 0; list-style: none; }
 .fz-floor-tabs a, .fz-floor-tabs span { display: inline-block; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--c-border, #ddd); color: inherit; text-decoration: none; font-size: .85rem; }
 .fz-floor-tabs .is-current { background: var(--c-primary, #e64980); border-color: var(--c-primary, #e64980); color: #fff; font-weight: 700; }
+
+/* 作品ページ */
+.fz-item-page-title { font-size: 1.15rem; line-height: 1.5; }
+.fz-item-main { display: grid; gap: 16px; margin: 12px 0 20px; }
+@media (min-width: 760px) { .fz-item-main { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; } }
+.fz-item-main-img img { width: 100%; height: auto; border-radius: 12px; display: block; }
+.fz-price-box { background: var(--c-surface, #f6f6f6); border: 1px solid var(--c-border, #ddd); border-radius: 12px; padding: 16px; }
+.fz-price-now { font-size: 1.1rem; margin: 0 0 8px; }
+.fz-price-now strong { font-size: 1.6rem; }
+.fz-price-end, .fz-price-low { margin: 0 0 8px; font-size: .92rem; }
+.fz-item-cta-big { display: block; text-align: center; padding: 14px; font-size: 1.05rem; margin: 12px 0 8px; }
+.fz-info { margin: 0; }
+.fz-info > div { display: grid; grid-template-columns: 7.5em 1fr; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--c-border, #ddd); font-size: .92rem; }
+.fz-info dt { color: var(--c-muted, #888); }
+.fz-info dd { margin: 0; }
+.fz-samples { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; }
+.fz-samples img { width: 100%; height: auto; border-radius: 6px; display: block; }
+.fz-chart { width: 100%; height: auto; color: var(--c-accent, #e0457b); margin: 4px 0 8px; }
+.fz-history { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.fz-history th, .fz-history td { padding: 6px 8px; border-bottom: 1px solid var(--c-border, #ddd); text-align: right; }
+.fz-history th:first-child, .fz-history td:first-child { text-align: left; }
+.fz-sub-title { font-size: .95rem; margin: 14px 0 6px; }

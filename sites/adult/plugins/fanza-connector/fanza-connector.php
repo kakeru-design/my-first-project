@@ -2,7 +2,7 @@
 /**
  * Plugin Name: FANZA Connector
  * Description: FANZA(DMM Webサービス API v3)から女優・作品情報を取得して表示する。トップの「イチオシ女優」は 設定 → FANZA連携 から差し替え可能。
- * Version: 0.10.1
+ * Version: 0.11.0
  * Requires PHP: 8.0
  *
  * ショートコード:
@@ -27,6 +27,7 @@ require_once __DIR__ . '/includes/price-tracker.php';
 require_once __DIR__ . '/includes/goods.php';
 require_once __DIR__ . '/includes/trending.php';
 require_once __DIR__ . '/includes/pages.php';
+require_once __DIR__ . '/includes/item-pages.php';
 require_once __DIR__ . '/includes/gacha.php';
 
 /* ==================================================================
@@ -329,7 +330,9 @@ function fz_item_card_html( $item, $badge = '' ) {
 
 	$fk   = fz_item_floor_key( $item );
 	$out  = '<article class="fz-item' . ( $fk ? ' fz-floor-' . esc_attr( $fk ) : '' ) . '">';
-	$out .= '<a class="fz-item-link" href="' . esc_url( $url ) . '" ' . fz_link_attrs() . '>';
+	// 価格を記録している作品は、サイト内の作品ページ(価格の推移など)へ。FANZAへは下のボタンから
+	$page  = function_exists( 'fz_is_tracked' ) && fz_is_tracked( $item['content_id'] ?? '' ) ? fz_item_url( $item['content_id'] ) : '';
+	$out  .= $page ? '<a class="fz-item-link" href="' . esc_url( $page ) . '">' : '<a class="fz-item-link" href="' . esc_url( $url ) . '" ' . fz_link_attrs() . '>';
 	$out .= '<div class="fz-item-thumb">' . ( $img ? '<img src="' . esc_url( $img ) . '" alt="" loading="lazy">' : '' ) . '</div>';
 	$out .= '<div class="fz-item-body">';
 	if ( $badge ) {
@@ -431,7 +434,7 @@ add_shortcode(
 add_action(
 	'wp_enqueue_scripts',
 	function () {
-		wp_enqueue_style( 'fanza-connector', plugins_url( 'assets/fanza.css', __FILE__ ), array(), '0.10.1' );
+		wp_enqueue_style( 'fanza-connector', plugins_url( 'assets/fanza.css', __FILE__ ), array(), '0.11.0' );
 	}
 );
 
