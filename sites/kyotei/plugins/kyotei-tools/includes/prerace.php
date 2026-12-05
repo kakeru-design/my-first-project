@@ -78,12 +78,12 @@ function kt_predict_prerace( array $entries, array $before, $odds ) {
 		$pp           = kt_trifecta_prob( $prob, $a, $b, $c );
 		$ev[ $bt ]    = array( 'prob' => $pp, 'odds' => $table[ $bt ] ?? null, 'ev' => isset( $table[ $bt ] ) ? $pp * $table[ $bt ] : null );
 	}
-	// 期待値の高い買い目(見込みが2%以上の組み合わせから)
+	// 期待値の高い買い目(見込みが5%以上の組み合わせから。細かい組み合わせほど見込みの誤差が大きいため)
 	$value = array();
 	foreach ( $table as $bt => $o ) {
 		[ $a, $b, $c ] = array_map( 'intval', explode( '-', $bt ) );
 		$pp           = kt_trifecta_prob( $prob, $a, $b, $c );
-		if ( $pp >= 0.02 ) {
+		if ( $pp >= 0.05 ) {
 			$value[ $bt ] = array( 'prob' => $pp, 'odds' => $o, 'ev' => $pp * $o );
 		}
 	}
