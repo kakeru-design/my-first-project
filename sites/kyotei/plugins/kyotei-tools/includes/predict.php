@@ -83,6 +83,31 @@ function kt_bets( array $order ) {
 }
 
 /**
+ * 単勝・複勝(◎を各100円)の払戻。◎が欠場・フライングなどで返還になったときは100円
+ * @return array{tan: int, fuku: int, tan_hit: bool, fuku_hit: bool}
+ */
+function kt_simple_return( $top, array $result ) {
+	$out = array( 'tan' => 0, 'fuku' => 0, 'tan_hit' => false, 'fuku_hit' => false );
+	if ( ! $top || empty( $result['order'] ) ) {
+		return $out;
+	}
+	foreach ( $result['order'] as $o ) {
+		if ( (int) $o['boat'] === (int) $top && ! is_int( $o['place'] ) && in_array( $o['place'], array( 'F', 'L', 'K0', 'K1', 'L0', 'L1' ), true ) ) {
+			return array( 'tan' => 100, 'fuku' => 100, 'tan_hit' => false, 'fuku_hit' => false );
+		}
+	}
+	foreach ( array( 'tan' => 'tansho', 'fuku' => 'fukusho' ) as $k => $kind ) {
+		foreach ( $result['payouts'][ $kind ] ?? array() as $p ) {
+			if ( (string) $p['combo'] === (string) $top ) {
+				$out[ $k ]          += (int) $p['yen'];
+				$out[ $k . '_hit' ] = true;
+			}
+		}
+	}
+	return $out;
+}
+
+/**
  * 予想と結果の照合
  * @return array{win_hit: bool, bet_hit: bool, cost: int, return: int}
  */

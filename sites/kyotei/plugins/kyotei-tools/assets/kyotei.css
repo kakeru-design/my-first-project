@@ -150,3 +150,5 @@ details.kt-venue-day .kt-races, details.kt-venue-day .kt-venue-event { margin: 0
 
 .kt-chips { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .kt-chips li { padding: 6px 12px; border: 1px solid var(--c-border, #ddd); border-radius: 999px; font-size: .88rem; }
+.kt-bet-combos em.kt-simple { background: #eef6ff; color: #1d4f8a; }
+.kt-bets-simple { margin-top: 4px; }

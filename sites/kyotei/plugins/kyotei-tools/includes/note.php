@@ -57,6 +57,7 @@ function kt_note_draft( array $list ) {
 		}
 		$lines[] = '- 印:' . implode( ' ', $marks ) . '(◎の1着の見込み ' . round( 100 * $p['conf'] ) . '%)';
 		$lines[] = '- 買い目(3連単4点):' . implode( ' / ', $p['bets'] );
+		$lines[] = '- 堅く行くなら:単勝・複勝 ◎' . $p['order'][0] . '号艇';
 		$lines[] = '- ◎の根拠:' . kt_note_reason( $r );
 		$lines[] = '- 直前予想(展示タイム・オッズ入り):' . kt_race_url( $r['ymd'], $r['jcd'], $r['rno'] );
 		$lines[] = '';

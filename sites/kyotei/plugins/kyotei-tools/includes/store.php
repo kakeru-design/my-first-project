@@ -303,7 +303,7 @@ function kt_record( $from = '', $jcd = '', $which = 'pred' ) {
 		$where .= ' AND jcd = %s';
 		$args[] = $jcd;
 	}
-	$sql  = 'SELECT race_date, ' . $scol . ' AS settle, ' . $pcol . ' AS pred FROM ' . kt_table() . ' WHERE ' . $where;
+	$sql  = 'SELECT race_date, ' . $scol . ' AS settle, ' . $pcol . ' AS pred, result FROM ' . kt_table() . ' WHERE ' . $where;
 	$rows = $args ? $wpdb->get_results( $wpdb->prepare( $sql, ...$args ), ARRAY_A ) : $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB
 	$sum  = array( 'n' => 0, 'win' => 0, 'hit' => 0, 'cost' => 0, 'ret' => 0, 'months' => array() );
 	foreach ( (array) $rows as $r ) {
@@ -312,8 +312,14 @@ function kt_record( $from = '', $jcd = '', $which = 'pred' ) {
 		if ( ! empty( $s['backfill'] ) || ! empty( $pd['backfill'] ) || empty( $pd['made_at'] ) ) {
 			continue; // 締切後に作った予想・過去分は実績に入れない
 		}
-		$m = substr( $r['race_date'], 0, 7 );
-		$add = function ( &$t ) use ( $s ) {
+		$m   = substr( $r['race_date'], 0, 7 );
+		$res = json_decode( (string) $r['result'], true );
+		$sr  = kt_simple_return( $pd['order'][0] ?? 0, is_array( $res ) ? $res : array() );
+		$add = function ( &$t ) use ( $s, $sr ) {
+			$t['tan_hit']  = ( $t['tan_hit'] ?? 0 ) + ( $sr['tan_hit'] ? 1 : 0 );
+			$t['tan_ret']  = ( $t['tan_ret'] ?? 0 ) + $sr['tan'];
+			$t['fuku_hit'] = ( $t['fuku_hit'] ?? 0 ) + ( $sr['fuku_hit'] ? 1 : 0 );
+			$t['fuku_ret'] = ( $t['fuku_ret'] ?? 0 ) + $sr['fuku'];
 			$t['n']    = ( $t['n'] ?? 0 ) + 1;
 			$t['win']  = ( $t['win'] ?? 0 ) + ( $s['win_hit'] ? 1 : 0 );
 			$t['hit']  = ( $t['hit'] ?? 0 ) + ( $s['bet_hit'] ? 1 : 0 );

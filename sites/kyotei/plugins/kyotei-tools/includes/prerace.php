@@ -197,6 +197,7 @@ function kt_prerace_html( array $r ) {
 		$out .= '<tr><td><b>' . esc_html( $bt ) . '</b></td><td>' . esc_html( number_format( 100 * $v['prob'], 1 ) ) . '%</td><td>' . esc_html( null !== $v['odds'] ? number_format( $v['odds'], 1 ) . '倍' : '-' ) . '</td><td class="' . ( null !== $v['ev'] && $v['ev'] >= 1 ? 'kt-ev-good' : '' ) . '">' . esc_html( null !== $v['ev'] ? number_format( $v['ev'], 2 ) : '-' ) . '</td></tr>';
 	}
 	$out .= '</tbody></table></div>';
+	$out .= '<p class="kt-bets kt-bets-simple"><b>堅く行くなら(単勝・複勝)</b>単勝 ◎' . (int) $p2['order'][0] . '号艇 / 複勝 ◎' . (int) $p2['order'][0] . '号艇</p>';
 	if ( ! empty( $p2['value'] ) ) {
 		$out .= '<p class="kt-bets"><b>期待値の高い組み合わせ(参考)</b>' . implode( ' / ', array_map( fn( $k, $v ) => esc_html( $k . '(' . number_format( $v['odds'], 1 ) . '倍・期待値' . number_format( $v['ev'], 2 ) . ')' ), array_keys( $p2['value'] ), $p2['value'] ) ) . '</p>';
 	}
