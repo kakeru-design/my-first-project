@@ -480,6 +480,117 @@ function fz_chips_html( array $links ) {
 	return $out . '</ul>';
 }
 
+/** 出演作品の総数(FANZA動画) */
+function fz_actress_total( $id ) {
+	$r = fz_api( 'ItemList', array_merge( array( 'site' => 'FANZA', 'hits' => 1, 'sort' => 'rank' ), fz_floor_args( 'videoa' ), array( 'article' => 'actress', 'article_id' => (string) $id ) ) );
+	return is_wp_error( $r ) ? 0 : (int) ( $r['total_count'] ?? 0 );
+}
+
+/**
+ * 出演作品のデータから作る「作品の傾向」と代表作・いちばん古い配信作品
+ * (紹介文を手で書いていない女優でも、事実だけで中身のあるページにする)
+ */
+function fz_actress_overview_html( $id, array $a, $popular, $newest, $has_intro ) {
+	$name    = (string) ( $a['name'] ?? '' );
+	$popular = is_array( $popular ) ? $popular : array();
+	$newest  = is_array( $newest ) ? $newest : array();
+	$all     = array();
+	foreach ( array_merge( $popular, $newest ) as $it ) {
+		$all[ $it['content_id'] ?? '' ] = $it;
+	}
+	if ( ! $all ) {
+		return '';
+	}
+	$skip   = array( 'ハイビジョン', '独占配信', '単体作品', '4K', 'Vシネマ', 'デジモ', 'サンプル動画', 'アクメ・オーガズム' );
+	$genres = array();
+	$makers = array();
+	$best   = 0;
+	foreach ( $all as $it ) {
+		foreach ( (array) ( $it['iteminfo']['genre'] ?? array() ) as $g ) {
+			if ( ! empty( $g['name'] ) && ! in_array( $g['name'], $skip, true ) ) {
+				$genres[ $g['name'] ] = ( $genres[ $g['name'] ] ?? 0 ) + 1;
+			}
+			if ( in_array( $g['name'] ?? '', array( 'ベスト・総集編' ), true ) ) {
+				$best++;
+			}
+		}
+		foreach ( (array) ( $it['iteminfo']['maker'] ?? array() ) as $m ) {
+			if ( ! empty( $m['name'] ) ) {
+				$makers[ $m['name'] ] = ( $makers[ $m['name'] ] ?? 0 ) + 1;
+			}
+		}
+	}
+	arsort( $genres );
+	arsort( $makers );
+	$g3    = array_slice( array_keys( $genres ), 0, 3 );
+	$m2    = array_slice( array_keys( array_filter( $makers, fn( $c ) => $c >= 2 ) ), 0, 2 );
+	$total = fz_actress_total( $id );
+	$rev_n = 0;
+	$rev_s = 0.0;
+	foreach ( $popular as $it ) {
+		$c = (int) ( $it['review']['count'] ?? 0 );
+		if ( $c ) {
+			$rev_n += $c;
+			$rev_s += $c * (float) ( $it['review']['average'] ?? 0 );
+		}
+	}
+
+	$sent = array();
+	if ( $total ) {
+		$sent[] = $name . 'さんは、FANZAで' . number_format( $total ) . '作品が配信されています(' . wp_date( 'Y年n月' ) . '時点)。';
+	}
+	if ( ! empty( $newest[0]['title'] ) && ! empty( $newest[0]['date'] ) ) {
+		$sent[] = '最新作は' . wp_date( 'Y年n月j日', strtotime( $newest[0]['date'] ) ) . '配信の「' . mb_strimwidth( $newest[0]['title'], 0, 60, '…' ) . '」です。';
+	}
+	if ( $g3 ) {
+		$sent[] = '人気作と新作には「' . implode( '」「', $g3 ) . '」のジャンルが多く付いています。';
+	}
+	if ( $m2 ) {
+		$sent[] = 'メーカーでは' . implode( '・', $m2 ) . 'の作品によく出演しています。';
+	}
+	if ( $best >= 3 ) {
+		$sent[] = 'ベスト・総集編の作品も多いので、まとめて見たい方はそちらから選ぶのもおすすめです。';
+	}
+	if ( $rev_n >= 5 ) {
+		$sent[] = '人気作品のレビューは、平均★' . number_format( $rev_s / $rev_n, 2 ) . '(' . number_format( $rev_n ) . '件)です。';
+	}
+
+	$out = '<section class="fz-section fz-actress-overview"><h2 class="fz-section-title">' . esc_html( $name ) . 'さんの出演作品の傾向</h2>';
+	if ( $sent ) {
+		$out .= '<p>' . esc_html( implode( '', $sent ) ) . '</p>';
+	}
+	// 代表作(人気上位3本)
+	$top = array_slice( $popular, 0, 3 );
+	if ( $top ) {
+		$out .= '<h3 class="fz-sub-title">代表作(FANZAの人気順)</h3><ol class="fz-top3">';
+		foreach ( $top as $it ) {
+			$u    = function_exists( 'fz_is_tracked' ) && fz_is_tracked( $it['content_id'] ?? '' ) ? fz_item_url( $it['content_id'] ) : ( $it['affiliateURL'] ?? '' );
+			$attr = false !== strpos( $u, home_url() ) ? '' : ' ' . fz_link_attrs();
+			$meta = array();
+			if ( ! empty( $it['date'] ) ) {
+				$meta[] = wp_date( 'Y年n月', strtotime( $it['date'] ) ) . '配信';
+			}
+			if ( ! empty( $it['review']['count'] ) ) {
+				$meta[] = '★' . $it['review']['average'] . '(' . (int) $it['review']['count'] . '件)';
+			}
+			$out .= '<li><a href="' . esc_url( $u ) . '"' . $attr . '>' . esc_html( $it['title'] ?? '' ) . '</a>' . ( $meta ? '<small>' . esc_html( implode( ' / ', $meta ) ) . '</small>' : '' ) . '</li>';
+		}
+		$out .= '</ol>';
+	}
+	// FANZAで配信中のいちばん古い作品
+	if ( $total > 1 ) {
+		$r   = fz_api( 'ItemList', array_merge( array( 'site' => 'FANZA', 'hits' => 1, 'sort' => 'date', 'offset' => min( $total, 50000 ) ), fz_floor_args( 'videoa' ), array( 'article' => 'actress', 'article_id' => (string) $id ) ) );
+		$old = is_wp_error( $r ) ? null : ( $r['items'][0] ?? null );
+		if ( $old && ! empty( $old['date'] ) ) {
+			$out .= '<h3 class="fz-sub-title">FANZAで配信中のいちばん古い作品</h3><p><a href="' . esc_url( $old['affiliateURL'] ?? '' ) . '" ' . fz_link_attrs() . '>' . esc_html( $old['title'] ?? '' ) . '</a><small class="fz-pr-mark">PR</small> ' . esc_html( wp_date( 'Y年n月j日', strtotime( $old['date'] ) ) . '配信' ) . '</p>';
+		}
+	}
+	if ( ! $has_intro ) {
+		$out .= '<p class="fz-note">この欄は、FANZAで配信中の作品のデータから自動でまとめています。</p>';
+	}
+	return $out . '</section>';
+}
+
 /** 女優のプロフィール(FANZAの女優情報にある項目だけ)と出演作品数 */
 function fz_actress_profile_html( $id, array $a, $newest ) {
 	$rows = array();
@@ -501,9 +612,9 @@ function fz_actress_profile_html( $id, array $a, $newest ) {
 	if ( ! empty( $a['hobby'] ) ) {
 		$rows[] = array( '趣味・特技', $a['hobby'] );
 	}
-	$r = fz_api( 'ItemList', array_merge( array( 'site' => 'FANZA', 'hits' => 1, 'sort' => 'rank' ), fz_floor_args( 'videoa' ), array( 'article' => 'actress', 'article_id' => (string) $id ) ) );
-	if ( ! is_wp_error( $r ) && ! empty( $r['total_count'] ) ) {
-		$rows[] = array( 'FANZAの配信作品数', number_format( (int) $r['total_count'] ) . '作品' );
+	$total = fz_actress_total( $id );
+	if ( $total ) {
+		$rows[] = array( 'FANZAの配信作品数', number_format( $total ) . '作品' );
 	}
 	if ( is_array( $newest ) && ! empty( $newest[0]['date'] ) ) {
 		$rows[] = array( '最新作の配信日', wp_date( 'Y年n月j日', strtotime( $newest[0]['date'] ) ) );
@@ -543,6 +654,7 @@ function fz_actress_page_html( $id, array $a ) {
 	$out .= '</div></header>';
 	$out .= '<p class="fz-profile-lead">FANZAで配信中の' . esc_html( $name ) . 'さんの出演作品を、人気順と新着順で紹介します。セール中の作品があれば、いちばん上にまとめています。</p>';
 	$out .= fz_actress_profile_html( $id, $a, $newest );
+	$auto = fz_actress_overview_html( $id, $a, $popular, $newest, (bool) fz_actress_intro( $id ) );
 	$intro = fz_actress_intro( $id );
 	if ( $intro ) {
 		$out .= '<section class="fz-profile-intro"><h2 class="fz-section-title">' . esc_html( $name ) . 'さんについて</h2>' . wp_kses_post( $intro['intro'] );
@@ -559,6 +671,7 @@ function fz_actress_page_html( $id, array $a ) {
 		$out .= '<div class="fz-profile-comment"><p class="fz-profile-comment-label">' . esc_html( ( fz_settings()['operator_name'] ?: '運営者' ) . 'のひとこと' ) . '</p><p>' . nl2br( esc_html( $comment ) ) . '</p></div>';
 	}
 
+	$out .= $auto;
 	$out .= fz_list_section_html( 'セール中の出演作品', '定価から安くなっている作品(割引率の高い順)', $sale );
 	$out .= fz_list_section_html( '人気の出演作品', 'FANZAの売れている順', $popular, 'fz_rank_badge' );
 	$out .= fz_list_section_html( '新着の出演作品', '最近配信された順', $newest );
