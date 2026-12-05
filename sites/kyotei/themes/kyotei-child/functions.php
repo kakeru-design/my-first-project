@@ -56,3 +56,12 @@ add_filter(
 	},
 	20
 );
+
+/* フッターに note へのリンク(同じ「競艇解析」のアカウント) */
+add_action(
+	'affiliate_base_footer_notes',
+	function () {
+		echo '<p class="kt-note-link"><a href="https://note.com/kyoutei_kaiseki" target="_blank" rel="noopener">noteでも「今日の勝負レース3つ」を毎日公開しています</a></p>';
+	},
+	5
+);

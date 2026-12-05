@@ -2,7 +2,7 @@
 Theme Name: Kyotei Child
 Template: affiliate-base
 Description: 競艇解析(競艇のデータ予想サイト)の子テーマ。
-Version: 0.1.4
+Version: 0.1.5
 Text Domain: kyotei-child
 */
 
@@ -23,3 +23,5 @@ body { font-feature-settings: "tnum"; }
 .site-title a { color: #fff; letter-spacing: .04em; }
 .kt-hero { margin: 12px 0 4px; border-radius: 12px; overflow: hidden; }
 .kt-hero img { display: block; width: 100%; height: auto; aspect-ratio: 830 / 310; object-fit: cover; max-height: 150px; }
+
+.kt-note-link a { font-weight: 700; }
