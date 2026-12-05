@@ -40,11 +40,11 @@
 shared/themes/affiliate-base/       共通の親テーマ(OGP・説明文・パンくず・カード等)        0.1.5
 shared/mu-plugins/affiliate-toolkit.php 共通プラグイン(PR表記・/go/リンク・ランキング・GA4・Amazon・楽天・AdSenseとads.txt・問い合わせの迷惑メール対策)  0.4.0
 sites/uranai/themes/uranai-child/   運勢日和の子テーマ(affiliate-links.json に提携リンク)   0.1.5
-sites/uranai/plugins/uranai-tools/  運勢日和の機能すべて                                     0.9.0
+sites/uranai/plugins/uranai-tools/  運勢日和の機能すべて                                      0.10.1
 sites/adult/themes/adult-child/     ファンズピックの子テーマ(年齢確認ゲート・トップの並び・ヘッダーの売り場切り替え)   0.1.8
 sites/kyotei/themes/kyotei-child/   競艇解析の子テーマ(見出し画像・共有用画像・ヘッダーのメニュー・銀行の提携リンク・記事末のAmazon枠・フッターのnoteリンク)   0.1.5
 sites/kyotei/plugins/kyotei-tools/  競艇解析の機能(公式データ取り込み・LZH展開・予想・ページ・場の紹介・アイキャッチ・おすすめ買い目/大穴候補・場ごとの折りたたみ・結果の早い反映・開催中の結果・直前予想・まもなく締切・投票リンク・指定銀行の表・note下書き・Amazon/楽天枠)   0.6.1
-sites/adult/plugins/fanza-connector/ FANZA API連携(女優・作品・値下げ記録・グッズ・注目女優・女優別/ジャンル別ページ・/sale/・ガチャ・女優の紹介文・売り場の切り替え・同人/漫画/ゲーム・媒体別ジャンル) 0.10.1
+sites/adult/plugins/fanza-connector/ FANZA API連携(女優・作品・値下げ記録・グッズ・注目女優・女優別/ジャンル別ページ・/sale/・ガチャ・女優の紹介文・売り場の切り替え・同人/漫画/ゲーム・媒体別ジャンル・作品ページ(価格の推移)・サークル/ブランド別・同人とゲームのランキング/新作・女優のプロフィール) 0.11.1
 scripts/build-zips.py               WordPressにアップロードするzipを dist/ に作る
 scripts/build-legal-wxr.py          docs/legal の原稿から固定ページの取り込みファイル(WXR)を作る
 scripts/build-articles-wxr.py       docs/articles の記事原稿から投稿の取り込みファイル(WXR)を作る
@@ -134,3 +134,4 @@ docs/                               各種資料(下記)
 - XとThreadsへの自動投稿(費用と運用の判断により見送り。投稿は管理画面のボタンから手動)。
 - 楽天の商品画像の表示(見送り)。
 - AdSense・楽天は 設定→一般 で ID を入れると有効(AdSenseは自動広告+/ads.txt)。AdSenseとAmazonは成人向け不可なので、ファンズピックでは絶対に設定しない。
+- 運勢日和のInstagram・Threads: サイトが毎日の投稿(画像+キャプション)を自動で用意し、Museが /wp-json/uranai/v1/sns を読んで投稿する(sns.php、docs/sns/muse-auto.md)。ピック占いの原稿は docs/sns/pick/*.md → scripts/build-pick.py。
