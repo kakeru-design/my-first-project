@@ -44,7 +44,7 @@ sites/uranai/plugins/uranai-tools/  運勢日和の機能すべて              
 sites/adult/themes/adult-child/     ファンズピックの子テーマ(年齢確認ゲート・トップの並び・ヘッダーの売り場切り替え)   0.1.8
 sites/kyotei/themes/kyotei-child/   競艇解析の子テーマ(見出し画像・共有用画像・ヘッダーのメニュー・銀行の提携リンク・記事末のAmazon枠・フッターのnoteリンク)   0.1.5
 sites/kyotei/plugins/kyotei-tools/  競艇解析の機能(公式データ取り込み・LZH展開・予想・ページ・場の紹介・アイキャッチ・おすすめ買い目/大穴候補・場ごとの折りたたみ・結果の早い反映・開催中の結果・直前予想・まもなく締切・投票リンク・指定銀行の表・note下書き・Amazon/楽天枠)   0.6.1
-sites/adult/plugins/fanza-connector/ FANZA API連携(女優・作品・値下げ記録・グッズ・注目女優・女優別/ジャンル別ページ・/sale/・ガチャ・女優の紹介文・売り場の切り替え・同人/漫画/ゲーム・媒体別ジャンル・作品ページ(価格の推移)・サークル/ブランド別・同人とゲームのランキング/新作・女優のプロフィールと出演作品の傾向) 0.11.2
+sites/adult/plugins/fanza-connector/ FANZA API連携(女優・作品・値下げ記録・グッズ・注目女優・女優別/ジャンル別ページ・/sale/・ガチャ・女優の紹介文・売り場の切り替え・同人/漫画/ゲーム・媒体別ジャンル・作品ページ(価格の推移)・サークル/ブランド別・同人とゲームのランキング/新作・女優のプロフィールと出演作品の傾向) 0.11.3
 scripts/build-zips.py               WordPressにアップロードするzipを dist/ に作る
 scripts/build-legal-wxr.py          docs/legal の原稿から固定ページの取り込みファイル(WXR)を作る
 scripts/build-articles-wxr.py       docs/articles の記事原稿から投稿の取り込みファイル(WXR)を作る
