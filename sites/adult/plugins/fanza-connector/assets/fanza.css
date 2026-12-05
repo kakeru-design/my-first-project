@@ -162,3 +162,8 @@
 .fz-history th, .fz-history td { padding: 6px 8px; border-bottom: 1px solid var(--c-border, #ddd); text-align: right; }
 .fz-history th:first-child, .fz-history td:first-child { text-align: left; }
 .fz-sub-title { font-size: .95rem; margin: 14px 0 6px; }
+.fz-actress-overview p { line-height: 1.9; }
+.fz-top3 { padding-left: 1.4em; margin: 0 0 8px; }
+.fz-top3 li { margin: 0 0 8px; line-height: 1.6; }
+.fz-top3 small { display: block; color: var(--c-muted, #888); font-size: .82rem; }
+.fz-pr-mark { font-size: .7rem; color: var(--c-muted, #888); margin-left: 2px; }
