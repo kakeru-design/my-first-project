@@ -59,6 +59,10 @@ function kt_view() {
 			$jcd = (string) get_query_var( 'kt_b' );
 			$rno = (int) get_query_var( 'kt_c' );
 			$r   = isset( $venues[ $jcd ] ) ? kt_get_race( $a, $jcd, $rno ) : null;
+			if ( $r && ! $r['result'] && kt_deadline_ts( $r ) + 15 * MINUTE_IN_SECONDS < time() && kt_deadline_ts( $r ) > time() - DAY_IN_SECONDS ) {
+				kt_import_results_live( true );
+				$r = kt_get_race( $a, $jcd, $rno );
+			}
 			return $cache = $r ? array( 'view' => 'race', 'ymd' => $a, 'jcd' => $jcd, 'rno' => $rno, 'race' => $r ) : array( 'view' => '404' );
 		case 'venue':
 			return $cache = isset( $venues[ $a ] ) ? array( 'view' => 'venue', 'jcd' => $a ) : array( 'view' => '404' );
@@ -253,6 +257,9 @@ add_shortcode( 'kyotei_today', 'kt_today_html' );
 
 /** 1日分(注目レース+場ごとのレース一覧) */
 function kt_day_html( $ymd, array $day, $is_top = false ) {
+	if ( kt_today()->format( 'Ymd' ) === $ymd && kt_maybe_refresh_results( $day ) ) {
+		$day = kt_get_day( $ymd ); // 取り込んだ結果で表示し直す
+	}
 	$venues = kt_venues();
 	$out    = '<div class="kt-day">';
 	$h      = $is_top ? 'h2' : 'h1';

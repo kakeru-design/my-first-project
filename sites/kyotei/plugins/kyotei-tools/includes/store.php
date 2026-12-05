@@ -5,7 +5,7 @@
  * 予想は番組表を取り込んだ時点で計算して保存し、あとから書き換えない(的中実績を正直に出すため)。
  *
  * 取り込みの時刻(日本時間): 7:30 今日の番組表 / 21:00 明日の番組表 / 23:40 今日の結果 / 7:00 前日の結果(取りこぼし対策)
- * 開催中(10〜23時)は1時間ごとにも今日の結果を取り込む。
+ * 開催中(8〜23時台)は15分ごとにも今日の結果を取り込む。ページを見たときも、結果待ちのレースがあれば取り込む。
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -153,24 +153,53 @@ const KT_CRON = array(
 	'kt_cron_results_yesterday' => '07:00',
 );
 
-/* 開催中は結果のファイルが少しずつ更新されるので、1時間ごとにも取り込む(10時〜23時) */
-add_action(
-	'kt_cron_results_hourly',
-	function () {
-		$h = (int) ( new DateTimeImmutable( 'now', new DateTimeZone( 'Asia/Tokyo' ) ) )->format( 'G' );
-		if ( $h >= 10 && $h <= 23 ) {
-			kt_import_results( kt_today() );
-		}
+/* 開催中は結果のファイルが少しずつ更新されるので、15分ごとにも取り込む(8時〜23時台) */
+add_filter(
+	'cron_schedules',
+	function ( $s ) {
+		$s['kt_15min'] = array( 'interval' => 15 * MINUTE_IN_SECONDS, 'display' => '15分ごと(競艇解析)' );
+		return $s;
 	}
 );
+add_action( 'kt_cron_results_hourly', 'kt_import_results_live' ); // 以前の版で登録した予定(15分ごとに置き換える)
+add_action( 'kt_cron_results_live', 'kt_import_results_live' );
+
+/** 今日の結果を取り込む(開催時間帯だけ・連続実行は5分空ける) */
+function kt_import_results_live( $force = false ) {
+	$h = (int) ( new DateTimeImmutable( 'now', new DateTimeZone( 'Asia/Tokyo' ) ) )->format( 'G' );
+	if ( ( ! $force && ( $h < 8 ) ) || get_transient( 'kt_live_lock' ) ) {
+		return;
+	}
+	set_transient( 'kt_live_lock', 1, 5 * MINUTE_IN_SECONDS );
+	kt_import_results( kt_today() );
+	if ( $h < 8 ) { // 深夜0時台に前日の最終レースを取りこぼさないように
+		kt_import_results( kt_today()->modify( '-1 day' ) );
+	}
+}
+
 add_action(
 	'init',
 	function () {
-		if ( ! wp_next_scheduled( 'kt_cron_results_hourly' ) ) {
-			wp_schedule_event( time() + 300, 'hourly', 'kt_cron_results_hourly' );
+		wp_clear_scheduled_hook( 'kt_cron_results_hourly' );
+		if ( ! wp_next_scheduled( 'kt_cron_results_live' ) ) {
+			wp_schedule_event( time() + 60, 'kt_15min', 'kt_cron_results_live' );
 		}
 	}
 );
+
+/* ページを見たときにも、締切から15分以上たって結果のないレースがあれば取り込む(5分に1回まで) */
+function kt_maybe_refresh_results( array $day ) {
+	$now = time();
+	foreach ( $day as $races ) {
+		foreach ( $races as $r ) {
+			if ( ! $r['result'] && kt_deadline_ts( $r ) + 15 * MINUTE_IN_SECONDS < $now && kt_deadline_ts( $r ) > $now - DAY_IN_SECONDS ) {
+				kt_import_results_live( true );
+				return true;
+			}
+		}
+	}
+	return false;
+}
 
 function kt_schedule() {
 	$tz = new DateTimeZone( 'Asia/Tokyo' );
@@ -201,7 +230,7 @@ register_activation_hook(
 register_deactivation_hook(
 	KT_PLUGIN_FILE,
 	function () {
-		foreach ( array_merge( array_keys( KT_CRON ), array( 'kt_cron_results_hourly' ) ) as $hook ) {
+		foreach ( array_merge( array_keys( KT_CRON ), array( 'kt_cron_results_hourly', 'kt_cron_results_live' ) ) as $hook ) {
 			wp_clear_scheduled_hook( $hook );
 		}
 	}
