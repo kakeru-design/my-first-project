@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Affiliate Toolkit
  * Description: 2サイト共通のアフィリエイト機能(PR表記・リンク管理・ボタン・ランキング)。mu-plugins に設置して使う。
- * Version: 0.3.1
+ * Version: 0.4.0
  *
  * 案件データはテーマ側で `atk_links` フィルタから渡す(子テーマの affiliate-links.json)。
  *   [aff_button slug="xxx"]            … CTAボタン
@@ -368,6 +368,125 @@ add_action(
 			echo '<p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>';
 		}
 	}
+);
+
+/* ------------------------------------------------------------------
+ * 楽天アフィリエイト
+ * 設定 → 一般 の「楽天アフィリエイトID」を入れると、atk_rakuten_link_html() が
+ * 楽天市場の検索結果へのアフィリエイトリンクを返す。
+ * ------------------------------------------------------------------ */
+add_action(
+	'admin_init',
+	function () {
+		register_setting(
+			'general',
+			'atk_rakuten_id',
+			array(
+				'type'              => 'string',
+				'sanitize_callback' => fn( $v ) => preg_match( '/^[0-9a-f]{8}\.[0-9a-f]{8}\.[0-9a-f]{8}\.[0-9a-f]{8}$/i', trim( (string) $v ) ) ? trim( (string) $v ) : '',
+				'default'           => '',
+			)
+		);
+		add_settings_field(
+			'atk_rakuten_id',
+			'楽天アフィリエイトID',
+			function () {
+				printf(
+					'<input name="atk_rakuten_id" id="atk_rakuten_id" type="text" class="regular-text" placeholder="xxxxxxxx.xxxxxxxx.xxxxxxxx.xxxxxxxx" value="%s"><p class="description">楽天アフィリエイトの「アフィリエイトID」(点で区切られた英数字)。入れると、Amazonの枠に楽天市場のリンクも並びます。</p>',
+					esc_attr( get_option( 'atk_rakuten_id', '' ) )
+				);
+			},
+			'general'
+		);
+	}
+);
+
+function atk_rakuten_id() {
+	return (string) get_option( 'atk_rakuten_id', '' );
+}
+
+/** キーワードで楽天市場を検索するアフィリエイトURL(ID未設定なら空) */
+function atk_rakuten_search_url( $keyword ) {
+	$id = atk_rakuten_id();
+	if ( ! $id ) {
+		return '';
+	}
+	$to = 'https://search.rakuten.co.jp/search/mall/' . rawurlencode( $keyword ) . '/';
+	return 'https://hb.afl.rakuten.co.jp/hgc/' . $id . '/?pc=' . rawurlencode( $to ) . '&m=' . rawurlencode( $to );
+}
+
+function atk_rakuten_link_html( $keyword, $label = '' ) {
+	$label = $label ? $label : $keyword;
+	$url   = atk_rakuten_search_url( $keyword );
+	if ( ! $url ) {
+		return esc_html( $label );
+	}
+	return '<a class="atk-rakuten" href="' . esc_url( $url ) . '" rel="sponsored nofollow noopener" target="_blank">' . esc_html( $label ) . '</a><small class="atk-pr-mark">(PR:楽天)</small>';
+}
+
+/* ------------------------------------------------------------------
+ * Google AdSense
+ * 設定 → 一般 の「AdSense サイト運営者ID」(pub-から始まる数字)を入れると、
+ * 自動広告のコードを全ページに入れ、/ads.txt も自動で返す。
+ * ※AdSenseは成人向けサイトでは使えないため、ファンズピックでは設定しないこと。
+ * ------------------------------------------------------------------ */
+add_action(
+	'admin_init',
+	function () {
+		register_setting(
+			'general',
+			'atk_adsense_pub',
+			array(
+				'type'              => 'string',
+				'sanitize_callback' => function ( $v ) {
+					$v = preg_replace( '/^ca-/', '', trim( (string) $v ) );
+					return preg_match( '/^pub-[0-9]{10,20}$/', $v ) ? $v : '';
+				},
+				'default'           => '',
+			)
+		);
+		add_settings_field(
+			'atk_adsense_pub',
+			'AdSense サイト運営者ID',
+			function () {
+				printf(
+					'<input name="atk_adsense_pub" id="atk_adsense_pub" type="text" class="regular-text" placeholder="pub-0000000000000000" value="%s"><p class="description">AdSenseの「アカウント情報」にある pub- から始まるID。入れると広告のコードと ads.txt が自動で入ります。成人向けサイトでは設定しないでください。</p>',
+					esc_attr( get_option( 'atk_adsense_pub', '' ) )
+				);
+			},
+			'general'
+		);
+	}
+);
+
+function atk_adsense_pub() {
+	return (string) get_option( 'atk_adsense_pub', '' );
+}
+
+add_action(
+	'wp_head',
+	function () {
+		$pub = atk_adsense_pub();
+		if ( $pub && ! is_user_logged_in() ) {
+			echo '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-' . esc_attr( $pub ) . '" crossorigin="anonymous"></script>' . "\n";
+		}
+	},
+	3
+);
+
+/* /ads.txt(サーバーに実際のファイルがあれば、そちらが優先される) */
+add_action(
+	'init',
+	function () {
+		$pub  = atk_adsense_pub();
+		$path = strtok( (string) ( $_SERVER['REQUEST_URI'] ?? '' ), '?' );
+		if ( $pub && '/ads.txt' === $path ) {
+			header( 'Content-Type: text/plain; charset=utf-8' );
+			echo 'google.com, ' . $pub . ', DIRECT, f08c47fec0942fa0' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput
+			exit;
+		}
+	},
+	0
 );
 
 /* ------------------------------------------------------------------
