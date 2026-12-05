@@ -147,3 +147,6 @@ details.kt-venue-day .kt-races, details.kt-venue-day .kt-venue-event { margin: 0
 .kt-bank-btn { display: inline-block; padding: 6px 14px; border-radius: 999px; background: #e8590c; color: #fff !important; font-weight: 700; text-decoration: none; font-size: .82rem; }
 .kt-bank-btn small { margin-left: 4px; font-size: .65rem; font-weight: 400; }
 .kt-vote-guide { display: block; padding: 10px 12px; border-radius: 10px; background: #fff4e6; color: #a34100 !important; text-decoration: none; font-weight: 700; font-size: .88rem; }
+
+.kt-chips { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.kt-chips li { padding: 6px 12px; border: 1px solid var(--c-border, #ddd); border-radius: 999px; font-size: .88rem; }

@@ -44,3 +44,15 @@ add_action(
 		echo '</ul></nav>';
 	}
 );
+
+/* 記事(投稿)の最後に、Amazonの関連アイテム枠(トラッキングIDを設定したときだけ表示) */
+add_filter(
+	'the_content',
+	function ( $content ) {
+		if ( is_singular( 'post' ) && in_the_loop() && is_main_query() && shortcode_exists( 'kyotei_books' ) ) {
+			$content .= do_shortcode( '[kyotei_books]' );
+		}
+		return $content;
+	},
+	20
+);
