@@ -298,6 +298,7 @@ function ut_moon_calendar_html() {
  * ================================================================== */
 function ut_reading_links_html() {
 	$items = array(
+		array( home_url( '/kantei/' ), '月詠灯の個別鑑定', '生年月日から、あなたの性格と1年の流れを無料で' ),
 		array( home_url( '/shukan/' ), '今週の12星座ランキング', '毎週月曜更新の週間運勢' ),
 		array( home_url( '/aisho/' ), '12星座の相性', '恋愛・友情・仕事の相性78通り' ),
 		array( home_url( '/tanjobi/' ), '誕生日別の性格', '366日それぞれの性格と恋愛傾向' ),

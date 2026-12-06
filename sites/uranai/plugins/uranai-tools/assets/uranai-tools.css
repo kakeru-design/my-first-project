@@ -272,3 +272,24 @@
 .ut-nenun-months b { flex: none; min-width: 4.5em; color: #b8860b; }
 .ut-nenun-months span { font-size: .88rem; line-height: 1.6; }
 .ut-nenun-hint { background: var(--c-surface, #f3effa); border-radius: var(--radius, 10px); padding: 4px 18px 12px; }
+
+/* 月詠灯の個別鑑定(/kantei/) */
+.ut-kantei .ut-detail { margin: 16px 0; }
+.ut-kantei-form { margin-top: 12px; }
+.ut-kantei-themes { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 0; padding: 0; border: 0; }
+.ut-kantei-themes legend { font-weight: 700; font-size: .9rem; margin-bottom: 6px; padding: 0; }
+.ut-kantei-themes label { font-weight: 400; display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border: 1px solid var(--c-border, #ccc); border-radius: 999px; cursor: pointer; }
+.ut-kantei-themes input { flex: none; margin: 0; }
+.ut-kantei-result { margin-top: 28px; scroll-margin-top: 16px; }
+.ut-kantei-result > .ut-title { margin-top: 28px; }
+.ut-kantei-voice { padding: 16px 18px; border-radius: var(--radius, 10px); background: radial-gradient(ellipse at top, #4b2a83, #2b1a4a 80%); color: #f6efff; line-height: 1.9; }
+.ut-kantei-voice::before { content: "☾ "; color: #f3d36b; }
+.ut-kantei-keyword { font-weight: 700; font-size: 1.1rem; color: var(--c-primary, #5f3dc4); }
+.ut-kantei-sub { font-size: .95rem; margin: 18px 0 4px; color: var(--c-primary, #5f3dc4); }
+.ut-kantei-months { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.ut-kantei-months b { display: inline-block; min-width: 3em; color: #c9a227; }
+.ut-kantei-more { font-size: .85rem; }
+.ut-kantei-hint { border-left: 3px solid #c9a227; padding-left: 14px; }
+.ut-kantei-share { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin: 24px 0 8px; }
+.ut-kantei-share p { flex: 1 1 100%; text-align: center; margin: 0; font-size: .85rem; color: var(--c-muted, #777); }
+.ut-kantei-share a { padding: 8px 18px; border-radius: 999px; border: 1px solid var(--c-border, #ccc); text-decoration: none; color: var(--c-text, #222); font-size: .9rem; }
