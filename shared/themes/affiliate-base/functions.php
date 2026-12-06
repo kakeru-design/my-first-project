@@ -61,6 +61,8 @@ function affiliate_base_has_seo_plugin() {
 function affiliate_base_description() {
 	if ( is_singular() ) {
 		$desc = has_excerpt() ? get_the_excerpt() : wp_trim_words( wp_strip_all_tags( get_post_field( 'post_content', get_queried_object_id() ) ), 60, '…' );
+	} elseif ( is_category() || is_tag() ) {
+		$desc = term_description() ? term_description() : '「' . single_term_title( '', false ) . '」の記事一覧。' . get_bloginfo( 'name' ) . 'の' . single_term_title( '', false ) . 'に関する記事をまとめています。';
 	} else {
 		$desc = get_bloginfo( 'description' );
 	}
@@ -153,3 +155,47 @@ function affiliate_base_breadcrumb() {
 
 /** アーカイブタイトルの接頭辞を外す */
 add_filter( 'get_the_archive_title_prefix', '__return_empty_string' );
+
+/* ------------------------------------------------------------------
+ * SEO の土台
+ * ------------------------------------------------------------------ */
+
+/* 投稿者ページは中身が記事一覧の重複になるだけなので、トップへ転送し、サイトマップからも外す */
+add_filter(
+	'wp_sitemaps_add_provider',
+	function ( $provider, $name ) {
+		return 'users' === $name ? false : $provider;
+	},
+	10,
+	2
+);
+add_action(
+	'template_redirect',
+	function () {
+		if ( is_author() ) {
+			wp_safe_redirect( home_url( '/' ), 301 );
+			exit;
+		}
+	}
+);
+
+/* トップページとカテゴリーページに canonical(WordPress は個別記事にしか出さないため) */
+add_action(
+	'wp_head',
+	function () {
+		if ( affiliate_base_has_seo_plugin() || is_paged() ) {
+			return;
+		}
+		$path = trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH ), '/' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$home = trim( (string) wp_parse_url( home_url(), PHP_URL_PATH ), '/' );
+		if ( $path === $home && ! is_singular() && ( is_front_page() || is_home() ) ) {
+			echo '<link rel="canonical" href="' . esc_url( home_url( '/' ) ) . '">' . "\n";
+		} elseif ( is_category() || is_tag() ) {
+			$link = get_term_link( get_queried_object() );
+			if ( ! is_wp_error( $link ) ) {
+				echo '<link rel="canonical" href="' . esc_url( $link ) . '">' . "\n";
+			}
+		}
+	},
+	2
+);
