@@ -68,6 +68,8 @@ function kt_parse_result_page( $html, $rno ) {
 	if ( empty( $payouts['sanrentan'] ) ) {
 		return null; // 払戻金が出るまでは結果として扱わない
 	}
+	preg_match( '/決まり手\|\s*(まくり差し|逃げ|差し|まくり|抜き|恵まれ)/u', $text, $km );
+	preg_match( '/決まり手\|\s*(まくり差し|逃げ|差し|まくり|抜き|恵まれ)/u', $text, $km );
 	preg_match( '/風速\|\s*(\d+)m/u', $text, $w );
 	preg_match( '/波高\|\s*(\d+)cm/u', $text, $wv );
 	preg_match( '/℃\s*\|\s*([^|℃]{1,4}?)\s*\|風速/u', $text, $wt );
@@ -78,6 +80,7 @@ function kt_parse_result_page( $html, $rno ) {
 		'wave'    => isset( $wv[1] ) ? (int) $wv[1] : 0,
 		'order'   => $order,
 		'payouts' => $payouts,
+		'kimarite' => $km[1] ?? '',
 		'live'    => true, // 開催中にレース結果ページから取ったもの(夜に正式データで上書き)
 	);
 }

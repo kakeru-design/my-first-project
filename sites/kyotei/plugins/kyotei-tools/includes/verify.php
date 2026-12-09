@@ -130,6 +130,7 @@ function kt_verify_race( array $r, $which = 'pred' ) {
 		'simple'      => kt_simple_return( $honmei, $result ),
 		'brier'       => $brier,
 		'brier_base'  => $base,
+		'tenkai'      => kt_tenkai_verify( $r, $which ),
 		'notes'       => array(),
 		'over'        => array(),
 		'under'       => array(),
@@ -211,6 +212,15 @@ function kt_verify_period( $from, $to, $which = 'pred' ) {
 		'fukur'  => 0,
 		'cal'    => array(), // 全艇の見込み: 10%刻み
 		'cal1'   => array(), // ◎の見込み: 10%刻み
+		'kn'      => 0, // 決まり手が分かるレース
+		'khit'    => 0, // いちばん高い決まり手が当たった
+		'kbrier'  => 0,
+		'kbase'   => 0, // 決まり手の全体の割合だけで予想した場合
+		'scen'    => 0, // 本線(◯号艇の◯◯)どおり
+		'kact'    => array(), // 決まり手ごと: 予想の合計・実際の回数
+		'cn'      => 0, // 進入が分かるレース
+		'cok'     => 0, // 想定どおりの進入
+		'calnige' => array(), // 逃げの見込み: 10%刻み
 		'lane'   => array(),
 		'class'  => array(),
 	);
@@ -242,6 +252,27 @@ function kt_verify_period( $from, $to, $which = 'pred' ) {
 		$s['tanr']   += $v['simple']['tan'];
 		$s['fukuh']  += $v['simple']['fuku_hit'] ? 1 : 0;
 		$s['fukur']  += $v['simple']['fuku'];
+		$tk = $v['tenkai'];
+		if ( $tk && null !== $tk['course_ok'] ) {
+			++$s['cn'];
+			$s['cok'] += $tk['course_ok'] ? 1 : 0;
+		}
+		if ( $tk && '' !== $tk['kima_actual'] ) {
+			++$s['kn'];
+			$s['khit']   += $tk['kima_hit'] ? 1 : 0;
+			$s['scen']   += $tk['scenario_hit'] ? 1 : 0;
+			$s['kbrier'] += $tk['kima_brier'];
+			$s['kbase']  += kt_kimarite_base_brier( $tk['kima_actual'] );
+			foreach ( $tk['tenkai']['kimarite'] as $k => $p ) {
+				$s['kact'][ $k ]['n'] = ( $s['kact'][ $k ]['n'] ?? 0 ) + 1;
+				$s['kact'][ $k ]['p'] = ( $s['kact'][ $k ]['p'] ?? 0 ) + $p;
+				$s['kact'][ $k ]['y'] = ( $s['kact'][ $k ]['y'] ?? 0 ) + ( $k === $tk['kima_actual'] ? 1 : 0 );
+			}
+			$bin                      = min( 9, (int) floor( $tk['nige'] * 10 ) );
+			$s['calnige'][ $bin ]['n'] = ( $s['calnige'][ $bin ]['n'] ?? 0 ) + 1;
+			$s['calnige'][ $bin ]['p'] = ( $s['calnige'][ $bin ]['p'] ?? 0 ) + $tk['nige'];
+			$s['calnige'][ $bin ]['y'] = ( $s['calnige'][ $bin ]['y'] ?? 0 ) + ( $tk['nige_actual'] ? 1 : 0 );
+		}
 		foreach ( $v['prob'] as $b => $p ) {
 			$y   = $b === $v['winner'] ? 1 : 0;
 			$bin = min( 9, (int) floor( $p * 10 ) );
@@ -265,6 +296,7 @@ function kt_verify_period( $from, $to, $which = 'pred' ) {
 	}
 	ksort( $s['cal'] );
 	ksort( $s['cal1'] );
+	ksort( $s['calnige'] );
 	ksort( $s['lane'] );
 	ksort( $s['class'] );
 	return $s;
@@ -285,14 +317,14 @@ function kt_verify_review( array $s ) {
 		return array( 'ready' => false, 'items' => array() );
 	}
 	$items = array();
-	foreach ( array( 'lane' => '枠', 'class' => '級別', 'cal' => '見込み' ) as $key => $label ) {
+	foreach ( array( 'lane' => '枠', 'class' => '級別', 'cal' => '見込み', 'kact' => '決まり手', 'calnige' => '逃げの見込み' ) as $key => $label ) {
 		foreach ( $s[ $key ] as $k => $c ) {
 			if ( $c['n'] < 100 ) {
 				continue;
 			}
 			$z = kt_bias_z( $c );
 			if ( abs( $z ) >= 3 ) {
-				$name    = 'lane' === $key ? $k . '号艇' : ( 'cal' === $key ? ( $k * 10 ) . '〜' . ( $k * 10 + 10 ) . '%' : $k );
+				$name    = 'lane' === $key ? $k . '号艇' : ( in_array( $key, array( 'cal', 'calnige' ), true ) ? ( $k * 10 ) . '〜' . ( $k * 10 + 10 ) . '%' : $k );
 				$items[] = sprintf(
 					'%s %s: 予想 %.1f%% / 実際 %.1f%%(%s。%d件)',
 					$label,
@@ -358,6 +390,11 @@ function kt_verify_period_html( $from, $to ) {
 		'3連単4点 回収率'               => fn( $s ) => kt_vpct( $s['ret'], $s['cost'] ),
 		'単勝◎ 的中率/回収率'             => fn( $s ) => kt_vpct( $s['tanh'], $s['n'] ) . ' / ' . kt_vpct( $s['tanr'], 100 * $s['n'] ),
 		'複勝◎ 的中率/回収率'             => fn( $s ) => kt_vpct( $s['fukuh'], $s['n'] ) . ' / ' . kt_vpct( $s['fukur'], 100 * $s['n'] ),
+		'展開: 進入が想定どおり'            => fn( $s ) => kt_vpct( $s['cok'], $s['cn'] ) . '(' . number_format( $s['cn'] ) . '件)',
+		'展開: いちばん高い決まり手の的中率'     => fn( $s ) => kt_vpct( $s['khit'], $s['kn'] ),
+		'展開: 本線(◯号艇の◯◯)どおり'       => fn( $s ) => kt_vpct( $s['scen'], $s['kn'] ),
+		'展開: 決まり手のブライア'           => fn( $s ) => $s['kn'] ? number_format( $s['kbrier'] / $s['kn'], 4 ) : '-',
+		'　決まり手の全体の割合だけの場合'      => fn( $s ) => $s['kn'] ? number_format( $s['kbase'] / $s['kn'], 4 ) : '-',
 	);
 	foreach ( $rowsdef as $label => $fn ) {
 		$out .= '<tr><th>' . esc_html( $label ) . '</th><td>' . esc_html( $fn( $sum['pred'] ) ) . '</td><td>' . esc_html( $fn( $sum['pred2'] ) ) . '</td></tr>';
@@ -371,6 +408,9 @@ function kt_verify_period_html( $from, $to ) {
 	$out .= '<h3>◎の見込み</h3>' . kt_verify_cal_table( $s['cal1'], '◎の見込み', true );
 	$out .= '<h2>偏り(朝の予想)</h2><h3>枠ごと</h3>' . kt_verify_cal_table( array_combine( array_map( fn( $b ) => $b . '号艇', array_keys( $s['lane'] ) ), $s['lane'] ), '枠' );
 	$out .= '<h3>級別ごと</h3>' . kt_verify_cal_table( $s['class'], '級別' );
+	$out .= '<h2>展開予測(朝の予想)</h2><p>決まり手ごとに、予想した%の平均と実際の割合を比べます。「逃げ」の見込みは10%ごとに分けて較正も見ます。</p>';
+	$out .= '<h3>決まり手ごと</h3>' . kt_verify_cal_table( $s['kact'], '決まり手' );
+	$out .= '<h3>逃げの見込み</h3>' . kt_verify_cal_table( $s['calnige'], '逃げの見込み', true );
 
 	$rv   = kt_verify_review( $s );
 	$out .= '<h2>モデルの見直し候補</h2>';
@@ -426,6 +466,8 @@ function kt_verify_day_html( $ymd, $which ) {
 				}
 			}
 			$why  = array_merge( $v['notes'], $why );
+			$tk   = $v['tenkai'];
+			$tkt  = $tk && $tk['tenkai']['scenarios'] ? '本線 ' . $tk['tenkai']['scenarios'][0]['boat'] . '号艇の' . $tk['tenkai']['scenarios'][0]['kimarite'] . ' → ' . ( '' !== $tk['kima_actual'] ? $v['winner'] . '号艇の' . $tk['kima_actual'] . ( $tk['scenario_hit'] ? ' ○' : ' ×' ) : '決まり手不明' ) : '-';
 			$rows .= '<tr' . ( $v['bet_hit'] ? ' style="background:#eef8ee"' : '' ) . '><td>' . esc_html( kt_venues()[ $jcd ] . $rno . 'R' ) . '</td>'
 				. '<td>' . esc_html( implode( ' ', $marks ) ) . '</td>'
 				. '<td>' . esc_html( implode( '-', array_slice( $v['finish'], 0, 3 ) ) ) . '</td>'
@@ -433,6 +475,7 @@ function kt_verify_day_html( $ymd, $which ) {
 				. '<td>' . esc_html( $v['bet_hit'] ? '的中 ' . number_format( $v['ret'] ) . '円' : ( $v['ret'] ? '外れ(返還 ' . number_format( $v['ret'] ) . '円)' : '外れ' ) ) . '</td>'
 				. '<td>' . esc_html( ( $v['simple']['tan_hit'] ? '単○' : '単×' ) . ' ' . ( $v['simple']['fuku_hit'] ? '複○' : '複×' ) ) . '</td>'
 				. '<td>' . esc_html( number_format( $v['brier'], 3 ) ) . '</td>'
+				. '<td>' . esc_html( $tkt ) . '</td>'
 				. '<td>' . esc_html( implode( '/', $why ) ) . '</td></tr>';
 		}
 	}
@@ -440,7 +483,7 @@ function kt_verify_day_html( $ymd, $which ) {
 		return $out . '<p>結果が出ているレースはまだありません。</p>';
 	}
 	$out .= '<p>' . (int) $cnt['n'] . 'レース:◎1着 ' . kt_vpct( $cnt['win'], $cnt['n'] ) . '/3連単4点 的中 ' . kt_vpct( $cnt['hit'], $cnt['n'] ) . '・回収 ' . kt_vpct( $cnt['ret'], $cnt['cost'] ) . '。<b>1日分だけでモデルの良し悪しは判断できません。</b>期間の集計とあわせて見てください。</p>';
-	$out .= '<table class="widefat striped"><thead><tr><th>レース</th><th>印と着順</th><th>結果</th><th>1着艇は何番手か</th><th>3連単4点</th><th>単複◎</th><th>ブライア</th><th>外れた理由の手がかり</th></tr></thead><tbody>' . $rows . '</tbody></table>';
+	$out .= '<table class="widefat striped"><thead><tr><th>レース</th><th>印と着順</th><th>結果</th><th>1着艇は何番手か</th><th>3連単4点</th><th>単複◎</th><th>ブライア</th><th>展開</th><th>外れた理由の手がかり</th></tr></thead><tbody>' . $rows . '</tbody></table>';
 	$out .= '<p class="description">「過大」は◎を押し上げたが結果につながらなかった材料、「過小」は1着艇のほうが上だった材料(モデルの式で、◎と1着艇の差が大きいもの)。進入・スタート・事故は公式の結果の記録から。</p>';
 	return $out;
 }

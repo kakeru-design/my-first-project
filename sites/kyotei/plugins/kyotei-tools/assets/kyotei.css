@@ -152,3 +152,13 @@ details.kt-venue-day .kt-races, details.kt-venue-day .kt-venue-event { margin: 0
 .kt-chips li { padding: 6px 12px; border: 1px solid var(--c-border, #ddd); border-radius: 999px; font-size: .88rem; }
 .kt-bet-combos em.kt-simple { background: #eef6ff; color: #1d4f8a; }
 .kt-bets-simple { margin-top: 4px; }
+/* 展開予測 */
+.kt-tenkai .kt-h2 { border-left-color: #7048e8; }
+.kt-tenkai-main { font-weight: 700; margin: 0 0 6px; }
+.kt-tenkai-course, .kt-tenkai-res { margin: 0 0 8px; font-size: .9rem; }
+.kt-tenkai-course b, .kt-tenkai-res b { display: inline-block; margin-right: 8px; padding: 0 6px; border-radius: 4px; background: #f1edff; color: #5f3dc4; font-size: .8rem; }
+.kt-tenkai-res b { background: #fff4e6; color: #d9480f; }
+.kt-kima { list-style: none; margin: 0 0 8px; padding: 0; }
+.kt-kima li { display: grid; grid-template-columns: 6.5em 1fr 3em; align-items: center; gap: 8px; margin: 3px 0; font-size: .9rem; }
+.kt-kima i { display: block; height: 10px; border-radius: 5px; background: #9775fa; }
+.kt-kima b { text-align: right; }
