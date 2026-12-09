@@ -320,7 +320,7 @@ add_action(
 	20
 );
 
-function kt_pct( $a, $b, $dec = 1 ) {
+function kt_vpct( $a, $b, $dec = 1 ) {
 	return $b ? number_format( 100 * $a / $b, $dec ) . '%' : '-';
 }
 
@@ -330,7 +330,7 @@ function kt_verify_cal_table( array $rows, $head, $binned = false ) {
 		$name = $binned ? ( $k * 10 ) . '〜' . ( $k * 10 + 10 ) . '%' : $k;
 		$z    = kt_bias_z( $c );
 		$flag = $c['n'] >= 100 && abs( $z ) >= 3 ? ( $z > 0 ? ' ▲低く見すぎ' : ' ▼高く見すぎ' ) : '';
-		$out .= '<tr><td>' . esc_html( $name ) . '</td><td>' . (int) $c['n'] . '</td><td>' . kt_pct( $c['p'], $c['n'] ) . '</td><td>' . kt_pct( $c['y'], $c['n'] ) . '</td><td>' . esc_html( sprintf( '%+.1f', 100 * ( $c['y'] - $c['p'] ) / max( 1, $c['n'] ) ) . 'pt' . $flag ) . '</td></tr>';
+		$out .= '<tr><td>' . esc_html( $name ) . '</td><td>' . (int) $c['n'] . '</td><td>' . kt_vpct( $c['p'], $c['n'] ) . '</td><td>' . kt_vpct( $c['y'], $c['n'] ) . '</td><td>' . esc_html( sprintf( '%+.1f', 100 * ( $c['y'] - $c['p'] ) / max( 1, $c['n'] ) ) . 'pt' . $flag ) . '</td></tr>';
 	}
 	return $out . '</tbody></table>';
 }
@@ -348,16 +348,16 @@ function kt_verify_period_html( $from, $to ) {
 		'ブライアスコア(小さいほど良い)'      => fn( $s ) => $s['n'] ? number_format( $s['brier'] / $s['n'], 4 ) : '-',
 		'　枠だけで予想した場合'            => fn( $s ) => $s['n'] ? number_format( $s['base'] / $s['n'], 4 ) : '-',
 		'対数損失(小さいほど良い)'         => fn( $s ) => $s['n'] ? number_format( $s['logl'] / $s['n'], 4 ) : '-',
-		'◎の1着率'                   => fn( $s ) => kt_pct( $s['win'], $s['n'] ),
-		'◎の2着以内率'                 => fn( $s ) => kt_pct( $s['top2'], $s['n'] ),
-		'◎の3着以内率'                 => fn( $s ) => kt_pct( $s['top3'], $s['n'] ),
+		'◎の1着率'                   => fn( $s ) => kt_vpct( $s['win'], $s['n'] ),
+		'◎の2着以内率'                 => fn( $s ) => kt_vpct( $s['top2'], $s['n'] ),
+		'◎の3着以内率'                 => fn( $s ) => kt_vpct( $s['top3'], $s['n'] ),
 		'◎○▲のうち3着以内に入った数(平均)'   => fn( $s ) => $s['n'] ? number_format( $s['marks3'] / $s['n'], 2 ) . '艇' : '-',
-		'着順どおり(◎-○-▲)'           => fn( $s ) => kt_pct( $s['exact'], $s['n'] ),
-		'2連単どおり(◎-○)'            => fn( $s ) => kt_pct( $s['niren'], $s['n'] ),
-		'3連単4点 的中率'               => fn( $s ) => kt_pct( $s['hit'], $s['n'] ),
-		'3連単4点 回収率'               => fn( $s ) => kt_pct( $s['ret'], $s['cost'] ),
-		'単勝◎ 的中率/回収率'             => fn( $s ) => kt_pct( $s['tanh'], $s['n'] ) . ' / ' . kt_pct( $s['tanr'], 100 * $s['n'] ),
-		'複勝◎ 的中率/回収率'             => fn( $s ) => kt_pct( $s['fukuh'], $s['n'] ) . ' / ' . kt_pct( $s['fukur'], 100 * $s['n'] ),
+		'着順どおり(◎-○-▲)'           => fn( $s ) => kt_vpct( $s['exact'], $s['n'] ),
+		'2連単どおり(◎-○)'            => fn( $s ) => kt_vpct( $s['niren'], $s['n'] ),
+		'3連単4点 的中率'               => fn( $s ) => kt_vpct( $s['hit'], $s['n'] ),
+		'3連単4点 回収率'               => fn( $s ) => kt_vpct( $s['ret'], $s['cost'] ),
+		'単勝◎ 的中率/回収率'             => fn( $s ) => kt_vpct( $s['tanh'], $s['n'] ) . ' / ' . kt_vpct( $s['tanr'], 100 * $s['n'] ),
+		'複勝◎ 的中率/回収率'             => fn( $s ) => kt_vpct( $s['fukuh'], $s['n'] ) . ' / ' . kt_vpct( $s['fukur'], 100 * $s['n'] ),
 	);
 	foreach ( $rowsdef as $label => $fn ) {
 		$out .= '<tr><th>' . esc_html( $label ) . '</th><td>' . esc_html( $fn( $sum['pred'] ) ) . '</td><td>' . esc_html( $fn( $sum['pred2'] ) ) . '</td></tr>';
@@ -439,7 +439,7 @@ function kt_verify_day_html( $ymd, $which ) {
 	if ( ! $cnt['n'] ) {
 		return $out . '<p>結果が出ているレースはまだありません。</p>';
 	}
-	$out .= '<p>' . (int) $cnt['n'] . 'レース:◎1着 ' . kt_pct( $cnt['win'], $cnt['n'] ) . '/3連単4点 的中 ' . kt_pct( $cnt['hit'], $cnt['n'] ) . '・回収 ' . kt_pct( $cnt['ret'], $cnt['cost'] ) . '。<b>1日分だけでモデルの良し悪しは判断できません。</b>期間の集計とあわせて見てください。</p>';
+	$out .= '<p>' . (int) $cnt['n'] . 'レース:◎1着 ' . kt_vpct( $cnt['win'], $cnt['n'] ) . '/3連単4点 的中 ' . kt_vpct( $cnt['hit'], $cnt['n'] ) . '・回収 ' . kt_vpct( $cnt['ret'], $cnt['cost'] ) . '。<b>1日分だけでモデルの良し悪しは判断できません。</b>期間の集計とあわせて見てください。</p>';
 	$out .= '<table class="widefat striped"><thead><tr><th>レース</th><th>印と着順</th><th>結果</th><th>1着艇は何番手か</th><th>3連単4点</th><th>単複◎</th><th>ブライア</th><th>外れた理由の手がかり</th></tr></thead><tbody>' . $rows . '</tbody></table>';
 	$out .= '<p class="description">「過大」は◎を押し上げたが結果につながらなかった材料、「過小」は1着艇のほうが上だった材料(モデルの式で、◎と1着艇の差が大きいもの)。進入・スタート・事故は公式の結果の記録から。</p>';
 	return $out;
