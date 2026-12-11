@@ -452,7 +452,7 @@ function kt_race_html( array $r ) {
 	$out .= '</tbody></table></div>';
 	$out .= '<p class="kt-bets"><b>データ上の買い目(3連単4点)</b>' . esc_html( implode( ' / ', $pred['bets'] ) ) . '</p>';
 	$out .= '<p class="kt-bets kt-bets-simple"><b>堅く行くなら(単勝・複勝)</b>単勝 ◎' . (int) $pred['order'][0] . '号艇 / 複勝 ◎' . (int) $pred['order'][0] . '号艇</p>';
-	$out .= '<p class="kt-note">%は、枠番・全国と当地の勝率・級別・モーターの2連対率から計算した1着の見込みです(朝の予想)。展示航走や当日の気象は含みません。的中や利益を保証するものではありません。</p></section>';
+	$out .= '<p class="kt-note">%は、その場の枠ごとの強さ(過去の結果から。データが少ない場は全国平均に寄せています)・全国と当地の勝率・級別・モーターの2連対率から計算した1着の見込みです(朝の予想)。展示航走や当日の気象は含みません。的中や利益を保証するものではありません。</p></section>';
 	$out .= kt_tenkai_html( $r );
 	$out .= kt_prerace_html( $r );
 	$out .= kt_vote_links_html( $r );

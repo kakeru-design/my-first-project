@@ -23,10 +23,12 @@ function kt_model() {
 }
 
 /**
- * @param array $entries 番組表の6艇(艇番 => 選手)
+ * @param array  $entries 番組表の6艇(艇番 => 選手)
+ * @param string $jcd     場コード(あれば、場ごとの枠の強さを使う。kt_lane_rate())
+ * @param array  $courses 艇番 => 進入コース(展示の進入。あれば場ごとのコースの強さを使う)
  * @return array{prob: array<int, float>, marks: array<int, string>, order: int[], conf: float, bets: string[]}
  */
-function kt_predict( array $entries ) {
+function kt_predict( array $entries, $jcd = '', array $courses = array() ) {
 	$m = kt_model();
 	if ( ! $entries ) {
 		return array( 'prob' => array(), 'marks' => array(), 'order' => array(), 'conf' => 0, 'bets' => array() );
@@ -39,7 +41,12 @@ function kt_predict( array $entries ) {
 	$mean  = array_sum( $power ) / count( $power );
 	$score = array();
 	foreach ( $power as $b => $p ) {
-		$score[ $b ] = log( $m['lane'][ $b ] ?? 0.05 ) + $m['k'] * ( $p - $mean );
+		if ( '' !== (string) $jcd && function_exists( 'kt_lane_rate' ) ) {
+			$lane = isset( $courses[ $b ] ) ? kt_lane_rate( $jcd, $courses[ $b ], 'c' ) : kt_lane_rate( $jcd, $b, 'w' );
+		} else {
+			$lane = $m['lane'][ $b ] ?? 0.05;
+		}
+		$score[ $b ] = log( max( 1e-6, $lane ) ) + $m['k'] * ( $p - $mean );
 	}
 	$max = max( $score );
 	$sum = 0;

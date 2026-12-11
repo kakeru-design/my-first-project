@@ -2,7 +2,7 @@
 /**
  * 直前予想
  * 締切の約10分前に、公式サイトの直前情報(展示タイム・進入・天候)と3連単オッズを読み取り、
- * 朝の予想に展示タイムを加えて出し直す。買い目ごとにオッズと期待値(的中の見込み×オッズ)も出す。
+ * 朝の予想に展示タイムを加え、展示の進入が分かれば「その場のコースごとの強さ」で出し直す。買い目ごとにオッズと期待値(的中の見込み×オッズ)も出す。
  * 直前予想も締切前に保存したものだけを使い、あとから書き換えない(的中実績は朝の予想と別に集計)。
  * ページの読み取りは includes/beforeinfo.php(kt_parse_beforeinfo_page / kt_parse_odds3t_page)。
  */
@@ -34,8 +34,9 @@ function kt_trifecta_prob( array $p, $a, $b, $c ) {
  * @param array      $before  kt_parse_beforeinfo_page() の結果
  * @param array|null $odds    kt_parse_odds3t_page() の結果
  */
-function kt_predict_prerace( array $entries, array $before, $odds ) {
-	$base = kt_predict( $entries );
+function kt_predict_prerace( array $entries, array $before, $odds, $jcd = '' ) {
+	$courses = function_exists( 'kt_exhibit_courses' ) ? kt_exhibit_courses( $before, $entries ) : array();
+	$base    = kt_predict( $entries, $jcd, $courses );
 	$ex   = array();
 	foreach ( $before['boats'] ?? array() as $b => $x ) {
 		if ( isset( $entries[ $b ] ) && ! empty( $x['exhibit'] ) ) {
@@ -121,7 +122,7 @@ function kt_prerace_update( array $r ) {
 	}
 	$wpdb->update(
 		kt_table(),
-		array( 'pred2' => wp_json_encode( kt_predict_prerace( $r['program']['entries'], $before, $odds ) ) ),
+		array( 'pred2' => wp_json_encode( kt_predict_prerace( $r['program']['entries'], $before, $odds, $r['jcd'] ) ) ),
 		array( 'race_key' => kt_race_key( $r['ymd'], $r['jcd'], $r['rno'] ) )
 	);
 	return true;
@@ -177,7 +178,7 @@ function kt_prerace_html( array $r ) {
 	$p2 = $r['pred2'];
 	if ( ! $p2 ) {
 		if ( kt_deadline_ts( $r ) > time() ) {
-			return '<p class="kt-note kt-pre-wait">締切の約10分前に、展示タイム・天候・オッズを加えた<b>直前予想</b>をここに出します。</p>';
+			return '<p class="kt-note kt-pre-wait">締切の約10分前に、展示タイム・展示の進入・オッズを加えた<b>直前予想</b>をここに出します。</p>';
 		}
 		return '';
 	}
@@ -201,6 +202,6 @@ function kt_prerace_html( array $r ) {
 	if ( ! empty( $p2['value'] ) ) {
 		$out .= '<p class="kt-bets"><b>期待値の高い組み合わせ(参考)</b>' . implode( ' / ', array_map( fn( $k, $v ) => esc_html( $k . '(' . number_format( $v['odds'], 1 ) . '倍・期待値' . number_format( $v['ev'], 2 ) . ')' ), array_keys( $p2['value'] ), $p2['value'] ) ) . '</p>';
 	}
-	$out .= '<p class="kt-note">期待値は「的中の見込み×オッズ」です。1.00を超えると、計算上は払戻の見込みが購入額を上回ります。ただし見込みはデータからの推定で、オッズは締切までに変わります。的中や利益を保証するものではありません。</p></section>';
+	$out .= '<p class="kt-note">直前予想は、展示タイムと展示の進入(入ったコースの、その場での強さ)を加えた見込みです。期待値は「的中の見込み×オッズ」です。1.00を超えると、計算上は払戻の見込みが購入額を上回ります。ただし見込みはデータからの推定で、オッズは締切までに変わります。的中や利益を保証するものではありません。</p></section>';
 	return $out;
 }

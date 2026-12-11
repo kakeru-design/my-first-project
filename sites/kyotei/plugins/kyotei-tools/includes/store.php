@@ -89,7 +89,7 @@ function kt_import_program( DateTimeImmutable $d, $backfill = false ) {
 					'jcd'        => $jcd,
 					'rno'        => $rno,
 					'program'    => wp_json_encode( $race ),
-					'pred'       => wp_json_encode( kt_predict( $race['entries'] ) + array( 'made_at' => time() ) + ( $late ? array( 'backfill' => true ) : array() ) ),
+					'pred'       => wp_json_encode( kt_predict( $race['entries'], $jcd ) + array( 'made_at' => time() ) + ( $late ? array( 'backfill' => true ) : array() ) ),
 					'updated_at' => current_time( 'mysql' ),
 				)
 			);

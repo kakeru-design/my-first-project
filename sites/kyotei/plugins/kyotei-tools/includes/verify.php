@@ -425,7 +425,33 @@ function kt_verify_period_html( $from, $to ) {
 		}
 		$out .= '</ul>';
 	}
-	return $out;
+	return $out . kt_verify_lanes_html();
+}
+
+/** 予想に使っている場ごとの枠の強さ */
+function kt_verify_lanes_html() {
+	if ( ! function_exists( 'kt_lane_rate' ) ) {
+		return '';
+	}
+	$nat  = kt_lane_national( 'w' );
+	$st   = kt_lane_stats();
+	$out  = '<h2>予想に使っている場ごとの枠の強さ</h2>';
+	$out .= '<p>過去の結果(同梱の ' . esc_html( '2026/10/4〜' . str_replace( '-', '/', substr( KT_LANE_SEED_END, 5 ) ) ) . ' の公式データ+その後に取り込んだ正式な結果)から、場ごとの枠番別の1着率を出し、全国の平均に ' . (int) KT_LANE_K . ' 走ぶん寄せて使っています。毎朝7時の前日分の取り込みのあとに集計し直します。直前予想で展示の進入が分かったときは、同じ方法で出した「コースごと」の値を使います。</p>';
+	$out .= '<table class="widefat striped" style="max-width:900px"><thead><tr><th>場</th><th>出走</th>';
+	foreach ( range( 1, 6 ) as $b ) {
+		$out .= '<th>' . $b . '号艇<br><small>全国 ' . esc_html( number_format( 100 * $nat[ $b ], 1 ) ) . '%</small></th>';
+	}
+	$out .= '</tr></thead><tbody>';
+	foreach ( kt_venues() as $jcd => $name ) {
+		$n    = (int) ( $st[ $jcd ]['w'][1][1] ?? 0 );
+		$out .= '<tr><td>' . esc_html( $name ) . '</td><td>' . esc_html( number_format( $n ) ) . '</td>';
+		foreach ( range( 1, 6 ) as $b ) {
+			$v    = $st[ $jcd ]['w'][ $b ] ?? array( 0, 0 );
+			$out .= '<td>' . esc_html( number_format( 100 * kt_lane_rate( $jcd, $b, 'w' ), 1 ) ) . '%<br><small>実績 ' . esc_html( $v[1] ? number_format( 100 * $v[0] / $v[1], 1 ) . '%' : '-' ) . '</small></td>';
+		}
+		$out .= '</tr>';
+	}
+	return $out . '</tbody></table><p class="description">上の段が予想に使う値、下の段がその場の実績そのまま。出走数が少ない場ほど、全国の値に近くなります。</p>';
 }
 
 function kt_verify_day_html( $ymd, $which ) {
