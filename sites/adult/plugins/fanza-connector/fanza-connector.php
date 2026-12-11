@@ -2,7 +2,7 @@
 /**
  * Plugin Name: FANZA Connector
  * Description: FANZA(DMM Webサービス API v3)から女優・作品情報を取得して表示する。トップの「イチオシ女優」は 設定 → FANZA連携 から差し替え可能。
- * Version: 0.11.1
+ * Version: 0.11.4
  * Requires PHP: 8.0
  *
  * ショートコード:
@@ -260,7 +260,7 @@ function fz_featured_html() {
 		}
 		if ( $item ) {
 			$out .= '<a class="fz-card-item" href="' . esc_url( $item['affiliateURL'] ) . '" ' . fz_link_attrs() . '>'
-				. '<img src="' . esc_url( $item['imageURL']['list'] ?? ( $item['imageURL']['small'] ?? '' ) ) . '" alt="" loading="lazy">'
+				. '<img src="' . esc_url( $item['imageURL']['list'] ?? ( $item['imageURL']['small'] ?? '' ) ) . '" alt="' . esc_attr( wp_trim_words( $item['title'] ?? '', 40, '…' ) ) . '" loading="lazy">'
 				. '<span><span class="fz-card-item-label">おすすめ作品</span>' . esc_html( wp_trim_words( $item['title'], 40, '…' ) ) . '</span></a>';
 		}
 		if ( $more ) {
@@ -333,7 +333,7 @@ function fz_item_card_html( $item, $badge = '' ) {
 	// 価格を記録している作品は、サイト内の作品ページ(価格の推移など)へ。FANZAへは下のボタンから
 	$page  = function_exists( 'fz_is_tracked' ) && fz_is_tracked( $item['content_id'] ?? '' ) ? fz_item_url( $item['content_id'] ) : '';
 	$out  .= $page ? '<a class="fz-item-link" href="' . esc_url( $page ) . '">' : '<a class="fz-item-link" href="' . esc_url( $url ) . '" ' . fz_link_attrs() . '>';
-	$out .= '<div class="fz-item-thumb">' . ( $img ? '<img src="' . esc_url( $img ) . '" alt="" loading="lazy">' : '' ) . '</div>';
+	$out .= '<div class="fz-item-thumb">' . ( $img ? '<img src="' . esc_url( $img ) . '" alt="' . esc_attr( wp_trim_words( $item['title'] ?? '', 40, '…' ) ) . '" loading="lazy">' : '' ) . '</div>';
 	$out .= '<div class="fz-item-body">';
 	if ( $badge ) {
 		$out .= '<div class="fz-badges">' . $badge . '</div>';
@@ -434,7 +434,7 @@ add_shortcode(
 add_action(
 	'wp_enqueue_scripts',
 	function () {
-		wp_enqueue_style( 'fanza-connector', plugins_url( 'assets/fanza.css', __FILE__ ), array(), '0.11.1' );
+		wp_enqueue_style( 'fanza-connector', plugins_url( 'assets/fanza.css', __FILE__ ), array(), '0.11.4' );
 	}
 );
 

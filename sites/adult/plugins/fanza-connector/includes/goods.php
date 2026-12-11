@@ -21,7 +21,7 @@ function fz_goods_card_html( $item ) {
 
 	$out  = '<article class="fz-item fz-goods">';
 	$out .= '<a class="fz-item-link" href="' . esc_url( $url ) . '" ' . fz_link_attrs() . '>';
-	$out .= '<div class="fz-item-thumb fz-goods-thumb">' . ( $img ? '<img src="' . esc_url( $img ) . '" alt="" loading="lazy">' : '' ) . '</div>';
+	$out .= '<div class="fz-item-thumb fz-goods-thumb">' . ( $img ? '<img src="' . esc_url( $img ) . '" alt="' . esc_attr( wp_trim_words( $item['title'] ?? '', 40, '…' ) ) . '" loading="lazy">' : '' ) . '</div>';
 	$out .= '<div class="fz-item-body">';
 	if ( $pr['off'] ) {
 		$out .= '<span class="fz-off">' . (int) $pr['off'] . '%OFF</span>';

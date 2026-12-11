@@ -87,7 +87,7 @@ function fz_trending_html( $atts = array() ) {
 		$out .= '<p class="fz-card-comment">人気作品の上位100本のうち、<b>' . (int) $t['count'] . '本</b>に出演しています。</p>';
 		if ( $item ) {
 			$out .= '<a class="fz-card-item" href="' . esc_url( $item['affiliateURL'] ?? '' ) . '" ' . fz_link_attrs() . '>'
-				. '<img src="' . esc_url( $item['imageURL']['list'] ?? ( $item['imageURL']['small'] ?? '' ) ) . '" alt="" loading="lazy">'
+				. '<img src="' . esc_url( $item['imageURL']['list'] ?? ( $item['imageURL']['small'] ?? '' ) ) . '" alt="' . esc_attr( wp_trim_words( $item['title'] ?? '', 40, '…' ) ) . '" loading="lazy">'
 				. '<span><span class="fz-card-item-label">いま人気の出演作</span>' . esc_html( wp_trim_words( $item['title'] ?? '', 40, '…' ) ) . '</span></a>';
 		}
 		if ( $more ) {

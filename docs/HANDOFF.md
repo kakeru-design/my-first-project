@@ -37,14 +37,14 @@
 
 ## 2. リポジトリの構成
 ```
-shared/themes/affiliate-base/       共通の親テーマ(OGP・説明文・パンくず・カード等)        0.1.5
-shared/mu-plugins/affiliate-toolkit.php 共通プラグイン(PR表記・/go/リンク・ランキング・GA4・Amazon・楽天・AdSenseとads.txt・問い合わせの迷惑メール対策)  0.4.0
+shared/themes/affiliate-base/       共通の親テーマ(OGP・説明文・パンくず・カード等)        0.1.6
+shared/mu-plugins/affiliate-toolkit.php 共通プラグイン(PR表記・/go/リンク・ランキング・GA4・Amazon・楽天・AdSenseとads.txt・問い合わせの迷惑メール対策・http→https転送)  0.4.1
 sites/uranai/themes/uranai-child/   運勢日和の子テーマ(affiliate-links.json に提携リンク)   0.1.5
-sites/uranai/plugins/uranai-tools/  運勢日和の機能すべて                                      0.10.1
+sites/uranai/plugins/uranai-tools/  運勢日和の機能すべて                                      0.11.0
 sites/adult/themes/adult-child/     ファンズピックの子テーマ(年齢確認ゲート・トップの並び・ヘッダーの売り場切り替え)   0.1.8
 sites/kyotei/themes/kyotei-child/   競艇解析の子テーマ(見出し画像・共有用画像・ヘッダーのメニュー・銀行の提携リンク・記事末のAmazon枠・フッターのnoteリンク)   0.1.5
-sites/kyotei/plugins/kyotei-tools/  競艇解析の機能(公式データ取り込み・LZH展開・予想・ページ・場の紹介・アイキャッチ・おすすめ買い目/大穴候補・場ごとの折りたたみ・結果の早い反映・開催中の結果・直前予想・まもなく締切・投票リンク・指定銀行の表・note下書き・Amazon/楽天枠)   0.6.1
-sites/adult/plugins/fanza-connector/ FANZA API連携(女優・作品・値下げ記録・グッズ・注目女優・女優別/ジャンル別ページ・/sale/・ガチャ・女優の紹介文・売り場の切り替え・同人/漫画/ゲーム・媒体別ジャンル・作品ページ(価格の推移)・サークル/ブランド別・同人とゲームのランキング/新作・女優のプロフィール) 0.11.1
+sites/kyotei/plugins/kyotei-tools/  競艇解析の機能(公式データ取り込み・LZH展開・予想・ページ・場の紹介・アイキャッチ・おすすめ買い目/大穴候補・場ごとの折りたたみ・結果の早い反映・開催中の結果・直前予想・まもなく締切・投票リンク・指定銀行の表・note下書き・Amazon/楽天枠・単勝複勝の買い目と成績・結果検証(管理画面)・展開予測(進入と決まり手)・場ごとの枠の強さと展示進入を予想に反映)   0.10.0
+sites/adult/plugins/fanza-connector/ FANZA API連携(女優・作品・値下げ記録・グッズ・注目女優・女優別/ジャンル別ページ・/sale/・ガチャ・女優の紹介文・売り場の切り替え・同人/漫画/ゲーム・媒体別ジャンル・作品ページ(価格の推移)・サークル/ブランド別・同人とゲームのランキング/新作・女優のプロフィールと出演作品の傾向) 0.11.4
 scripts/build-zips.py               WordPressにアップロードするzipを dist/ に作る
 scripts/build-legal-wxr.py          docs/legal の原稿から固定ページの取り込みファイル(WXR)を作る
 scripts/build-articles-wxr.py       docs/articles の記事原稿から投稿の取り込みファイル(WXR)を作る
@@ -55,6 +55,7 @@ docs/                               各種資料(下記)
 | ファイル | 役割 |
 |---|---|
 | `uranai-tools.php` | 12星座ランキング(日付シードで決定的)、九星気学の診断と結果表示 |
+| `kantei.php` | /kantei/ 月詠灯の個別鑑定(生年月日とテーマから自動で鑑定文。結果の下に有料の個別鑑定(設定→一般の依頼先URL)への案内)。ココナラ出品の原稿は `docs/kantei/coconala.md` |
 | `kyusei.php` | 節入り・本命星・月命星・宮・今月の吉方位/凶方位 |
 | `daily.php` | 今日のまとめ(ヒーロー)、星座ごとの詳しい運勢、新月満月(Meeus)、誕生日→星座、FAQ |
 | `moon.php` | 月齢・月相・輝面比・月のSVG・今月の満ち欠けカレンダー・上弦下弦 |

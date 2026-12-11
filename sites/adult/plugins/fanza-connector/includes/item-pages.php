@@ -368,7 +368,7 @@ function fz_item_page_html( $cid, array $it ) {
 	if ( $samples ) {
 		$out .= '<section class="fz-section"><h2 class="fz-section-title">サンプル画像</h2><div class="fz-samples">';
 		foreach ( array_slice( $samples, 0, 12 ) as $i => $s ) {
-			$out .= '<a href="' . esc_url( $large[ $i ] ?? $s ) . '" target="_blank" rel="noopener"><img src="' . esc_url( $s ) . '" alt="" loading="lazy"></a>';
+			$out .= '<a href="' . esc_url( $large[ $i ] ?? $s ) . '" target="_blank" rel="noopener"><img src="' . esc_url( $s ) . '" alt="' . esc_attr( wp_trim_words( $it['title'] ?? '', 30, '…' ) . ' サンプル画像' . ( $i + 1 ) ) . '" loading="lazy"></a>';
 		}
 		$out .= '</div></section>';
 	}

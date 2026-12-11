@@ -380,7 +380,7 @@ function kt_soon_html( array $list ) {
 			. '<span class="kt-bet-head"><b>' . esc_html( $venues[ $r['jcd'] ] . ' ' . $r['rno'] . 'R' ) . '</b><span class="kt-countdown" data-deadline="' . (int) $dl . '">締切 ' . esc_html( $r['program']['deadline'] ) . '(あと' . max( 0, (int) ceil( ( $dl - time() ) / 60 ) ) . '分)</span>'
 			. ( $r['pred2'] ? '<span class="kt-pre-badge">直前</span>' : '' )
 			. '<span class="kt-pick-mark">◎' . kt_boat_html( $pd['order'][0] ) . ' ' . esc_html( number_format( 100 * $pd['conf'] ) ) . '%</span></span>'
-			. '<span class="kt-bet-combos">' . implode( '', array_map( fn( $b ) => '<em>' . esc_html( $b ) . ( isset( $pd['ev'][ $b ]['odds'] ) ? '<small>' . esc_html( number_format( $pd['ev'][ $b ]['odds'], 1 ) ) . '倍</small>' : '' ) . '</em>', $pd['bets'] ) ) . '</span>'
+			. '<span class="kt-bet-combos">' . implode( '', array_map( fn( $b ) => '<em>' . esc_html( $b ) . ( isset( $pd['ev'][ $b ]['odds'] ) ? '<small>' . esc_html( number_format( $pd['ev'][ $b ]['odds'], 1 ) ) . '倍</small>' : '' ) . '</em>', $pd['bets'] ) ) . '<em class="kt-simple">単複 ◎' . (int) $pd['order'][0] . '</em>' . '</span>'
 			. '</a></li>';
 	}
 	$o .= '</ul></section>';
@@ -423,7 +423,7 @@ function kt_bets_section_html( $title, $sub, array $list, $kind ) {
 			. '<span class="kt-bet-head"><b>' . esc_html( $venues[ $r['jcd'] ] . ' ' . $r['rno'] . 'R' ) . '</b><span>締切 ' . esc_html( $r['program']['deadline'] ) . '</span>'
 			. ( $r['pred2'] ? '<span class="kt-pre-badge">直前</span>' : '' )
 			. '<span class="kt-pick-mark">◎' . kt_boat_html( $top ) . ' ' . esc_html( number_format( 100 * $pd['conf'] ) ) . '%</span></span>'
-			. '<span class="kt-bet-combos">' . implode( '', array_map( fn( $b ) => '<em>' . esc_html( $b ) . ( isset( $pd['ev'][ $b ]['odds'] ) ? '<small>' . esc_html( number_format( $pd['ev'][ $b ]['odds'], 1 ) ) . '倍</small>' : '' ) . '</em>', $pd['bets'] ) ) . '</span>'
+			. '<span class="kt-bet-combos">' . implode( '', array_map( fn( $b ) => '<em>' . esc_html( $b ) . ( isset( $pd['ev'][ $b ]['odds'] ) ? '<small>' . esc_html( number_format( $pd['ev'][ $b ]['odds'], 1 ) ) . '倍</small>' : '' ) . '</em>', $pd['bets'] ) ) . '<em class="kt-simple">単複 ◎' . (int) $pd['order'][0] . '</em>' . '</span>'
 			. ( $s ? '<span class="kt-pick-res ' . ( $s['bet_hit'] ? 'is-hit' : '' ) . '">' . ( $s['bet_hit'] ? '的中 ' . esc_html( number_format( $s['return'] ) ) . '円' : '不的中' ) . '</span>' : '' )
 			. '</a></li>';
 	}
@@ -451,7 +451,9 @@ function kt_race_html( array $r ) {
 	}
 	$out .= '</tbody></table></div>';
 	$out .= '<p class="kt-bets"><b>データ上の買い目(3連単4点)</b>' . esc_html( implode( ' / ', $pred['bets'] ) ) . '</p>';
-	$out .= '<p class="kt-note">%は、枠番・全国と当地の勝率・級別・モーターの2連対率から計算した1着の見込みです(朝の予想)。展示航走や当日の気象は含みません。的中や利益を保証するものではありません。</p></section>';
+	$out .= '<p class="kt-bets kt-bets-simple"><b>堅く行くなら(単勝・複勝)</b>単勝 ◎' . (int) $pred['order'][0] . '号艇 / 複勝 ◎' . (int) $pred['order'][0] . '号艇</p>';
+	$out .= '<p class="kt-note">%は、その場の枠ごとの強さ(過去の結果から。データが少ない場は全国平均に寄せています)・全国と当地の勝率・級別・モーターの2連対率から計算した1着の見込みです(朝の予想)。展示航走や当日の気象は含みません。的中や利益を保証するものではありません。</p></section>';
+	$out .= kt_tenkai_html( $r );
 	$out .= kt_prerace_html( $r );
 	$out .= kt_vote_links_html( $r );
 
@@ -600,12 +602,17 @@ function kt_record_html() {
 	$all  = kt_record();
 	$m30  = kt_record( kt_today()->modify( '-30 day' )->format( 'Y-m-d' ) );
 	$out  = '<article class="kt-record"><h1 class="kt-title">予想の的中実績</h1>';
-	$out .= '<p class="kt-lead">競艇解析のデータ予想は、番組表が出た時点で計算して保存し、あとから書き換えません。下の数字は、<b>締切前に予想を保存したレースすべて(外れも含む)</b>の集計です。展示タイムとオッズを加えた「直前予想」(締切の約10分前)も、締切前に保存したものだけを別に集計しています。3連単は「◎-○▲-○▲△」の4点を各100円で買った場合として計算しています。</p>';
+	$out .= '<p class="kt-lead">競艇解析のデータ予想は、番組表が出た時点で計算して保存し、あとから書き換えません。下の数字は、<b>締切前に予想を保存したレースすべて(外れも含む)</b>の集計です。展示タイムとオッズを加えた「直前予想」(締切の約10分前)も、締切前に保存したものだけを別に集計しています。3連単は「◎-○▲-○▲△」の4点を各100円で、単勝・複勝は◎を各100円で買った場合として計算しています。</p>';
 	$box  = function ( $title, $r ) {
 		return '<section class="kt-section"><h2 class="kt-h2">' . esc_html( $title ) . '<small>' . number_format( $r['n'] ) . 'レース</small></h2><dl class="kt-stats">'
 			. '<div><dt>本命◎の1着率</dt><dd>' . esc_html( kt_pct( $r['win'], $r['n'] ) ) . '</dd></div>'
 			. '<div><dt>3連単4点の的中率</dt><dd>' . esc_html( kt_pct( $r['hit'], $r['n'] ) ) . '</dd></div>'
-			. '<div><dt>3連単4点の回収率</dt><dd>' . esc_html( kt_pct( $r['ret'], $r['cost'] ) ) . '</dd></div></dl></section>';
+			. '<div><dt>3連単4点の回収率</dt><dd>' . esc_html( kt_pct( $r['ret'], $r['cost'] ) ) . '</dd></div>'
+			. ( isset( $r['tan_ret'] ) ? '<div><dt>単勝◎の的中率</dt><dd>' . esc_html( kt_pct( $r['tan_hit'], $r['n'] ) ) . '</dd></div>'
+				. '<div><dt>単勝◎の回収率</dt><dd>' . esc_html( kt_pct( $r['tan_ret'], 100 * $r['n'] ) ) . '</dd></div>'
+				. '<div><dt>複勝◎の的中率</dt><dd>' . esc_html( kt_pct( $r['fuku_hit'], $r['n'] ) ) . '</dd></div>'
+				. '<div><dt>複勝◎の回収率</dt><dd>' . esc_html( kt_pct( $r['fuku_ret'], 100 * $r['n'] ) ) . '</dd></div>' : '' )
+			. '</dl></section>';
 	};
 	if ( ! $all['n'] ) {
 		$out .= '<p class="kt-notice">集計中です。レースが終わると、毎日自動で増えていきます。</p>';
@@ -621,6 +628,11 @@ function kt_record_html() {
 		. '<tr class="kt-compare-head"><td colspan="5">直近30日</td></tr>' . $row( '朝の予想', $m30 ) . $row( '直前予想', $pre30 )
 		. '<tr class="kt-compare-head"><td colspan="5">全期間</td></tr>' . $row( '朝の予想', $all ) . $row( '直前予想', $preal )
 		. '</tbody></table></div><p class="kt-note">朝の予想は前日の夜〜当日の朝に、直前予想は締切の約10分前(展示航走のあと)に保存したものです。直前予想ができなかったレースは、直前予想の数に入りません。</p></section>';
+	$srow  = fn( $label, $r ) => '<tr><th>' . esc_html( $label ) . '</th><td>' . number_format( $r['n'] ) . '</td><td>' . esc_html( kt_pct( $r['tan_hit'] ?? 0, $r['n'] ) ) . '</td><td><b>' . esc_html( kt_pct( $r['tan_ret'] ?? 0, 100 * $r['n'] ) ) . '</b></td><td>' . esc_html( kt_pct( $r['fuku_hit'] ?? 0, $r['n'] ) ) . '</td><td><b>' . esc_html( kt_pct( $r['fuku_ret'] ?? 0, 100 * $r['n'] ) ) . '</b></td></tr>';
+	$out  .= '<section class="kt-section"><h2 class="kt-h2">単勝・複勝(◎を各100円)<small>堅く行く買い方の成績</small></h2><div class="kt-table-wrap"><table class="kt-months kt-compare"><thead><tr><th></th><th>レース</th><th>単勝的中率</th><th>単勝回収率</th><th>複勝的中率</th><th>複勝回収率</th></tr></thead><tbody>'
+		. '<tr class="kt-compare-head"><td colspan="6">直近30日</td></tr>' . $srow( '朝の予想', $m30 ) . $srow( '直前予想', $pre30 )
+		. '<tr class="kt-compare-head"><td colspan="6">全期間</td></tr>' . $srow( '朝の予想', $all ) . $srow( '直前予想', $preal )
+		. '</tbody></table></div><p class="kt-note">複勝は、◎が2着までに入れば的中です。</p></section>';
 	$nr = kt_note_record();
 	if ( $nr['n'] ) {
 		$out .= $box( 'note掲載レース(全期間)', $nr );

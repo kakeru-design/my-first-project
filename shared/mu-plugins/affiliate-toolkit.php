@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Affiliate Toolkit
  * Description: 2サイト共通のアフィリエイト機能(PR表記・リンク管理・ボタン・ランキング)。mu-plugins に設置して使う。
- * Version: 0.4.0
+ * Version: 0.4.1
  *
  * 案件データはテーマ側で `atk_links` フィルタから渡す(子テーマの affiliate-links.json)。
  *   [aff_button slug="xxx"]            … CTAボタン
@@ -38,6 +38,25 @@ function atk_is_placeholder( $link ) {
 function atk_go_url( $slug ) {
 	return home_url( '/go/' . rawurlencode( $slug ) . '/' );
 }
+
+/* ------------------------------------------------------------------
+ * http で来たアクセスを https へ 301(サーバー側で未設定でも重複URLを作らない)
+ * ------------------------------------------------------------------ */
+add_action(
+	'template_redirect',
+	function () {
+		if ( is_ssl() || 'https' !== wp_parse_url( home_url(), PHP_URL_SCHEME ) ) {
+			return;
+		}
+		if ( 'https' === strtolower( (string) ( $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '' ) ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			return;
+		}
+		$host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+		wp_safe_redirect( 'https://' . $host . wp_unslash( $_SERVER['REQUEST_URI'] ?? '/' ), 301, 'Affiliate Toolkit' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		exit;
+	},
+	-10
+);
 
 /* ------------------------------------------------------------------
  * /go/{slug} リダイレクト

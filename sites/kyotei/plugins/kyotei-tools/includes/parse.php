@@ -128,6 +128,11 @@ function kt_parse_results( $text ) {
 			if ( ! $race ) {
 				continue;
 			}
+			// 見出しの行の末尾が決まり手(逃げ・差し・まくり・まくり差し・抜き・恵まれ)
+			if ( preg_match( '/ﾚｰｽﾀｲﾑ\s+(\S+)/u', $line, $m ) ) {
+				$race['kimarite'] = $m[1];
+				continue;
+			}
 			// 着順の行: 着 艇 登番 名前 モーター ボート 展示 進入 ST タイム
 			if ( preg_match( '/^\s+(\S{1,2})\s+([1-6])\s+(\d{4})\s+(.+?)\s+(\d{1,3})\s+(\d{1,3})\s+([\d.]+|\.)\s+([1-6]|\.)\s+(F?[\d.]+|\.|L|K)/u', $line, $m ) ) {
 				$race['order'][] = array(
