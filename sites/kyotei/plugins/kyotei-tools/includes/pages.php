@@ -159,16 +159,18 @@ function kt_view_meta( array $v ) {
 			);
 		case 'venue':
 			$vn = $venues[ $v['jcd'] ];
+			$st = kt_venue_stats( $v['jcd'] );
+			$c1 = $st['course_n'][1] >= 100 ? '1コースの1着率は' . kt_pct( $st['course_win'][1], $st['course_n'][1] ) . '。' : '';
 			return array(
-				'title' => 'ボートレース' . $vn . 'の傾向|1号艇の勝率・コース別成績・高配当',
-				'desc'  => 'ボートレース' . $vn . 'のレース傾向を公式データから集計。1号艇の1着率、コース別の成績、3連単の平均配当と高配当の出やすさ、開催中のレースの予想をまとめています。',
+				'title' => $vn . '競艇の特徴と予想|1コースの強さ・コース別成績・高配当の傾向',
+				'desc'  => $vn . '競艇(ボートレース' . $vn . ')の特徴を公式データで解説。' . $c1 . 'コース別の成績、3連単の平均配当と高配当の出やすさに加え、開催日は全レースのデータ予想を掲載しています。',
 				'crumb' => array( array( '', $vn ) ),
 			);
 		case 'venues':
 			return array(
-				'title' => '全国24レース場の傾向|コース別の1着率・水質・配当',
-				'desc'  => '全国24のボートレース場の傾向を一覧にしました。1コースの1着率、3連単の平均配当、水質・干満差など、レース場ごとの特徴を公式データから集計しています。',
-				'crumb' => array( array( '', 'レース場の傾向' ) ),
+				'title' => '全国24競艇場の特徴|イン(1コース)の強さ・水質・配当の傾向',
+				'desc'  => '全国24の競艇場(ボートレース場)の特徴を一覧にしました。1コースの1着率、3連単の平均配当、水質・干満差など、レース場ごとの特徴を公式データから集計しています。',
+				'crumb' => array( array( '', '競艇場の特徴' ) ),
 			);
 		default:
 			return array(
@@ -179,16 +181,64 @@ function kt_view_meta( array $v ) {
 	}
 }
 
+const KT_FRONT_TITLE = '競艇予想|今日の全レースをデータ解析で無料予想・的中実績も全公開';
+const KT_FRONT_DESC  = '今日の競艇(ボートレース)全レースを、公式データ(勝率・当地成績・モーター・展示)から解析して無料で予想。本命・買い目・展開予測に加え、外れも含めた全レースの的中率と回収率を公開しています。';
+
 add_filter(
 	'document_title_parts',
 	function ( $parts ) {
 		if ( kt_view_ok() ) {
 			$parts['title'] = kt_view_meta( kt_view() )['title'];
+		} elseif ( is_front_page() ) {
+			$parts = array(
+				'title' => KT_FRONT_TITLE,
+				'site'  => get_bloginfo( 'name' ),
+			);
 		}
 		return $parts;
 	}
 );
-add_filter( 'affiliate_base_meta_description', fn( $d ) => kt_view_ok() ? kt_view_meta( kt_view() )['desc'] : $d );
+add_filter( 'affiliate_base_meta_description', fn( $d ) => kt_view_ok() ? kt_view_meta( kt_view() )['desc'] : ( is_front_page() ? KT_FRONT_DESC : $d ) );
+
+/* 構造化データ: パンくず(表示しているパンくずと同じ内容)、トップはサイト名 */
+add_action(
+	'wp_head',
+	function () {
+		$data = null;
+		if ( kt_view_ok() ) {
+			$v     = kt_view();
+			$items = array( array( home_url( '/' ), 'ホーム' ) );
+			foreach ( kt_view_meta( $v )['crumb'] as $c ) {
+				$items[] = array( $c[0] ? $c[0] : kt_view_url( $v ), $c[1] );
+			}
+			$list = array();
+			foreach ( $items as $i => $it ) {
+				$list[] = array(
+					'@type'    => 'ListItem',
+					'position' => $i + 1,
+					'name'     => $it[1],
+					'item'     => $it[0],
+				);
+			}
+			$data = array(
+				'@context'        => 'https://schema.org',
+				'@type'           => 'BreadcrumbList',
+				'itemListElement' => $list,
+			);
+		} elseif ( is_front_page() ) {
+			$data = array(
+				'@context'    => 'https://schema.org',
+				'@type'       => 'WebSite',
+				'name'        => get_bloginfo( 'name' ),
+				'url'         => home_url( '/' ),
+				'description' => KT_FRONT_DESC,
+			);
+		}
+		if ( $data ) {
+			echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>' . "\n";
+		}
+	}
+);
 add_action(
 	'wp_head',
 	function () {
@@ -268,8 +318,9 @@ function kt_day_html( $ymd, array $day, $is_top = false ) {
 	}
 	$venues = kt_venues();
 	$out    = '<div class="kt-day">';
-	$h      = $is_top ? 'h2' : 'h1';
-	$out   .= '<' . $h . ' class="kt-title">' . esc_html( kt_date_label( $ymd ) ) . 'の競艇予想<small>全' . count( $day ) . '場</small></' . $h . '>';
+	$h      = $is_top && 'h1' === apply_filters( 'affiliate_base_site_title_tag', 'h1' ) ? 'h2' : 'h1'; // トップはテーマがサイト名をh1にしない場合だけh1
+	$label  = $is_top && kt_today()->format( 'Ymd' ) === $ymd ? '今日の競艇予想<small>' . esc_html( kt_date_label( $ymd ) ) . '・全' . count( $day ) . '場</small>' : esc_html( kt_date_label( $ymd ) ) . 'の競艇予想<small>全' . count( $day ) . '場</small>';
+	$out   .= '<' . $h . ' class="kt-title">' . $label . '</' . $h . '>';
 
 	// 的中実績(いちばん上。集計前でも出す)
 	$out .= kt_record_card_html();
@@ -539,7 +590,18 @@ function kt_venue_stats( $jcd ) {
 function kt_venue_html( $jcd ) {
 	$vn  = kt_venues()[ $jcd ];
 	$st  = kt_venue_stats( $jcd );
-	$out = '<article class="kt-venue"><h1 class="kt-title">ボートレース' . esc_html( $vn ) . 'の傾向</h1>';
+	$out = '<article class="kt-venue"><h1 class="kt-title">' . esc_html( $vn ) . '競艇の特徴と予想<small>ボートレース' . esc_html( $vn ) . '</small></h1>';
+	// 開催中・直近のレースの予想(いちばん上に。「◯◯ 競艇 予想」で来た人向け)
+	foreach ( kt_days( 3 ) as $ymd ) {
+		$races = kt_get_day( $ymd )[ $jcd ] ?? array();
+		if ( $races ) {
+			$out .= '<section class="kt-section"><h2 class="kt-h2">' . esc_html( kt_date_label( $ymd ) ) . 'の' . esc_html( $vn ) . 'の予想</h2><nav class="kt-race-nav">';
+			foreach ( $races as $rno => $r ) {
+				$out .= '<a href="' . esc_url( kt_race_url( $ymd, $jcd, $rno ) ) . '">' . (int) $rno . 'R</a>';
+			}
+			$out .= '</nav></section>';
+		}
+	}
 	$intro = kt_venue_intro( $jcd );
 	if ( $intro && $intro['feature'] ) {
 		$out .= '<section class="kt-section kt-venue-intro"><h2 class="kt-h2">' . esc_html( $vn ) . 'の特徴</h2>' . wp_kses_post( $intro['feature'] );
@@ -567,17 +629,6 @@ function kt_venue_html( $jcd ) {
 	} else {
 		$out .= '<p class="kt-lead">まだ結果のデータがありません。開催が始まると、毎日自動で集計します。</p>';
 	}
-	// 直近の開催
-	foreach ( kt_days( 3 ) as $ymd ) {
-		$races = kt_get_day( $ymd )[ $jcd ] ?? array();
-		if ( $races ) {
-			$out .= '<section class="kt-section"><h2 class="kt-h2">' . esc_html( kt_date_label( $ymd ) ) . 'のレース</h2><nav class="kt-race-nav">';
-			foreach ( $races as $rno => $r ) {
-				$out .= '<a href="' . esc_url( kt_race_url( $ymd, $jcd, $rno ) ) . '">' . (int) $rno . 'R</a>';
-			}
-			$out .= '</nav></section>';
-		}
-	}
 	$out .= '<section class="kt-section"><h2 class="kt-h2">ほかのレース場</h2><p class="kt-more"><a href="' . esc_url( home_url( '/venue/' ) ) . '">24場の一覧で比べる ›</a></p><nav class="kt-venue-nav">';
 	foreach ( kt_venues() as $j => $n ) {
 		if ( $j !== $jcd ) {
@@ -588,7 +639,7 @@ function kt_venue_html( $jcd ) {
 }
 
 function kt_venues_index_html() {
-	$out  = '<article class="kt-venues"><h1 class="kt-title">全国24レース場の傾向</h1>';
+	$out  = '<article class="kt-venues"><h1 class="kt-title">全国24競艇場の特徴と傾向</h1>';
 	$out .= '<p class="kt-lead">当サイトが記録したレース結果から、レース場ごとの1コースの1着率と3連単の平均配当を集計しています。場名を押すと、コース別の成績や特徴を見られます。</p>';
 	$out .= '<div class="kt-table-wrap"><table class="kt-months"><thead><tr><th>レース場</th><th>1コース1着率</th><th>3連単平均</th><th>記録数</th></tr></thead><tbody>';
 	foreach ( kt_venues() as $jcd => $vn ) {

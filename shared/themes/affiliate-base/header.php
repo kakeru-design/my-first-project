@@ -10,7 +10,7 @@
 <header class="site-header">
 	<div class="container">
 		<div class="site-branding">
-			<?php $tag = is_front_page() ? 'h1' : 'p'; ?>
+			<?php $tag = is_front_page() ? apply_filters( 'affiliate_base_site_title_tag', 'h1' ) : 'p'; // 子テーマでトップの見出しを本文側にしたいときは 'p' に ?>
 			<<?php echo $tag; // phpcs:ignore ?> class="site-title"><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php bloginfo( 'name' ); ?></a></<?php echo $tag; // phpcs:ignore ?>>
 			<p class="site-description"><?php bloginfo( 'description' ); ?></p>
 		</div>

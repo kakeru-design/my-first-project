@@ -21,6 +21,9 @@ add_action(
 /* トップは主役のレース情報を最上部に出すため、サイト名の大きな帯は出さない */
 add_filter( 'affiliate_base_show_hero', '__return_false' );
 
+/* トップのh1は「今日の競艇予想」(プラグイン側)にするので、ヘッダーのサイト名はh1にしない */
+add_filter( 'affiliate_base_site_title_tag', fn( $t ) => is_front_page() ? 'p' : $t );
+
 /* SNSでリンクを貼ったときの画像(カスタマイザーで未設定なら、テーマの共有用画像を使う) */
 add_filter( 'theme_mod_affiliate_base_og_image', fn( $v ) => $v ? $v : get_stylesheet_directory_uri() . '/assets/og.jpg' );
 
