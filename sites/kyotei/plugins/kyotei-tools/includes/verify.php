@@ -425,7 +425,7 @@ function kt_verify_period_html( $from, $to ) {
 		}
 		$out .= '</ul>';
 	}
-	return $out . kt_verify_lanes_html();
+	return $out . kt_verify_ana_html( $from, $to ) . kt_verify_lanes_html();
 }
 
 /** 予想に使っている場ごとの枠の強さ */
