@@ -130,7 +130,8 @@ function kt_note_admin_html() {
 		$out .= '<p>締切まで30分以上あるレースから、◎の1着の見込みが高い順に3つ選んでいます。noteに載せるときは「この3レースで確定」を押してください(成績を記録します。確定後は入れ替えできません)。</p>';
 		$out .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' . wp_nonce_field( 'kt_note_fix', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="kt_note_fix"><button class="button button-primary">この3レースで確定</button></form>';
 	}
-	$out .= '<textarea readonly rows="16" class="large-text" onclick="this.select()">' . esc_textarea( kt_note_draft( $list ) ) . '</textarea>';
+	$out .= '<textarea id="kt-note" readonly rows="16" class="large-text kt-copy-src">' . esc_textarea( kt_note_draft( $list ) ) . '</textarea>'
+		. '<p><button type="button" class="button button-primary kt-copy" data-target="kt-note">コピー</button> <span class="kt-copy-msg" aria-live="polite"></span></p>';
 	$rec  = kt_note_record();
 	if ( $rec['n'] ) {
 		$out .= '<p>note掲載レースの成績:' . (int) $rec['n'] . 'レース / ◎1着率 ' . kt_pct( $rec['win'], $rec['n'] ) . ' / 3連単的中率 ' . kt_pct( $rec['hit'], $rec['n'] ) . ' / 回収率 ' . kt_pct( $rec['ret'], $rec['cost'] ) . '</p>';

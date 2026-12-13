@@ -86,6 +86,68 @@ function kt_sns_text() {
 	return implode( "\n", $lines );
 }
 
+/**
+ * 1万円チャレンジの宣伝文(X・Threads)
+ * @param string $kind 'today'(今日の3レース)/ 'result'(最後に結果が出そろった日の収支)
+ */
+function kt_challenge_sns_text( $kind ) {
+	$c = kt_challenge_get();
+	if ( ! $c['days'] ) {
+		return '';
+	}
+	$s    = kt_challenge_summary( $c );
+	$keys = array_map( 'strval', array_keys( $c['days'] ) ); // 日付のキーは数値になるので文字列にそろえる
+	$url  = home_url( '/challenge/' );
+	$diff = fn( $v ) => ( $v >= 0 ? '+' : '−' ) . number_format( abs( $v ) ) . '円';
+	$foot = array( '※仮想資金です。舟券の購入は20歳以上・無理のない範囲で', '#競艇 #ボートレース' );
+	if ( 'today' === $kind ) {
+		$ymd = kt_today()->format( 'Ymd' );
+		if ( ! isset( $c['days'][ $ymd ] ) ) {
+			return '';
+		}
+		$n     = array_search( $ymd, $keys, true ) + 1;
+		$lines = array( '【競艇 1万円チャレンジ ' . $n . '日目】', '残高' . number_format( $s['balance'] ) . '円(' . $diff( $s['balance'] - KT_CH_BUDGET ) . ')', '', '今日の3レース' );
+		foreach ( $c['days'][ $ymd ]['keys'] as $key ) {
+			$r = kt_challenge_race( $key );
+			if ( $r ) {
+				$lines[] = '・' . kt_venues()[ $r['jcd'] ] . $r['rno'] . 'R ' . $r['program']['deadline'] . ' ◎' . $r['pred']['order'][0] . '号艇';
+			}
+		}
+		$lines[] = '外れも全部公開👇';
+		$lines[] = $url;
+		return implode( "\n", array_merge( $lines, $foot ) );
+	}
+	// 結果: 結果が出そろった最後の日
+	foreach ( array_reverse( $s['days'] ) as $d ) {
+		if ( $d['pending'] || ! $d['races'] ) {
+			continue;
+		}
+		$hits  = count( array_filter( $d['races'], fn( $x ) => $x['hit'] ) );
+		$n     = array_search( (string) $d['ymd'], $keys, true ) + 1;
+		$lines = array( '【1万円チャレンジ ' . $n . '日目の結果】', kt_date_label( $d['ymd'] ) . ' 的中' . $hits . '/' . count( $d['races'] ), '収支' . $diff( $d['ret'] - $d['cost'] ) . '→残高' . number_format( $d['balance'] ) . '円' );
+		foreach ( $d['races'] as $x ) {
+			if ( $x['hit'] && $x['r'] ) {
+				$lines[] = '🎯' . kt_venues()[ $x['r']['jcd'] ] . $x['r']['rno'] . 'R ' . number_format( $x['ret'] ) . '円';
+			}
+		}
+		$lines[] = '通算回収率' . kt_pct( $s['ret'], $s['cost'] ) . '(' . $s['races'] . 'レース)';
+		$lines[] = '毎日の記録👇';
+		$lines[] = $url;
+		return implode( "\n", array_merge( $lines, $foot ) );
+	}
+	return '';
+}
+
+/** コピーボタンつきの文章欄。$x が true なら X の文字数(半角1・全角2・URL23、上限280)を出す */
+function kt_copy_box_html( $id, $title, $text, $rows = 9, $x = false, $empty = '' ) {
+	$out = '<h2>' . esc_html( $title ) . '</h2>';
+	if ( '' === trim( $text ) ) {
+		return $out . '<p>' . esc_html( $empty ?: 'まだありません。' ) . '</p>';
+	}
+	$out .= '<textarea id="' . esc_attr( $id ) . '" readonly rows="' . (int) $rows . '" class="large-text kt-copy-src"' . ( $x ? ' data-x="1"' : '' ) . '>' . esc_textarea( $text ) . '</textarea>';
+	return $out . '<p><button type="button" class="button button-primary kt-copy" data-target="' . esc_attr( $id ) . '">コピー</button> <span class="kt-copy-msg" aria-live="polite"></span>' . ( $x ? ' <span class="kt-x-count"></span>' : '' ) . '</p>';
+}
+
 function kt_render_admin() {
 	$log = array_reverse( (array) get_option( 'kt_log', array() ) );
 	?>
@@ -115,8 +177,40 @@ function kt_render_admin() {
 			通知の登録数: <?php global $wpdb; echo (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . kt_push_table() ); // phpcs:ignore WordPress.DB ?>件</small></p>
 		</form>
 		<?php echo kt_note_admin_html(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-		<h2>今日のSNS投稿文(X・Threads)</h2>
-		<textarea readonly rows="9" class="large-text" onclick="this.select()"><?php echo esc_textarea( kt_sns_text() ); ?></textarea>
+		<?php
+		echo kt_copy_box_html( 'kt-sns', '今日のSNS投稿文(X・Threads)', kt_sns_text(), 9, true, '今日の番組表がまだ取り込まれていません。' ); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo kt_copy_box_html( 'kt-ch-today', '1万円チャレンジの宣伝文(今日の3レース・朝に投稿)', kt_challenge_sns_text( 'today' ), 12, true, '今日のチャレンジのレースがまだ決まっていません(前日21時か、今日の朝7時半ごろに決まります)。' ); // phpcs:ignore
+		echo kt_copy_box_html( 'kt-ch-result', '1万円チャレンジの宣伝文(結果・夜か翌朝に投稿)', kt_challenge_sns_text( 'result' ), 12, true, 'まだ結果が出そろった日がありません。' ); // phpcs:ignore
+		?>
+		<script>
+		(function () {
+			function xlen(t) {
+				var n = 0;
+				t = t.replace(/https?:\/\/\S+/g, function () { n += 23; return ''; });
+				for (var ch of t) { n += /[\u0000-\u10FF\u2000-\u200D\u2010-\u201F\u2032-\u2037]/.test(ch) ? 1 : 2; }
+				return n;
+			}
+			document.querySelectorAll('.kt-copy-src[data-x]').forEach(function (ta) {
+				var el = ta.parentNode.querySelector('#' + ta.id + ' ~ p .kt-x-count') || ta.nextElementSibling.querySelector('.kt-x-count');
+				var n = xlen(ta.value);
+				el.textContent = 'Xの文字数: ' + n + ' / 280' + (n > 280 ? '(長すぎます。少し削ってください)' : '');
+				el.style.color = n > 280 ? '#d63638' : '#666';
+			});
+			document.addEventListener('click', function (e) {
+				var b = e.target.closest('.kt-copy');
+				if (!b) return;
+				var ta = document.getElementById(b.dataset.target);
+				var msg = b.parentNode.querySelector('.kt-copy-msg');
+				function done(ok) { msg.textContent = ok ? 'コピーしました' : 'コピーできませんでした。文章を選んでコピーしてください'; setTimeout(function () { msg.textContent = ''; }, 2500); }
+				if (navigator.clipboard && window.isSecureContext) {
+					navigator.clipboard.writeText(ta.value).then(function () { done(true); }, function () { ta.select(); done(document.execCommand('copy')); });
+				} else {
+					ta.select();
+					done(document.execCommand('copy'));
+				}
+			});
+		})();
+		</script>
 		<h2>取り込みの記録</h2>
 		<table class="widefat striped"><thead><tr><th>日時</th><th>内容</th><th>結果</th></tr></thead><tbody>
 		<?php foreach ( $log as $l ) : ?>
