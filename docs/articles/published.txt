@@ -13,6 +13,8 @@ honmeisei-shirabekata
 fanza-haishin-keishiki
 fanza-sakuhin-erabikata
 kyotei-kaikata-kihon
+teleboat-hajimekata
+shitei-ginko-erabikata
 sanrentan-towa
 course-betsu-shoritsu
 kaishuuritsu-towa
