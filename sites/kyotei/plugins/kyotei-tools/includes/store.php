@@ -37,6 +37,7 @@ function kt_install() {
   KEY jcd_date (jcd,race_date)
 ) {$wpdb->get_charset_collate()};"
 	);
+	do_action( 'kt_installed' ); // 追加のテーブル(選手・通知など)
 	update_option( 'kt_db_version', KT_DB_VERSION, false );
 }
 

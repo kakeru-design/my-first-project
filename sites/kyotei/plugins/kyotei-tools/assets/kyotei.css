@@ -106,7 +106,8 @@
 .kt-bets-ana .kt-bet-combos em { background: #fff4e6; }
 /* ヘッダーのメニュー */
 .kt-header-nav { width: 100%; order: 3; }
-.kt-header-nav ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.kt-header-nav ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+@media (min-width: 720px) { .kt-header-nav ul { grid-template-columns: repeat(6, 1fr); } }
 .kt-header-nav a { display: block; text-align: center; padding: 8px 4px; border-radius: 999px; background: rgb(255 255 255 / .12); color: #fff; text-decoration: none; font-size: .85rem; font-weight: 700; }
 .kt-header-nav a.is-current { background: #fff; color: #0a2a5c; }
 
@@ -162,3 +163,47 @@ details.kt-venue-day .kt-races, details.kt-venue-day .kt-venue-event { margin: 0
 .kt-kima li { display: grid; grid-template-columns: 6.5em 1fr 3em; align-items: center; gap: 8px; margin: 3px 0; font-size: .9rem; }
 .kt-kima i { display: block; height: 10px; border-radius: 5px; background: #9775fa; }
 .kt-kima b { text-align: right; }
+
+/* 得点率ランキング */
+.kt-points-table td, .kt-points-table th { white-space: nowrap; }
+.kt-points-table tr.is-top td:first-child { font-weight: 700; color: var(--c-primary, #0b5fd6); }
+.kt-points-table .kt-places { font-family: ui-monospace, monospace; font-size: .85rem; letter-spacing: .05em; }
+.kt-points-mini { margin: 0 0 8px; padding-left: 1.6em; }
+.kt-points-mini li { display: flex; gap: 6px; align-items: baseline; padding: 3px 0; border-bottom: 1px dashed var(--c-border, #d9e1ee); }
+.kt-points-mini li b { margin-left: auto; }
+/* 選手 */
+.kt-racer-search { display: flex; gap: 8px; margin: 0 0 16px; }
+.kt-racer-search input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--c-border, #d9e1ee); border-radius: 8px; font-size: 1rem; }
+.kt-racer-search button { padding: 10px 16px; border: 0; border-radius: 8px; background: var(--c-primary, #0b5fd6); color: #fff; font-weight: 700; }
+.kt-racer-list { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.kt-racer-list li { padding: 8px 10px; border: 1px solid var(--c-border, #d9e1ee); border-radius: 8px; }
+.kt-racer-list small { display: block; color: var(--c-muted, #5b6475); font-size: .75rem; }
+.kt-racer-up { padding-left: 1.2em; }
+.kt-racer-up li { margin: 4px 0; }
+.kt-racer a { color: inherit; }
+/* 仮想資金チャレンジ */
+.kt-ch-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin: 0 0 12px; }
+.kt-ch-board > div { padding: 12px; border-radius: 10px; background: var(--c-surface, #f1f5fc); }
+.kt-ch-board span { display: block; font-size: .8rem; color: var(--c-muted, #5b6475); }
+.kt-ch-board b { display: block; font-size: 1.5rem; }
+.kt-ch-board small { font-size: .8rem; }
+.kt-ch-board .is-plus { color: #2b8a3e; }
+.kt-ch-board .is-minus { color: #c92a2a; }
+.kt-ch-chart { width: 100%; height: auto; margin: 0 0 12px; background: var(--c-surface, #f1f5fc); border-radius: 10px; }
+.kt-ch-line { fill: none; stroke: var(--c-primary, #0b5fd6); stroke-width: 3; stroke-linejoin: round; }
+.kt-ch-base { stroke: #adb5bd; stroke-dasharray: 4 4; }
+.kt-ch-races { list-style: none; margin: 0; padding: 0; }
+.kt-ch-races li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--c-border, #d9e1ee); }
+.kt-ch-bets { font-size: .85rem; color: var(--c-muted, #5b6475); }
+.kt-ch-st { margin-left: auto; }
+.kt-ch-st .is-hit { color: #c92a2a; }
+.kt-ch-card { display: block; margin: 0 0 16px; padding: 12px 14px; border-radius: 10px; background: #fff9db; border: 1px solid #ffe066; color: inherit; text-decoration: none; }
+.kt-ch-card span { display: block; font-size: .8rem; font-weight: 700; color: #e67700; }
+.kt-ch-card b { display: block; font-size: 1.2rem; }
+.kt-ch-card small { color: var(--c-muted, #5b6475); }
+/* 通知 */
+.kt-push-box { margin: 0 0 16px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--c-border, #d9e1ee); }
+.kt-push-box p { margin: 0 0 6px; }
+.kt-push-box p b { display: block; }
+.kt-push-btn { padding: 10px 16px; border: 0; border-radius: 999px; background: var(--c-primary, #0b5fd6); color: #fff; font-weight: 700; cursor: pointer; }
+.kt-push-btn[disabled] { opacity: .6; }

@@ -5,12 +5,16 @@
  *   /race/{YYYYMMDD}/{場}/{R}/      出走表・データ予想・結果
  *   /venue/{場コード}/             レース場の傾向
  *   /record/                       的中実績
+ *   /racer/ /racer/{登録番号}/      選手(racers.php)
+ *   /points/{場コード}/            今節の得点率ランキング(points.php)
+ *   /challenge/                    仮想資金チャレンジ(challenge.php)
+ * ほかのファイルでページを足すときは、フィルター kt_view_resolve / kt_view_url / kt_view_meta / kt_view_html を使う。
  * トップは [kyotei_today](今日のレース)
  */
 
 defined( 'ABSPATH' ) || exit;
 
-const KT_REWRITE_VERSION = '2';
+const KT_REWRITE_VERSION = '3'; // ページを増やしたら上げる(書き換えルールを作り直す)
 
 add_action(
 	'init',
@@ -77,7 +81,8 @@ function kt_view() {
 		case 'venues':
 			return $cache = array( 'view' => 'venues' );
 	}
-	return $cache = array( 'view' => '404' );
+	$x = apply_filters( 'kt_view_resolve', null, $view, $a );
+	return $cache = $x ? $x : array( 'view' => '404' );
 }
 
 function kt_view_ok() {
@@ -95,8 +100,10 @@ function kt_view_url( array $v ) {
 			return kt_venue_url( $v['jcd'] );
 		case 'venues':
 			return home_url( '/venue/' );
-		default:
+		case 'record':
 			return home_url( '/record/' );
+		default:
+			return apply_filters( 'kt_view_url', home_url( '/' ), $v );
 	}
 }
 
@@ -172,12 +179,14 @@ function kt_view_meta( array $v ) {
 				'desc'  => '全国24の競艇場(ボートレース場)の特徴を一覧にしました。1コースの1着率、3連単の平均配当、水質・干満差など、レース場ごとの特徴を公式データから集計しています。',
 				'crumb' => array( array( '', '競艇場の特徴' ) ),
 			);
-		default:
+		case 'record':
 			return array(
 				'title' => '予想の的中実績|的中率・回収率を全レース公開',
 				'desc'  => '競艇解析のデータ予想の成績を、外れも含めた全レースで公開しています。本命(◎)の1着率、3連単の的中率と回収率を月ごとに集計しています。',
 				'crumb' => array( array( '', '的中実績' ) ),
 			);
+		default:
+			return (array) apply_filters( 'kt_view_meta', array( 'title' => '', 'desc' => '', 'crumb' => array() ), $v );
 	}
 }
 
@@ -239,6 +248,17 @@ add_action(
 		}
 	}
 );
+/* データの少ないページ(選手ページなど)は検索結果に出さない(kt_view_meta の 'noindex') */
+add_filter(
+	'wp_robots',
+	function ( $r ) {
+		if ( kt_view_ok() && ! empty( kt_view_meta( kt_view() )['noindex'] ) ) {
+			$r['noindex'] = true;
+			$r['follow']  = true;
+		}
+		return $r;
+	}
+);
 add_action(
 	'wp_head',
 	function () {
@@ -290,8 +310,10 @@ function kt_view_html( array $v ) {
 			return kt_venue_html( $v['jcd'] );
 		case 'venues':
 			return kt_venues_index_html();
-		default:
+		case 'record':
 			return kt_record_html();
+		default:
+			return (string) apply_filters( 'kt_view_html', '', $v );
 	}
 }
 
@@ -324,6 +346,9 @@ function kt_day_html( $ymd, array $day, $is_top = false ) {
 
 	// 的中実績(いちばん上。集計前でも出す)
 	$out .= kt_record_card_html();
+	if ( $is_top && function_exists( 'kt_challenge_card_html' ) ) {
+		$out .= kt_challenge_card_html();
+	}
 
 	$all = array();
 	foreach ( $day as $jcd => $races ) {
@@ -495,7 +520,7 @@ function kt_race_html( array $r ) {
 	foreach ( $p['entries'] as $b => $e ) {
 		$mark = $pred['marks'][ $b ] ?? '';
 		$out .= '<tr class="' . ( $mark ? 'has-mark' : '' ) . '"><td>' . kt_boat_html( $b ) . '</td>'
-			. '<td class="kt-racer"><b>' . esc_html( $e['name'] ) . '</b><span>' . esc_html( $e['class'] . ' / ' . $e['branch'] . ' / ' . $e['age'] . '歳 / ' . $e['toban'] ) . '</span></td>'
+			. '<td class="kt-racer"><b>' . kt_racer_link( $e['toban'], $e['name'] ) . '</b><span>' . esc_html( $e['class'] . ' / ' . $e['branch'] . ' / ' . $e['age'] . '歳 / ' . $e['toban'] ) . '</span></td>'
 			. '<td>' . esc_html( number_format( $e['nat_win'], 2 ) ) . '</td><td>' . esc_html( $e['loc_win'] > 0 ? number_format( $e['loc_win'], 2 ) : '-' ) . '</td>'
 			. '<td>' . esc_html( number_format( $e['motor_2'], 1 ) ) . '<small>No.' . (int) $e['motor_no'] . '</small></td>'
 			. '<td class="kt-mark"><b>' . esc_html( $mark ) . '</b><small>' . esc_html( number_format( 100 * ( $pred['prob'][ $b ] ?? 0 ) ) ) . '%</small></td></tr>';
@@ -602,6 +627,7 @@ function kt_venue_html( $jcd ) {
 			$out .= '</nav></section>';
 		}
 	}
+	$out  .= kt_points_preview_html( $jcd );
 	$intro = kt_venue_intro( $jcd );
 	if ( $intro && $intro['feature'] ) {
 		$out .= '<section class="kt-section kt-venue-intro"><h2 class="kt-h2">' . esc_html( $vn ) . 'の特徴</h2>' . wp_kses_post( $intro['feature'] );
@@ -716,6 +742,7 @@ function kt_sitemap_urls() {
 	foreach ( array_keys( kt_venues() ) as $j ) {
 		$urls[] = kt_venue_url( $j );
 	}
+	$urls = array_merge( $urls, (array) apply_filters( 'kt_sitemap_urls', array() ) );
 	foreach ( kt_days( 30 ) as $i => $ymd ) {
 		$urls[] = kt_day_url( $ymd );
 		if ( $i < 3 ) { // レースのページは直近3日分だけ(古い日は日別ページからたどれる)

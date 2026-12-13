@@ -27,17 +27,19 @@ add_filter( 'affiliate_base_site_title_tag', fn( $t ) => is_front_page() ? 'p' :
 /* SNSでリンクを貼ったときの画像(カスタマイザーで未設定なら、テーマの共有用画像を使う) */
 add_filter( 'theme_mod_affiliate_base_og_image', fn( $v ) => $v ? $v : get_stylesheet_directory_uri() . '/assets/og.jpg' );
 
-/* ヘッダーのメニュー: 今日の予想・的中実績・レース場・記事 */
+/* ヘッダーのメニュー: 今日の予想・的中実績・チャレンジ・レース場・選手・記事 */
 add_action(
 	'affiliate_base_header_after',
 	function () {
 		$v     = function_exists( 'kt_view' ) ? kt_view() : null;
-		$cur   = is_front_page() || ( $v && in_array( $v['view'], array( 'day', 'race' ), true ) ) ? 'today' : ( $v && 'record' === $v['view'] ? 'record' : ( $v && in_array( $v['view'], array( 'venue', 'venues' ), true ) ? 'venue' : ( is_singular( 'post' ) || is_category() ? 'guide' : '' ) ) );
+		$cur   = is_front_page() || ( $v && in_array( $v['view'], array( 'day', 'race' ), true ) ) ? 'today' : ( $v && 'record' === $v['view'] ? 'record' : ( $v && in_array( $v['view'], array( 'venue', 'venues', 'points' ), true ) ? 'venue' : ( $v && 'challenge' === $v['view'] ? 'challenge' : ( $v && in_array( $v['view'], array( 'racer', 'racers' ), true ) ? 'racer' : ( is_singular( 'post' ) || is_category() ? 'guide' : '' ) ) ) ) );
 		$cat   = get_category_by_slug( 'kyotei-kihon' );
 		$items = array(
 			'today'  => array( home_url( '/' ), '今日の予想' ),
-			'record' => array( home_url( '/record/' ), '的中実績' ),
-			'venue'  => array( home_url( '/venue/' ), 'レース場' ),
+			'record'    => array( home_url( '/record/' ), '的中実績' ),
+			'challenge' => array( home_url( '/challenge/' ), '1万円チャレンジ' ),
+			'venue'     => array( home_url( '/venue/' ), 'レース場' ),
+			'racer'     => array( home_url( '/racer/' ), '選手' ),
 			'guide'  => array( $cat ? get_category_link( $cat ) : home_url( '/' ), '競艇の基本' ),
 		);
 		echo '<nav class="kt-header-nav" aria-label="メニュー"><ul>';
