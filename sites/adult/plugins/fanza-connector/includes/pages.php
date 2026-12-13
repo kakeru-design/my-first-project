@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const FZ_REWRITE_VERSION = '6';
+const FZ_REWRITE_VERSION = '7';
 const FZ_REG_OPTION      = 'fz_registry';
 const FZ_REG_MAX         = 600;
 
@@ -240,6 +240,9 @@ function fz_view() {
 	if ( in_array( $view, array( 'item', 'maker', 'list' ), true ) ) {
 		return $cache = fz_item_view( $view, $id );
 	}
+	if ( in_array( $view, array( 'search', 'mylist' ), true ) ) {
+		return $cache = fz_extra_view( $view );
+	}
 	fz_registry_refresh();
 	$reg = fz_registry();
 
@@ -271,7 +274,7 @@ function fz_view_ok() {
 }
 
 function fz_view_url( array $v ) {
-	$u = fz_item_view_url( $v );
+	$u = fz_item_view_url( $v ) ?? fz_extra_view_url( $v );
 	if ( $u ) {
 		return $u;
 	}
@@ -333,7 +336,7 @@ add_filter(
 
 /** 表示中ページのタイトル・説明文・パンくず */
 function fz_view_meta( array $v ) {
-	$m = fz_item_view_meta( $v );
+	$m = fz_item_view_meta( $v ) ?? fz_extra_view_meta( $v );
 	if ( $m ) {
 		return $m;
 	}
@@ -417,7 +420,7 @@ add_action(
  * ================================================================== */
 
 function fz_view_html( array $v ) {
-	$h = fz_item_view_html( $v );
+	$h = fz_item_view_html( $v ) ?? fz_extra_view_html( $v );
 	if ( null !== $h ) {
 		return $h;
 	}
@@ -911,7 +914,7 @@ add_shortcode( 'fanza_browse', 'fz_browse_html' );
 
 function fz_all_view_urls() {
 	$reg  = fz_registry();
-	$urls = array( home_url( '/sale/' ), home_url( '/genre/' ) );
+	$urls = array( home_url( '/sale/' ), home_url( '/genre/' ), home_url( '/search/' ) );
 	if ( $reg['actress'] ) {
 		$urls[] = home_url( '/actress/' );
 	}

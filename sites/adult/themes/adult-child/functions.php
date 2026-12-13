@@ -30,7 +30,7 @@ add_filter(
 );
 
 /* ------------------------------------------------------------------
- * トップページ: イチオシ女優(常に最上部) → 注目女優 → 今日の値下げ → 終了間近 → 人気作品 → ガチャ → 新着作品 → グッズ → 女優・ジャンルから探す
+ * トップページ: イチオシ女優(常に最上部) → 注目女優 → よく見られている作品 → 今日の値下げ → 終了間近 → 人気作品 → ガチャ → 新着作品 → グッズ → 女優・ジャンルから探す
  * イチオシ女優は 設定 → FANZA連携 から差し替える。
  * ------------------------------------------------------------------ */
 add_action(
@@ -48,6 +48,7 @@ add_action(
 		}
 		echo fz_featured_html(); // phpcs:ignore WordPress.Security.EscapeOutput
 		echo do_shortcode( '[fanza_trending period="week" count="5"]' );
+		echo do_shortcode( '[fanza_most_viewed hits="8"]' );
 		echo do_shortcode( '[fanza_price_drops hits="8" more="' . esc_url( home_url( '/sale/' ) ) . '"]' );
 		echo do_shortcode( '[fanza_ending_soon hits="8" more="' . esc_url( home_url( '/sale/#ending' ) ) . '"]' );
 		echo do_shortcode( '[fanza_items title="人気の作品" sub="いま売れている作品" sort="rank" hits="8"]' );
@@ -83,6 +84,13 @@ add_action(
 			<input type="search" name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="<?php echo esc_attr( $ph[ $cur ] ?? $ph['videoa'] ); ?>" aria-label="検索">
 			<button type="submit">検索</button>
 		</form>
+		<?php if ( function_exists( 'fz_extra_view' ) ) : ?>
+		<nav class="header-tools" aria-label="探す">
+			<a href="<?php echo esc_url( home_url( '/search/' ) ); ?>">絞り込み検索</a>
+			<a href="<?php echo esc_url( home_url( '/sale/' ) ); ?>">今日の値下げ</a>
+			<a href="<?php echo esc_url( home_url( '/mylist/' ) ); ?>">♡ お気に入り<span class="fz-fav-count" hidden></span></a>
+		</nav>
+		<?php endif; ?>
 		<?php
 	}
 );

@@ -2,7 +2,7 @@
 Theme Name: Adult Child
 Template: affiliate-base
 Description: アダルト系アフィリエイトサイト用の子テーマ(年齢確認ゲート付き)。
-Version: 0.1.8
+Version: 0.1.9
 Text Domain: adult-child
 */
 
@@ -84,3 +84,10 @@ html.age-gate-open { overflow: hidden; }
 .header-floors { width: 100%; order: -1; }
 .header-floors .fz-floor-tabs { margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .header-floors .fz-floor-tabs a, .header-floors .fz-floor-tabs span { display: block; text-align: center; padding: 8px 4px; font-size: .9rem; font-weight: 700; }
+
+/* ヘッダーのリンク(絞り込み・値下げ・お気に入り) */
+.header-tools { display: flex; gap: 6px; width: 100%; overflow-x: auto; font-size: .78rem; margin-top: -4px; }
+.header-tools a { flex: none; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--c-border); color: var(--c-text); text-decoration: none; white-space: nowrap; }
+.header-tools a:hover { border-color: var(--c-primary); color: var(--c-primary); }
+.fz-fav-count { display: inline-block; min-width: 1.5em; margin-left: 4px; padding: 0 5px; border-radius: 999px; background: var(--c-primary); color: #fff; font-size: .72rem; text-align: center; }
+.fz-fav-count[hidden] { display: none; }

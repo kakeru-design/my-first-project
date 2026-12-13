@@ -1,7 +1,7 @@
 <?php
 /**
  * 作品ごとのページと、同人・ゲームの集客用ページ
- *   /item/{content_id}/                  作品ページ(価格の推移・最安値・セール終了日・サンプル画像・関連作品)
+ *   /item/{content_id}/                  作品ページ(サンプル動画・価格の推移・最安値・セール終了日・サンプル画像・似ている作品)
  *   /doujin/circle/  /doujin/circle/{id}/  サークルから探す/サークル別の作品
  *   /game/brand/     /game/brand/{id}/     ブランドから探す/ブランド別の作品
  *   /doujin/ranking/ /game/ranking/        人気ランキング TOP100
@@ -286,7 +286,7 @@ function fz_item_page_html( $cid, array $it ) {
 	$img   = $it['imageURL']['large'] ?? ( $it['imageURL']['list'] ?? '' );
 	$maker = fz_item_maker( $it );
 
-	$out  = '<article class="fz-profile fz-item-page">';
+	$out  = '<article class="fz-profile fz-item-page" data-fz-view="' . esc_attr( $it['content_id'] ?? $cid ) . '">';
 	$out .= '<header class="fz-profile-head"><div><h1 class="fz-profile-name fz-item-page-title">' . esc_html( $it['title'] ?? '' ) . '</h1>';
 	$out .= '<p class="fz-profile-ruby">' . esc_html( $cat[ $fk ]['name'] ?? 'FANZA' ) . '</p></div></header>';
 
@@ -314,9 +314,20 @@ function fz_item_page_html( $cid, array $it ) {
 	if ( count( $hist ) >= 2 ) {
 		$out .= '<p class="fz-price-low">記録した中での最安値: <b>' . esc_html( number_format( $low ) ) . '円</b>(' . esc_html( wp_date( 'n月j日', strtotime( $low_day ) ) ) . ')' . ( $pr['price'] && $pr['price'] <= $low ? ' <span class="fz-badge fz-badge-drop">いまが最安値</span>' : '' ) . '</p>';
 	}
-	$out .= '<a class="fz-item-cta fz-item-cta-big" href="' . esc_url( $url ) . '" ' . fz_link_attrs() . '>FANZAで詳細を見る<small>PR</small></a>';
+	$out .= '<a class="fz-item-cta fz-item-cta-big" href="' . esc_url( $url ) . '" ' . fz_link_attrs() . ' data-cid="' . esc_attr( $it['content_id'] ?? $cid ) . '">FANZAで詳細を見る<small>PR</small></a>';
+	$out .= fz_fav_button_html( $it, fz_item_url( $it['content_id'] ?? $cid ), true );
 	$out .= '<p class="fz-note">価格は' . esc_html( $hist ? wp_date( 'n月j日', strtotime( end( $hist )['recorded_on'] ) ) : '' ) . 'の朝に記録したものです。購入前にFANZAの販売ページで最新の価格をご確認ください。</p>';
 	$out .= '</div></div>';
+
+	// サンプル動画(FANZA公式のプレイヤー。重いので押したときに読み込む)
+	$movie = fz_item_movie_url( $it );
+	if ( $movie ) {
+		$out .= '<section class="fz-section"><h2 class="fz-section-title">サンプル動画</h2>'
+			. '<div class="fz-movie" data-src="' . esc_url( $movie ) . '">'
+			. ( $img ? '<img src="' . esc_url( $img ) . '" alt="" loading="lazy">' : '' )
+			. '<button type="button" class="fz-movie-play" aria-label="サンプル動画を再生"><span aria-hidden="true">▶</span>サンプル動画を再生</button></div>'
+			. '<p class="fz-note">FANZA公式のサンプル動画です(音声が出ることがあります)。</p></section>';
+	}
 
 	// 作品の情報
 	$rows = array();
@@ -324,7 +335,8 @@ function fz_item_page_html( $cid, array $it ) {
 		$rows[] = array( '配信日', esc_html( wp_date( 'Y年n月j日', strtotime( $it['date'] ) ) ) );
 	}
 	if ( ! empty( $it['volume'] ) ) {
-		$rows[] = array( in_array( $fk, array( 'doujin', 'comic' ), true ) ? 'ページ数など' : '収録時間など', esc_html( $it['volume'] ) );
+		$mins   = fz_item_minutes( $it );
+		$rows[] = $mins ? array( '収録時間', esc_html( $mins . '分' ) ) : array( in_array( $fk, array( 'doujin', 'comic' ), true ) ? 'ページ数など' : '収録時間など', esc_html( $it['volume'] ) );
 	}
 	$acts = array();
 	foreach ( fz_item_actresses( $it ) as $aid => $a ) {
@@ -391,25 +403,9 @@ function fz_item_page_html( $cid, array $it ) {
 		$out .= '</tbody></table><p class="fz-note">価格が変わった日だけを表示しています(最大60日分)。</p></section>';
 	}
 
-	// 関連作品(同じサークル・ブランド/同じ女優/同じ売り場の人気作)
-	$related = array();
-	$rows_all = fz_pt_snapshot()['rows'];
-	$my_acts  = array_keys( fz_item_actresses( $it ) );
-	foreach ( $rows_all as $r ) {
-		$o = $r['item'];
-		if ( ( $o['content_id'] ?? '' ) === ( $it['content_id'] ?? '' ) ) {
-			continue;
-		}
-		$om = fz_item_maker( $o );
-		if ( ( $maker && $om && $om['id'] === $maker['id'] && fz_item_floor_key( $o ) === $fk ) || array_intersect( $my_acts, array_keys( fz_item_actresses( $o ) ) ) ) {
-			$related[] = $o;
-		}
-		if ( count( $related ) >= 8 ) {
-			break;
-		}
-	}
-	$who = $maker && isset( fz_maker_kinds()[ $fk ] ) ? 'この' . fz_maker_kinds()[ $fk ]['label'] . 'のほかの作品' : '同じ出演者・メーカーのほかの作品';
-	$out .= fz_list_section_html( $who, '価格を記録している作品から', $related );
+	// 似ている作品(出演者・メーカー・シリーズ・ジャンルの重なりが大きい順)
+	$related = fz_similar_items( $it, 8 );
+	$out    .= fz_list_section_html( 'この作品に似ている作品', '出演者・メーカー・シリーズ・ジャンルが近い順', $related );
 	if ( count( $related ) < 4 ) {
 		$pop = fz_items( array( 'floor_key' => $fk ?: fz_floors()[0], 'sort' => 'rank', 'hits' => 8 ) );
 		$out .= fz_list_section_html( ( $cat[ $fk ]['label'] ?? '' ) . 'の人気作品', 'FANZAの売れている順', $pop, 'fz_rank_badge' );

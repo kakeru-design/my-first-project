@@ -2,7 +2,7 @@
 /**
  * Plugin Name: FANZA Connector
  * Description: FANZA(DMM Webサービス API v3)から女優・作品情報を取得して表示する。トップの「イチオシ女優」は 設定 → FANZA連携 から差し替え可能。
- * Version: 0.11.4
+ * Version: 0.12.0
  * Requires PHP: 8.0
  *
  * ショートコード:
@@ -14,6 +14,8 @@
  *   [fanza_browse]                                    女優から探す・ジャンルから探す
  *
  * ページ: /actress/ /actress/{女優ID}/ /genre/ /genre/{ジャンルID}/(includes/pages.php)
+ *        /search/(絞り込み検索) /mylist/(お気に入り・最近見た作品)(includes/extras.php)
+ *   [fanza_most_viewed hits="8"]                     いまよく見られている作品
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -22,6 +24,7 @@ const FZ_OPTION       = 'fanza_connector';
 const FZ_MAX_FEATURED = 8;
 const FZ_API_BASE     = 'https://api.dmm.com/affiliate/v3/';
 const FZ_PLUGIN_FILE  = __FILE__;
+const FZ_VERSION      = '0.12.0';
 
 require_once __DIR__ . '/includes/price-tracker.php';
 require_once __DIR__ . '/includes/goods.php';
@@ -29,6 +32,7 @@ require_once __DIR__ . '/includes/trending.php';
 require_once __DIR__ . '/includes/pages.php';
 require_once __DIR__ . '/includes/item-pages.php';
 require_once __DIR__ . '/includes/gacha.php';
+require_once __DIR__ . '/includes/extras.php';
 
 /* ==================================================================
  * 設定
@@ -333,7 +337,8 @@ function fz_item_card_html( $item, $badge = '' ) {
 	// 価格を記録している作品は、サイト内の作品ページ(価格の推移など)へ。FANZAへは下のボタンから
 	$page  = function_exists( 'fz_is_tracked' ) && fz_is_tracked( $item['content_id'] ?? '' ) ? fz_item_url( $item['content_id'] ) : '';
 	$out  .= $page ? '<a class="fz-item-link" href="' . esc_url( $page ) . '">' : '<a class="fz-item-link" href="' . esc_url( $url ) . '" ' . fz_link_attrs() . '>';
-	$out .= '<div class="fz-item-thumb">' . ( $img ? '<img src="' . esc_url( $img ) . '" alt="' . esc_attr( wp_trim_words( $item['title'] ?? '', 40, '…' ) ) . '" loading="lazy">' : '' ) . '</div>';
+	$movie = $page && function_exists( 'fz_item_movie_url' ) && fz_item_movie_url( $item );
+	$out  .= '<div class="fz-item-thumb">' . ( $img ? '<img src="' . esc_url( $img ) . '" alt="' . esc_attr( wp_trim_words( $item['title'] ?? '', 40, '…' ) ) . '" loading="lazy">' : '' ) . ( $movie ? '<span class="fz-movie-tag">▶ サンプル動画</span>' : '' ) . '</div>';
 	$out .= '<div class="fz-item-body">';
 	if ( $badge ) {
 		$out .= '<div class="fz-badges">' . $badge . '</div>';
@@ -362,8 +367,9 @@ function fz_item_card_html( $item, $badge = '' ) {
 			. '<strong>' . number_format( $pr['price'] ) . '円</strong>' . ( false !== strpos( (string) ( $item['prices']['price'] ?? '' ), '~' ) ? '〜' : '' ) . '</p>';
 	}
 	$out .= fz_stars_html( $item['review']['average'] ?? 0, $item['review']['count'] ?? 0 );
+	$mins = function_exists( 'fz_item_minutes' ) ? fz_item_minutes( $item ) : 0;
 	if ( ! empty( $item['maker_product'] ) || ! empty( $item['content_id'] ) ) {
-		$out .= '<p class="fz-code">' . esc_html( strtoupper( $item['maker_product'] ?? $item['content_id'] ) ) . '</p>';
+		$out .= '<p class="fz-code">' . esc_html( strtoupper( $item['maker_product'] ?? $item['content_id'] ) ) . ( $mins ? '<span class="fz-mins">' . (int) $mins . '分</span>' : '' ) . '</p>';
 	}
 	if ( $genres ) {
 		$out .= '<ul class="fz-tags">';
@@ -373,7 +379,10 @@ function fz_item_card_html( $item, $badge = '' ) {
 		$out .= '</ul>';
 	}
 	$out .= '</div></a>';
-	$out .= '<a class="fz-item-cta" href="' . esc_url( $url ) . '" ' . fz_link_attrs() . '>FANZAで見る<small>PR</small></a>';
+	$out .= '<a class="fz-item-cta" href="' . esc_url( $url ) . '" ' . fz_link_attrs() . ' data-cid="' . esc_attr( $item['content_id'] ?? '' ) . '">FANZAで見る<small>PR</small></a>';
+	if ( function_exists( 'fz_fav_button_html' ) ) {
+		$out .= fz_fav_button_html( $item, $page ?: $url );
+	}
 	return $out . '</article>';
 }
 
@@ -434,7 +443,7 @@ add_shortcode(
 add_action(
 	'wp_enqueue_scripts',
 	function () {
-		wp_enqueue_style( 'fanza-connector', plugins_url( 'assets/fanza.css', __FILE__ ), array(), '0.11.4' );
+		wp_enqueue_style( 'fanza-connector', plugins_url( 'assets/fanza.css', __FILE__ ), array(), FZ_VERSION );
 	}
 );
 
@@ -641,14 +650,14 @@ add_filter(
  * ------------------------------------------------------------------ */
 function fz_rewrite_affiliate_ids( $html ) {
 	// DMMの画像は http で返ってくるので https にそろえる(混在コンテンツの警告を防ぐ)
-	$html = str_replace( array( 'http://pics.dmm.co.jp', 'http://pics.dmm.com', 'http://p.dmm.co.jp' ), array( 'https://pics.dmm.co.jp', 'https://pics.dmm.com', 'https://p.dmm.co.jp' ), $html );
+	$html = str_replace( array( 'http://pics.dmm.co.jp', 'http://pics.dmm.com', 'http://p.dmm.co.jp', 'http://www.dmm.co.jp/litevideo/' ), array( 'https://pics.dmm.co.jp', 'https://pics.dmm.com', 'https://p.dmm.co.jp', 'https://www.dmm.co.jp/litevideo/' ), $html );
 	$s    = fz_settings();
 	$api  = $s['affiliate_id'];
 	$link = $s['link_affiliate_id'] ?? '';
 	if ( '' === $api || '' === $link || $api === $link ) {
 		return $html;
 	}
-	return preg_replace( '/(af_id(?:=|%3D))' . preg_quote( $api, '/' ) . '(?![A-Za-z0-9_-])/', '${1}' . $link, $html );
+	return preg_replace( '/((?:af_id|affi_id)(?:=|%3D))' . preg_quote( $api, '/' ) . '(?![A-Za-z0-9_-])/', '${1}' . $link, $html );
 }
 
 add_action(
