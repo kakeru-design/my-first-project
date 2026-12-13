@@ -39,6 +39,10 @@ add_action(
 			case 'racers':
 				kt_log( '選手ページの集計(手動)', kt_racers_rebuild() );
 				break;
+			case 'eyecatch':
+				delete_option( 'kt_eyecatch_done' );
+				kt_log( '記事のアイキャッチ(設定した数)', kt_eyecatch_apply() );
+				break;
 			case 'push_test':
 				$res = kt_push_send( 'テスト通知', '競艇解析の通知のテストです。', home_url( '/challenge/' ), 'kt-test' );
 				kt_log( 'テスト通知(送れた数)', $res['sent'] );
@@ -105,7 +109,8 @@ function kt_render_admin() {
 			<p><button class="button" name="job" value="backfill">過去7日分を取り込む(最初の1回だけ)</button><br>
 			<small>レース場の傾向の集計用です。過去分の予想は「的中実績」には入りません(あとから計算した予想を実績に混ぜないため)。少し時間がかかります。</small></p>
 			<p><button class="button" name="job" value="racers">選手ページの集計を今すぐ作る</button>
-			<button class="button" name="job" value="push_test">テスト通知を送る</button><br>
+			<button class="button" name="job" value="push_test">テスト通知を送る</button>
+			<button class="button" name="job" value="eyecatch">記事のアイキャッチを今すぐ設定する</button><br>
 			<small>過去90日分のレースは、15分ごとに1日ずつ自動で取り込みます(いま <?php echo esc_html( get_option( 'kt_history_cursor', '' ) ? get_option( 'kt_history_cursor' ) . 'まで' : '開始前' ); ?>)。終わると選手ページの集計を自動で作り直します。
 			通知の登録数: <?php global $wpdb; echo (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . kt_push_table() ); // phpcs:ignore WordPress.DB ?>件</small></p>
 		</form>
