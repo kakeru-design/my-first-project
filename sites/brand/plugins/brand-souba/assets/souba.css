@@ -1,0 +1,68 @@
+/* Brand Souba: 相場ページ */
+.bs-h1 { font-size: 1.5rem; line-height: 1.4; margin: .4em 0 .5em; }
+.bs-lead { color: var(--c-text); line-height: 1.8; }
+.bs-lead strong { font-size: 1.15em; }
+.bs-muted, .bs-note { color: var(--c-muted); font-size: .85rem; line-height: 1.7; }
+.bs-section { margin: 28px 0; }
+.bs-section h2 { font-size: 1.2rem; border-bottom: 2px solid var(--c-border); padding-bottom: 6px; }
+.bs-section h2 a { color: inherit; text-decoration: none; }
+.bs-en { font-size: .75rem; color: var(--c-muted); letter-spacing: .08em; font-weight: 400; }
+
+.bs-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 16px 0; }
+@media (min-width: 640px) { .bs-stats { grid-template-columns: repeat(4, 1fr); } }
+.bs-stats div { background: var(--c-surface); border-radius: 10px; padding: 10px 12px; }
+.bs-stats dt { font-size: .75rem; color: var(--c-muted); }
+.bs-stats dd { margin: 2px 0 0; font-size: 1.15rem; font-weight: 700; font-feature-settings: "tnum"; }
+
+.bs-chg { font-weight: 700; font-feature-settings: "tnum"; white-space: nowrap; }
+.bs-chg.is-up { color: #b3261e; }
+.bs-chg.is-down { color: #1a5fb4; }
+
+.bs-chart { margin: 8px 0 12px; }
+.bs-chart svg { width: 100%; height: auto; display: block; }
+.bs-chart .bs-grid { stroke: var(--c-border); stroke-width: 1; }
+.bs-chart .bs-axis { fill: var(--c-muted); font-size: 16px; }
+.bs-chart .bs-band { fill: var(--c-primary); opacity: .14; }
+.bs-chart .bs-line { fill: none; stroke: var(--c-primary); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.bs-chart .bs-dot { fill: var(--c-primary); }
+.bs-chart figcaption { font-size: .8rem; color: var(--c-muted); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.bs-key { display: inline-block; width: 18px; height: 10px; border-radius: 2px; }
+.bs-key-line { height: 3px; background: var(--c-primary); }
+.bs-key-band { background: var(--c-primary); opacity: .18; margin-left: 8px; }
+
+.bs-table-wrap { overflow-x: auto; }
+.bs-table { width: 100%; border-collapse: collapse; font-size: .92rem; font-feature-settings: "tnum"; }
+.bs-table th, .bs-table td { padding: 9px 8px; border-bottom: 1px solid var(--c-border); text-align: right; white-space: nowrap; }
+.bs-table th:first-child { text-align: left; white-space: normal; }
+.bs-table thead th { font-size: .75rem; color: var(--c-muted); font-weight: 400; }
+.bs-table tbody th { font-weight: 700; }
+
+.bs-cols { display: grid; gap: 12px; }
+@media (min-width: 640px) { .bs-cols { grid-template-columns: 1fr 1fr; } }
+.bs-cols h3 { font-size: .95rem; margin: 0 0 4px; }
+.bs-movers { margin: 0; padding-left: 1.4em; line-height: 1.9; }
+
+.bs-pr { font-size: .75rem; color: var(--c-muted); }
+.bs-items { list-style: none; padding: 0; margin: 8px 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (min-width: 640px) { .bs-items { grid-template-columns: repeat(4, 1fr); } }
+.bs-item a { display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 8px; border: 1px solid var(--c-border); border-radius: 10px; color: var(--c-text); text-decoration: none; background: var(--c-bg); }
+.bs-item img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 6px; }
+.bs-item-name { font-size: .78rem; line-height: 1.5; }
+.bs-item-price { font-weight: 700; font-feature-settings: "tnum"; }
+.bs-item-meta { font-size: .7rem; color: var(--c-muted); }
+
+.bs-sell { background: var(--c-surface); border-radius: 12px; padding: 4px 16px 12px; }
+.bs-sell h2 { border-bottom: 0; }
+
+.bs-links, .bs-brands { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.bs-links a { display: inline-block; padding: 6px 12px; border: 1px solid var(--c-border); border-radius: 999px; text-decoration: none; font-size: .88rem; }
+.bs-brands { display: grid; grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 640px) { .bs-brands { grid-template-columns: repeat(5, 1fr); } }
+.bs-brands a { display: flex; flex-direction: column; padding: 12px; border: 1px solid var(--c-border); border-radius: 10px; text-decoration: none; color: var(--c-text); height: 100%; }
+.bs-brand-name { font-weight: 700; }
+.bs-brand-n { font-size: .75rem; color: var(--c-muted); margin-top: 4px; }
+.bs-more { text-align: right; }
+
+.bs-method { margin: 32px 0 8px; padding: 12px 16px; border: 1px solid var(--c-border); border-radius: 12px; font-size: .85rem; color: var(--c-muted); }
+.bs-method h2 { font-size: .95rem; margin: 0 0 6px; color: var(--c-text); }
+.bs-method ul { margin: 0; padding-left: 1.2em; line-height: 1.8; }

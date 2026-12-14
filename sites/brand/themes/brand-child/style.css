@@ -1,0 +1,30 @@
+/*
+Theme Name: Brand Child
+Template: affiliate-base
+Description: ブランドバッグの中古相場サイトの子テーマ。
+Version: 0.1.0
+Text Domain: brand-child
+*/
+
+:root {
+	/* 落ち着いた生成りの白地に、墨色のヘッダー。強調はくすんだ金(高級感と、数字の読みやすさの両立) */
+	--c-bg: #ffffff;
+	--c-surface: #f6f3ee;
+	--c-text: #1f1c18;
+	--c-muted: #6b645a;
+	--c-border: #e4ddd2;
+	--c-primary: #8a6a2f;
+	--c-primary-text: #ffffff;
+	--c-accent: #8a6a2f;
+	--c-header-bg: #1f1c18;
+	--c-header-text: #ffffff;
+}
+body { font-feature-settings: "tnum"; }
+.site-title a { color: #fff; letter-spacing: .06em; }
+
+.bc-header-nav ul { list-style: none; margin: 0; padding: 0 12px 8px; display: flex; gap: 6px; overflow-x: auto; }
+.bc-header-nav a { display: block; padding: 6px 12px; border-radius: 999px; color: #fff; text-decoration: none; font-size: .85rem; white-space: nowrap; border: 1px solid rgba(255,255,255,.25); }
+.bc-header-nav a.is-current { background: #fff; color: var(--c-text); }
+
+.bc-front-h1 { font-size: 1.4rem; line-height: 1.5; margin: 16px 0 4px; }
+.bc-front-lead { color: var(--c-muted); line-height: 1.8; }

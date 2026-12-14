@@ -35,6 +35,14 @@
 - 運勢日和・ファンズピックとは一切つなげない。
 - モデルの検証: `php scripts/kyotei-backtest.php <LZHのフォルダ> [k] [local] [motor]`(的中率・回収率・logloss・較正)。
 
+### ブランドバッグの中古相場サイト(2026-12 試作・ドメイン未定)
+- 参考: 腕時計投資.com(udedokeitoushi.com)の「モデルごとの相場グラフ」を、ブランドバッグでアフィリエイト向けに作る。
+- テーマ brand-child、プラグイン brand-souba(sites/brand/)。35モデル(models-data.php)の出品価格を、毎朝5時台に楽天市場の商品検索API(https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20220601、applicationId と accessKey が必須。2026年に新APIへ移行)から取得し、中央値・25〜75%・最安・状態別(ランク表記から判定)を記録する。
+- ページ: /souba/(一覧・値上がり/値下がり)、/souba/{ブランド}/、/souba/{ブランド}/{モデル}/(グラフ・月別・状態別・今の出品・売るときの目安)。記録が7日分たまるまで noindex。
+- 収益: 楽天アフィリエイト(出品リンク)と、買取店の案件(affiliate-links.json に "kind": "買取" で入れるとモデルのページに並ぶ)。
+- 「必ず値上がり」など将来の価格を約束する書き方はしない。ブランド名をドメインに入れない。ほかの3サイトとは一切つなげない。
+- models-data.php の価格の範囲・除外語は、実データを見て調整する(楽天のAPIはこの作業環境から呼べるが、キーがないため未確認)。
+
 ## 2. リポジトリの構成
 ```
 shared/themes/affiliate-base/       共通の親テーマ(OGP・説明文・パンくず・カード等)        0.1.7
