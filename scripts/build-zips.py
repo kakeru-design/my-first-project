@@ -14,6 +14,8 @@ PACKAGES = {
     "affiliate-base": ("shared/themes/affiliate-base", False),
     "affiliate-toolkit": ("shared/mu-plugins/affiliate-toolkit.php", True),
     "adult-child": ("sites/adult/themes/adult-child", False),
+    "beauty-child": ("sites/beauty/themes/beauty-child", False),
+    "beauty-hikaku": ("sites/beauty/plugins/beauty-hikaku", False),
     "brand-child": ("sites/brand/themes/brand-child", False),
     "brand-souba": ("sites/brand/plugins/brand-souba", False),
     "fanza-connector": ("sites/adult/plugins/fanza-connector", False),

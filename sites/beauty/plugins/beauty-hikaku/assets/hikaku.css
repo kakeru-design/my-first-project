@@ -1,0 +1,75 @@
+/* Beauty Hikaku: 価格比較ページ */
+.bh-h1 { font-size: 1.45rem; line-height: 1.45; margin: .4em 0 .4em; }
+.bh-lead { line-height: 1.8; }
+.bh-lead strong { font-size: 1.15em; color: var(--c-primary); }
+.bh-spec { color: var(--c-muted); font-size: .85rem; margin: -4px 0 8px; }
+.bh-muted, .bh-note { color: var(--c-muted); font-size: .85rem; line-height: 1.7; }
+.bh-section { margin: 28px 0; }
+.bh-section h2 { font-size: 1.15rem; border-bottom: 2px solid var(--c-border); padding-bottom: 6px; }
+.bh-more { text-align: right; }
+.bh-count { font-size: .85rem; color: var(--c-muted); margin: 8px 0; }
+
+.bh-filter { margin: 12px 0; }
+.bh-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.bh-chips a { flex: none; padding: 6px 14px; border: 1px solid var(--c-border); border-radius: 999px; font-size: .85rem; text-decoration: none; color: var(--c-text); background: var(--c-bg); }
+.bh-chips a.is-on { background: var(--c-primary); border-color: var(--c-primary); color: var(--c-primary-text); }
+.bh-selects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.bh-selects label { display: flex; flex-direction: column; font-size: .7rem; color: var(--c-muted); gap: 2px; }
+.bh-selects select { width: 100%; padding: 6px 4px; font-size: .8rem; border: 1px solid var(--c-border); border-radius: 8px; background: var(--c-bg); color: var(--c-text); }
+
+.bh-cards { list-style: none; padding: 0; margin: 8px 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (min-width: 640px) { .bh-cards { grid-template-columns: repeat(4, 1fr); } }
+.bh-card a { display: flex; flex-direction: column; height: 100%; border: 1px solid var(--c-border); border-radius: 12px; overflow: hidden; color: var(--c-text); text-decoration: none; background: var(--c-bg); }
+.bh-card-img { display: block; aspect-ratio: 1; background: #fff; }
+.bh-card-img img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.bh-card-body { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 10px; }
+.bh-card-brand { font-size: .7rem; color: var(--c-muted); }
+.bh-card-name { font-size: .82rem; line-height: 1.45; font-weight: 700; }
+.bh-card-price { font-size: 1.05rem; font-weight: 700; color: var(--c-primary); font-feature-settings: "tnum"; }
+.bh-card-price small { font-size: .7rem; font-weight: 400; }
+.bh-card-unit { font-size: .72rem; color: var(--c-muted); }
+.bh-badge { align-self: flex-start; font-size: .68rem; padding: 2px 6px; border-radius: 4px; margin-top: 2px; }
+.bh-badge-drop { background: #c8333e; color: #fff; }
+.bh-badge-low { background: #7a5a12; color: #fff; }
+
+.bh-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 16px 0; }
+@media (min-width: 640px) { .bh-stats { grid-template-columns: repeat(4, 1fr); } }
+.bh-stats div { background: var(--c-surface); border-radius: 10px; padding: 10px 12px; }
+.bh-stats dt { font-size: .72rem; color: var(--c-muted); }
+.bh-stats dd { margin: 2px 0 0; font-size: 1.1rem; font-weight: 700; font-feature-settings: "tnum"; }
+.bh-down { color: #c8333e; }
+
+.bh-pr { font-size: .75rem; color: var(--c-muted); }
+.bh-offers { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
+.bh-offer { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--c-border); border-radius: 12px; }
+.bh-offer.is-best { border: 2px solid var(--c-primary); }
+.bh-offer-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bh-offer-shop { font-size: .78rem; color: var(--c-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bh-offer-price { font-size: 1.15rem; font-weight: 700; font-feature-settings: "tnum"; }
+.bh-offer-meta { font-size: .7rem; color: var(--c-muted); }
+.bh-buy { flex: none; padding: 10px 14px; border-radius: 999px; background: var(--c-primary); color: var(--c-primary-text); text-decoration: none; font-size: .85rem; font-weight: 700; }
+
+.bh-chart { margin: 8px 0 12px; }
+.bh-chart svg { width: 100%; height: auto; display: block; }
+.bh-chart .bh-grid { stroke: var(--c-border); stroke-width: 1; }
+.bh-chart .bh-axis { fill: var(--c-muted); font-size: 16px; }
+.bh-chart .bh-line { fill: none; stroke: var(--c-primary); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.bh-chart .bh-dot { fill: var(--c-primary); }
+.bh-chart figcaption { font-size: .8rem; color: var(--c-muted); display: flex; align-items: center; gap: 6px; }
+.bh-key-line { display: inline-block; width: 18px; height: 3px; background: var(--c-primary); }
+
+.bh-table-wrap { overflow-x: auto; }
+.bh-table { width: 100%; border-collapse: collapse; font-size: .88rem; font-feature-settings: "tnum"; }
+.bh-table th, .bh-table td { padding: 8px 6px; border-bottom: 1px solid var(--c-border); text-align: right; white-space: nowrap; }
+.bh-table th:first-child { text-align: left; white-space: normal; min-width: 9em; }
+.bh-table thead th { font-size: .72rem; color: var(--c-muted); font-weight: 400; }
+.bh-table tr.is-me { background: var(--c-surface); }
+
+.bh-cats { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+@media (min-width: 640px) { .bh-cats { grid-template-columns: repeat(5, 1fr); } }
+.bh-cats a { display: flex; flex-direction: column; padding: 12px; border: 1px solid var(--c-border); border-radius: 12px; text-decoration: none; color: var(--c-text); font-weight: 700; }
+.bh-cats small { font-weight: 400; color: var(--c-muted); font-size: .75rem; }
+
+.bh-method { margin: 32px 0 8px; padding: 12px 16px; border: 1px solid var(--c-border); border-radius: 12px; font-size: .85rem; color: var(--c-muted); }
+.bh-method h2 { font-size: .95rem; margin: 0 0 6px; color: var(--c-text); }
+.bh-method ul { margin: 0; padding-left: 1.2em; line-height: 1.8; }

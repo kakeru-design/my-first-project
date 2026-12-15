@@ -1,0 +1,31 @@
+/*
+Theme Name: Beauty Child
+Template: affiliate-base
+Description: 美容品の価格比較サイトの子テーマ。
+Version: 0.1.0
+Text Domain: beauty-child
+*/
+
+:root {
+	/* 白地にくすみローズ。値段の数字が主役なので、色は強調(最安値・ボタン)だけに使う */
+	--c-bg: #ffffff;
+	--c-surface: #fbf3f4;
+	--c-text: #2a2224;
+	--c-muted: #75696c;
+	--c-border: #eee1e3;
+	--c-primary: #b0465c;
+	--c-primary-text: #ffffff;
+	--c-accent: #b0465c;
+	--c-header-bg: #ffffff;
+	--c-header-text: #2a2224;
+}
+body { font-feature-settings: "tnum"; }
+.site-header { border-bottom: 1px solid var(--c-border); }
+
+.btc-header-nav { width: 100%; min-width: 0; overflow: hidden; }
+.btc-header-nav ul { list-style: none; margin: 0; padding: 0 12px 8px; display: flex; gap: 6px; overflow-x: auto; }
+.btc-header-nav a { display: block; padding: 6px 12px; border-radius: 999px; color: var(--c-text); text-decoration: none; font-size: .85rem; white-space: nowrap; border: 1px solid var(--c-border); }
+.btc-header-nav a.is-current { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
+
+.btc-front-h1 { font-size: 1.35rem; line-height: 1.5; margin: 16px 0 4px; }
+.btc-front-lead { color: var(--c-muted); line-height: 1.8; }
