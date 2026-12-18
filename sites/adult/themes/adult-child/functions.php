@@ -177,3 +177,14 @@ function adult_child_intro_html() {
 	$out .= '</ul><p class="fz-intro-note">※当サイトはFANZA(DMM)の公式サイトではありません。価格やセール期間は変わることがあるため、購入前に販売ページでご確認ください。</p></section>';
 	return $out;
 }
+
+/* ------------------------------------------------------------------
+ * 言語の切り替え(ヘッダー右上の地球のボタン。画面の言葉だけを英語・中国語・韓国語に置き換える)
+ * ------------------------------------------------------------------ */
+add_action(
+	'wp_enqueue_scripts',
+	function () {
+		$ver = wp_get_theme()->get( 'Version' );
+		wp_enqueue_script( 'adult-child-lang', get_stylesheet_directory_uri() . '/assets/lang.js', array(), $ver, array( 'strategy' => 'defer', 'in_footer' => true ) );
+	}
+);

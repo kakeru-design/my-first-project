@@ -2,7 +2,7 @@
 Theme Name: Adult Child
 Template: affiliate-base
 Description: アダルト系アフィリエイトサイト用の子テーマ(年齢確認ゲート付き)。
-Version: 0.1.9
+Version: 0.2.0
 Text Domain: adult-child
 */
 
@@ -91,3 +91,24 @@ html.age-gate-open { overflow: hidden; }
 .header-tools a:hover { border-color: var(--c-primary); color: var(--c-primary); }
 .fz-fav-count { display: inline-block; min-width: 1.5em; margin-left: 4px; padding: 0 5px; border-radius: 999px; background: var(--c-primary); color: #fff; font-size: .72rem; text-align: center; }
 .fz-fav-count[hidden] { display: none; }
+
+/* 言語の切り替え(ヘッダー右上) */
+.site-header .container { position: relative; }
+.fz-lang { position: absolute; top: 10px; right: 12px; z-index: 60; }
+.fz-lang-btn { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--c-border); background: var(--c-surface); color: var(--c-text); font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
+.fz-lang-btn:hover, .fz-lang-btn[aria-expanded="true"] { border-color: var(--c-primary); color: var(--c-primary); }
+.fz-lang-menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 180px; padding: 6px; border: 1px solid var(--c-border); border-radius: 12px; background: var(--c-surface); box-shadow: 0 8px 24px rgb(0 0 0 / .4); }
+.fz-lang-menu[hidden] { display: none; }
+.fz-lang-menu button { display: block; width: 100%; text-align: left; padding: 9px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--c-text); font: inherit; font-size: .9rem; cursor: pointer; }
+.fz-lang-menu button:hover { background: var(--c-bg); }
+.fz-lang-menu button[aria-current="true"] { color: var(--c-primary); font-weight: 700; }
+.fz-lang-menu button[aria-current="true"]::after { content: " ✓"; }
+.fz-lang-note { margin: 6px 6px 2px; font-size: .72rem; line-height: 1.5; color: var(--c-muted); }
+.fz-lang-note[hidden] { display: none; }
+.fz-lang-gate { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: -12px 0 14px; }
+.fz-lang-gate button { padding: 4px 9px; border-radius: 999px; border: 1px solid var(--c-border); background: transparent; color: var(--c-muted); font: inherit; font-size: .75rem; cursor: pointer; }
+.fz-lang-suggest { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 70; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--c-border); border-radius: 12px; background: var(--c-surface); box-shadow: 0 8px 24px rgb(0 0 0 / .5); font-size: .85rem; }
+.fz-lang-suggest span { flex: 1 1 100%; }
+.fz-lang-suggest button { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--c-border); background: transparent; color: var(--c-text); font: inherit; font-size: .82rem; cursor: pointer; }
+.fz-lang-suggest .fz-lang-yes { background: var(--c-primary); border-color: var(--c-primary); color: #fff; font-weight: 700; }
+html.age-gate-open .fz-lang-suggest { display: none; }
