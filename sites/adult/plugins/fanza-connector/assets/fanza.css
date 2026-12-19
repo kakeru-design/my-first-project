@@ -216,6 +216,60 @@ html.fzg-lock { overflow: hidden; }
 @keyframes fzg-stamp { to { opacity: 1; transform: none; } }
 .fzg-skip { position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; margin: 0; }
 .fzg-overlay.is-skip * { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; }
+
+/* 10連ガチャ */
+.fz-gacha-btns { display: flex; gap: 8px; order: 3; margin-left: auto; }
+.fz-gacha-btn.is-ten { background: linear-gradient(135deg, #f5c542, #e8590c 60%, #ff3d81); padding: 6px 14px; animation-delay: 1.2s; }
+.fz-gacha-btn-txt { display: flex; flex-direction: column; line-height: 1.15; text-align: left; }
+.fz-gacha-btn-txt small { font-size: .62rem; font-weight: 700; opacity: .95; }
+.fz-gacha-result.is-ten { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 720px) { .fz-gacha-result.is-ten { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.fz-gacha-result.is-ten .fz-tags, .fz-gacha-result.is-ten .fz-rating, .fz-gacha-result.is-ten .fz-code, .fz-gacha-result.is-ten .fz-floor-tag, .fz-gacha-result.is-ten .fz-movie-tag { display: none; }
+.fz-gacha-result.is-ten .fz-item-title { font-size: .8rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.fzg-sub { position: absolute; left: 0; right: 0; top: 50%; margin: 44px 0 0; text-align: center; color: #fff; font-weight: 700; font-size: .95rem; opacity: 0; text-shadow: 0 2px 6px rgba(0,0,0,.6); pointer-events: none; z-index: 3; }
+.is-open .fzg-sub { animation: fzg-stamp .4s ease .45s forwards; }
+.fzg-overlay.is-ten .fzg-label { font-size: 2.2rem; }
+.fzg-overlay.is-ten[data-rare="ssr"] .fzg-label { font-size: 2.6rem; }
+.fzg-overlay.is-ten .fzg-dome { box-shadow: inset 0 -20px 40px rgba(255,61,129,.25), 0 0 60px rgba(245,197,66,.45); }
+
+/* 初めて引いたカード */
+.fzg-card { position: relative; }
+.fzg-new { position: absolute; top: 6px; left: 6px; z-index: 2; padding: 2px 8px; border-radius: 999px; font-size: .7rem; font-weight: 900; letter-spacing: .05em; color: #fff; background: linear-gradient(135deg, #ff3d81, #ff922b); box-shadow: 0 2px 8px rgba(255,61,129,.5); animation: fzg-newpop .5s cubic-bezier(.2,1.6,.4,1) .4s both; pointer-events: none; }
+@keyframes fzg-newpop { from { transform: scale(0); } to { transform: none; } }
+
+/* 図鑑 */
+.fz-gacha-tools { flex-wrap: wrap; }
+.fz-gacha-dex-btn { margin-right: auto; border: 1px solid var(--c-premium, #e9c27a); background: color-mix(in srgb, var(--c-premium, #e9c27a) 12%, transparent); color: var(--c-text, #222); border-radius: 999px; padding: 6px 12px; font-size: .82rem; font-weight: 700; cursor: pointer; }
+.fz-gacha-dex-count { color: var(--c-premium, #b8862b); }
+.fzg-dex { position: fixed; inset: 0; z-index: 10000; background: rgba(5,3,10,.75); display: flex; align-items: flex-end; justify-content: center; animation: fzg-fade .2s ease; }
+@keyframes fzg-fade { from { opacity: 0; } }
+.fzg-dex-panel { width: 100%; max-width: 720px; max-height: 88vh; overflow-y: auto; overscroll-behavior: contain; background: var(--c-bg, #fff); color: var(--c-text, #222); border-radius: 18px 18px 0 0; padding: 16px 16px max(20px, env(safe-area-inset-bottom)); border: 1px solid var(--c-border, #ddd); animation: fzg-sheet .3s cubic-bezier(.2,.9,.3,1); }
+@media (min-width: 720px) { .fzg-dex { align-items: center; } .fzg-dex-panel { border-radius: 18px; } }
+@keyframes fzg-sheet { from { transform: translateY(40px); opacity: 0; } }
+.fzg-dex-head { display: flex; align-items: center; justify-content: space-between; }
+.fzg-dex-head h3 { margin: 0; font-size: 1.15rem; }
+.fzg-dex-close { border: 0; background: var(--c-surface, #eee); color: var(--c-text, #222); width: 36px; height: 36px; border-radius: 50%; font-size: 1.3rem; cursor: pointer; }
+.fzg-dex-tabs, .fzg-dex-filter { display: flex; gap: 6px; margin: 12px 0 8px; }
+.fzg-dex-tabs button, .fzg-dex-filter button { border: 1px solid var(--c-border, #ccc); background: transparent; color: var(--c-text, #222); border-radius: 999px; padding: 6px 14px; font-size: .82rem; cursor: pointer; }
+.fzg-dex-tabs button { flex: 1; font-weight: 700; font-size: .9rem; }
+.fzg-dex-tabs .is-on, .fzg-dex-filter .is-on { background: var(--c-primary, #e64980); border-color: var(--c-primary, #e64980); color: #fff; }
+.fzg-dex-filter { flex-wrap: wrap; }
+.fzg-dex-num { margin: 4px 0; font-weight: 700; }
+.fzg-dex-bar { height: 8px; border-radius: 999px; background: var(--c-surface, #eee); overflow: hidden; }
+.fzg-dex-bar span { display: block; height: 100%; min-width: 2px; background: linear-gradient(90deg, var(--c-primary, #e64980), #f5c542); transition: width .5s; }
+.fzg-dex-break { margin: 6px 0 0; font-size: .78rem; color: var(--c-muted, #888); }
+.fzg-dex-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+@media (min-width: 560px) { .fzg-dex-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.fzg-dex-item { position: relative; display: block; border-radius: 8px; overflow: hidden; background: var(--c-surface, #eee); text-decoration: none; color: inherit; border: 2px solid var(--c-border, #ccc); aspect-ratio: 3 / 4; }
+.fzg-dex-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fzg-dex-item.is-sr { border-color: var(--c-premium, #e9c27a); }
+.fzg-dex-item.is-ssr { border-color: #f5c542; box-shadow: 0 0 12px rgba(245,197,66,.5); }
+.fzg-dex-item.is-ssr::before { content: "大当たり"; position: absolute; top: 4px; left: 4px; padding: 0 5px; border-radius: 4px; font-size: .6rem; font-weight: 700; color: #fff; background: linear-gradient(135deg, #f5c542, #e8590c); }
+.fzg-dex-item.is-sr::before { content: "当たり"; position: absolute; top: 4px; left: 4px; padding: 0 5px; border-radius: 4px; font-size: .6rem; font-weight: 700; color: #1a1408; background: var(--c-premium, #e9c27a); }
+.fzg-dex-name { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 5px 4px; font-size: .62rem; line-height: 1.3; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.85)); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.fzg-dex-empty { grid-column: 1 / -1; text-align: center; color: var(--c-muted, #888); padding: 30px 0; margin: 0; }
+.fzg-dex-note { font-size: .72rem; color: var(--c-muted, #888); margin: 14px 0 8px; }
+.fzg-dex-reset { border: 0; background: none; color: var(--c-muted, #888); text-decoration: underline; font-size: .75rem; cursor: pointer; padding: 0; }
 @media (prefers-reduced-motion: reduce) { .fz-gacha-btn { animation: none; } .fz-gacha-result.is-new > .fzg-card { animation: none; } }
 
 /* 売り場(同人・コミック・ゲーム) */

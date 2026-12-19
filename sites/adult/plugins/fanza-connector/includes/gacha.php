@@ -5,6 +5,9 @@
  *   女優ガチャ: 女優の登録簿(人気作品に出た女優)からランダムに3人
  * 「もう一回」ボタンで REST(/wp-json/fanza/v1/gacha?type=items|actress)から引き直す。
  *
+ * 作品ガチャは10連(当たり以上1枚確定)も引ける(REST に n=10)。
+ * 図鑑は gacha.js がこのブラウザに保存する(カードの data-gid などを読む)。
+ *
  * ショートコード: [fanza_gacha]
  */
 
@@ -13,8 +16,24 @@ defined( 'ABSPATH' ) || exit;
 const FZ_GACHA_ITEMS   = 4;
 const FZ_GACHA_ACTRESS = 3;
 
-/** 作品ガチャの1回分のカードHTML */
-function fz_gacha_items_html() {
+/** 作品のレア度(ssr=50%以上OFF / sr=20%以上OFF / n) */
+function fz_gacha_rare( $r ) {
+	$off = fz_pt_off_rate( $r['price'], $r['list_price'] );
+	return $off >= 50 ? 'ssr' : ( $off >= 20 ? 'sr' : 'n' );
+}
+
+/** 図鑑(gacha.js)が読む情報をカードに付ける */
+function fz_gacha_data_attrs( $gid, $rare, $title, $img, $url ) {
+	return ' data-gid="' . esc_attr( $gid ) . '" data-rare="' . esc_attr( $rare ) . '" data-title="' . esc_attr( wp_trim_words( $title, 30, '…' ) ) . '" data-img="' . esc_url( $img ) . '" data-url="' . esc_url( $url ) . '"';
+}
+
+/**
+ * 作品ガチャのカードHTML
+ *
+ * @param int  $count     引く本数
+ * @param bool $guarantee true なら当たり以上を1本以上にする(10連)
+ */
+function fz_gacha_items_html( $count = FZ_GACHA_ITEMS, $guarantee = false ) {
 	if ( ! function_exists( 'fz_pt_snapshot' ) ) {
 		return '';
 	}
@@ -22,20 +41,36 @@ function fz_gacha_items_html() {
 	if ( ! $rows ) {
 		return '';
 	}
-	$pick = (array) array_rand( $rows, min( FZ_GACHA_ITEMS, count( $rows ) ) );
+	$pick = (array) array_rand( $rows, min( $count, count( $rows ) ) );
 	shuffle( $pick );
+	if ( $guarantee ) {
+		$has = false;
+		foreach ( $pick as $i ) {
+			$has = $has || 'n' !== fz_gacha_rare( $rows[ $i ] );
+		}
+		if ( ! $has ) {
+			$good = array_values( array_diff( array_keys( array_filter( $rows, fn( $r ) => 'n' !== fz_gacha_rare( $r ) ) ), $pick ) );
+			if ( $good ) {
+				$pick[ array_rand( $pick ) ] = $good[ array_rand( $good ) ];
+			}
+		}
+	}
 	$out = '';
 	foreach ( $pick as $i ) {
-		$r   = $rows[ $i ];
-		$off = fz_pt_off_rate( $r['price'], $r['list_price'] );
-		if ( $off >= 50 ) {
+		$r    = $rows[ $i ];
+		$off  = fz_pt_off_rate( $r['price'], $r['list_price'] );
+		$rare = fz_gacha_rare( $r );
+		if ( 'ssr' === $rare ) {
 			$badge = '<span class="fz-badge fz-gacha-rare is-ssr">大当たり ' . (int) $off . '%OFF</span>';
-		} elseif ( $off >= 20 ) {
+		} elseif ( 'sr' === $rare ) {
 			$badge = '<span class="fz-badge fz-gacha-rare is-sr">当たり ' . (int) $off . '%OFF</span>';
 		} else {
 			$badge = '';
 		}
-		$out .= fz_item_card_html( $r['item'], $badge );
+		$it    = $r['item'];
+		$img   = $it['imageURL']['list'] ?? ( $it['imageURL']['large'] ?? '' );
+		$attrs = fz_gacha_data_attrs( 'i:' . $r['content_id'], $rare, (string) ( $it['title'] ?? '' ), $img, fz_item_url( $r['content_id'] ) );
+		$out  .= preg_replace( '/^<article /', '<article' . $attrs . ' ', fz_item_card_html( $it, $badge ), 1 );
 	}
 	return $out;
 }
@@ -57,7 +92,7 @@ function fz_gacha_actress_html() {
 		$name  = $a['name'] ?? $reg[ $id ]['name'];
 		$photo = $a['imageURL']['large'] ?? ( $a['imageURL']['small'] ?? '' );
 		$is_b5 = in_array( $id, $best, true );
-		$out  .= '<article class="fz-card fz-gacha-card" data-rare="' . ( $is_b5 ? 'ssr' : 'n' ) . '">';
+		$out  .= '<article class="fz-card fz-gacha-card"' . fz_gacha_data_attrs( 'a:' . $id, $is_b5 ? 'ssr' : 'n', $name, $photo, fz_actress_url( $id ) ) . '>';
 		$out  .= fz_card_photo_html( $photo, $name, null, $is_b5 ? 'ベスト5が出た!' : '女優ガチャ', $is_b5 ? '' : 'fz-card-badge-trend' );
 		$out  .= '<div class="fz-card-body"><h3 class="fz-card-name"><a href="' . esc_url( fz_actress_url( $id ) ) . '">' . esc_html( $name ) . '</a></h3>';
 		$ruby  = $a['ruby'] ?? $reg[ $id ]['ruby'];
@@ -82,12 +117,9 @@ function fz_gacha_rates() {
 			$ssr = 0;
 			$sr  = 0;
 			foreach ( $rows as $r ) {
-				$off = fz_pt_off_rate( $r['price'], $r['list_price'] );
-				if ( $off >= 50 ) {
-					++$ssr;
-				} elseif ( $off >= 20 ) {
-					++$sr;
-				}
+				$rare = fz_gacha_rare( $r );
+				$ssr += 'ssr' === $rare ? 1 : 0;
+				$sr  += 'sr' === $rare ? 1 : 0;
 			}
 			$n              = count( $rows );
 			$rates['items'] = array(
@@ -111,8 +143,12 @@ function fz_gacha_rates() {
 
 /** ガチャの操作ボタン(回す・回数・音) */
 function fz_gacha_bar_html( $type, $title ) {
-	return '<div class="fz-gacha-bar"><h3 class="fz-gacha-title">' . esc_html( $title ) . '</h3>'
-		. '<button type="button" class="fz-gacha-btn" data-type="' . esc_attr( $type ) . '"><span class="fz-gacha-btn-ico" aria-hidden="true"></span><span>ガチャを回す</span></button></div>';
+	$out = '<div class="fz-gacha-bar"><h3 class="fz-gacha-title">' . esc_html( $title ) . '</h3><div class="fz-gacha-btns">'
+		. '<button type="button" class="fz-gacha-btn" data-type="' . esc_attr( $type ) . '"><span class="fz-gacha-btn-ico" aria-hidden="true"></span><span>ガチャを回す</span></button>';
+	if ( 'items' === $type ) {
+		$out .= '<button type="button" class="fz-gacha-btn is-ten" data-type="items" data-n="10"><span class="fz-gacha-btn-ico" aria-hidden="true"></span><span class="fz-gacha-btn-txt"><span>10連ガチャ</span><small>当たり以上1枚確定</small></span></button>';
+	}
+	return $out . '</div></div>';
 }
 
 function fz_gacha_html() {
@@ -125,9 +161,14 @@ function fz_gacha_html() {
 
 	$api   = esc_url( rest_url( 'fanza/v1/gacha' ) );
 	$rates = fz_gacha_rates();
-	$out   = '<section class="fz-section fz-gacha" data-api="' . $api . '" data-share="' . esc_url( home_url( '/' ) ) . '">';
+	$total = array(
+		'items'   => function_exists( 'fz_pt_snapshot' ) ? count( fz_pt_snapshot()['rows'] ) : 0,
+		'actress' => count( array_filter( fz_registry()['actress'], fn( $a ) => '' !== $a['name'] ) ),
+	);
+	$out   = '<section class="fz-section fz-gacha" data-api="' . $api . '" data-share="' . esc_url( home_url( '/' ) ) . '" data-total-items="' . (int) $total['items'] . '" data-total-actress="' . (int) $total['actress'] . '">';
 	$out  .= fz_section_head_html( '今日のガチャ', '押すたびに作品と女優が入れ替わります。迷ったときの運だめしに' );
 	$out  .= '<div class="fz-gacha-tools"><span class="fz-gacha-stats" hidden></span>'
+		. '<button type="button" class="fz-gacha-dex-btn">📖 <span>図鑑</span> <b class="fz-gacha-dex-count">0</b></button>'
 		. '<button type="button" class="fz-gacha-sound" aria-pressed="false" aria-label="効果音">🔇</button></div>';
 	if ( $items ) {
 		$out .= '<div class="fz-gacha-block">' . fz_gacha_bar_html( 'items', '作品ガチャ' )
@@ -146,7 +187,7 @@ function fz_gacha_html() {
 		$r    = $rates['actress'];
 		$out .= '<tr><th>女優ガチャ</th><td><span class="fz-rate is-ssr">大当たり</span> ' . esc_html( $r['ssr'] ) . '%</td><td></td><td><span class="fz-rate is-n">ふつう</span> ' . esc_html( $r['n'] ) . '%</td></tr>';
 	}
-	$out .= '</table><p>1枚あたりの確率です。今日の価格の記録から計算しています(毎朝変わります)。</p></details>';
+	$out .= '</table><p>1枚あたりの確率です。今日の価格の記録から計算しています(毎朝変わります)。10連ガチャで当たり以上が1枚も出なかったときは、1枚を当たり以上の作品に入れ替えます。</p></details>';
 	$out .= '<p class="fz-note">※作品ガチャの「大当たり」は定価から50%以上安い作品、「当たり」は20%以上安い作品です(毎朝記録した価格)。女優ガチャの「大当たり」はベスト5の女優です。</p>';
 	return $out . '</section>';
 }
@@ -166,9 +207,15 @@ add_action(
 						'required' => true,
 						'enum'     => array( 'items', 'actress' ),
 					),
+					'n'    => array(
+						'type'    => 'integer',
+						'default' => 1,
+						'enum'    => array( 1, 10 ),
+					),
 				),
 				'callback'            => function ( $req ) {
-					$html = 'actress' === $req['type'] ? fz_gacha_actress_html() : fz_gacha_items_html();
+					$ten  = 10 === (int) $req['n'];
+					$html = 'actress' === $req['type'] ? fz_gacha_actress_html() : ( $ten ? fz_gacha_items_html( 10, true ) : fz_gacha_items_html() );
 					// ページの出力バッファを通らないため、ここでリンク用IDとhttpsにそろえる
 					$res = new WP_REST_Response( array( 'html' => fz_rewrite_affiliate_ids( $html ) ) );
 					$res->header( 'Cache-Control', 'no-store' );
