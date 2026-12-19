@@ -57,7 +57,7 @@ function fz_gacha_actress_html() {
 		$name  = $a['name'] ?? $reg[ $id ]['name'];
 		$photo = $a['imageURL']['large'] ?? ( $a['imageURL']['small'] ?? '' );
 		$is_b5 = in_array( $id, $best, true );
-		$out  .= '<article class="fz-card fz-gacha-card">';
+		$out  .= '<article class="fz-card fz-gacha-card" data-rare="' . ( $is_b5 ? 'ssr' : 'n' ) . '">';
 		$out  .= fz_card_photo_html( $photo, $name, null, $is_b5 ? 'ベスト5が出た!' : '女優ガチャ', $is_b5 ? '' : 'fz-card-badge-trend' );
 		$out  .= '<div class="fz-card-body"><h3 class="fz-card-name"><a href="' . esc_url( fz_actress_url( $id ) ) . '">' . esc_html( $name ) . '</a></h3>';
 		$ruby  = $a['ruby'] ?? $reg[ $id ]['ruby'];
@@ -69,24 +69,85 @@ function fz_gacha_actress_html() {
 	return $out;
 }
 
+/**
+ * 1枚あたりの排出率(実際のデータから計算。表示用の%を返す)
+ *   作品: 大当たり=定価から50%以上安い / 当たり=20%以上安い / ふつう=それ以外
+ *   女優: 大当たり=ベスト5の女優 / ふつう=それ以外
+ */
+function fz_gacha_rates() {
+	$rates = array();
+	if ( function_exists( 'fz_pt_snapshot' ) ) {
+		$rows = fz_pt_snapshot()['rows'];
+		if ( $rows ) {
+			$ssr = 0;
+			$sr  = 0;
+			foreach ( $rows as $r ) {
+				$off = fz_pt_off_rate( $r['price'], $r['list_price'] );
+				if ( $off >= 50 ) {
+					++$ssr;
+				} elseif ( $off >= 20 ) {
+					++$sr;
+				}
+			}
+			$n              = count( $rows );
+			$rates['items'] = array(
+				'ssr' => round( $ssr / $n * 100, 1 ),
+				'sr'  => round( $sr / $n * 100, 1 ),
+				'n'   => round( ( $n - $ssr - $sr ) / $n * 100, 1 ),
+			);
+		}
+	}
+	$reg = array_filter( fz_registry()['actress'], fn( $a ) => '' !== $a['name'] );
+	if ( $reg ) {
+		$best             = array_map( fn( $r ) => (string) ( $r['actress_id'] ?? '' ), fz_featured_rows() );
+		$hit              = count( array_intersect( array_map( 'strval', array_keys( $reg ) ), $best ) );
+		$rates['actress'] = array(
+			'ssr' => round( $hit / count( $reg ) * 100, 1 ),
+			'n'   => round( ( count( $reg ) - $hit ) / count( $reg ) * 100, 1 ),
+		);
+	}
+	return $rates;
+}
+
+/** ガチャの操作ボタン(回す・回数・音) */
+function fz_gacha_bar_html( $type, $title ) {
+	return '<div class="fz-gacha-bar"><h3 class="fz-gacha-title">' . esc_html( $title ) . '</h3>'
+		. '<button type="button" class="fz-gacha-btn" data-type="' . esc_attr( $type ) . '"><span class="fz-gacha-btn-ico" aria-hidden="true"></span><span>ガチャを回す</span></button></div>';
+}
+
 function fz_gacha_html() {
 	$items   = fz_gacha_items_html();
 	$actress = fz_gacha_actress_html();
 	if ( ! $items && ! $actress ) {
 		return '';
 	}
-	$api = esc_url( rest_url( 'fanza/v1/gacha' ) );
-	$out = '<section class="fz-section fz-gacha" data-api="' . $api . '">';
-	$out .= fz_section_head_html( '今日のガチャ', '押すたびに作品と女優が入れ替わります。迷ったときの運だめしに' );
+	wp_enqueue_script( 'fanza-gacha', plugins_url( 'assets/gacha.js', FZ_PLUGIN_FILE ), array(), FZ_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+
+	$api   = esc_url( rest_url( 'fanza/v1/gacha' ) );
+	$rates = fz_gacha_rates();
+	$out   = '<section class="fz-section fz-gacha" data-api="' . $api . '" data-share="' . esc_url( home_url( '/' ) ) . '">';
+	$out  .= fz_section_head_html( '今日のガチャ', '押すたびに作品と女優が入れ替わります。迷ったときの運だめしに' );
+	$out  .= '<div class="fz-gacha-tools"><span class="fz-gacha-stats" hidden></span>'
+		. '<button type="button" class="fz-gacha-sound" aria-pressed="false" aria-label="効果音">🔇</button></div>';
 	if ( $items ) {
-		$out .= '<div class="fz-gacha-block"><div class="fz-gacha-bar"><h3 class="fz-gacha-title">作品ガチャ</h3><button type="button" class="fz-gacha-btn" data-type="items">もう一回引く</button></div>'
+		$out .= '<div class="fz-gacha-block">' . fz_gacha_bar_html( 'items', '作品ガチャ' )
 			. '<div class="fz-items fz-gacha-result" data-type="items">' . $items . '</div></div>';
 	}
 	if ( $actress ) {
-		$out .= '<div class="fz-gacha-block"><div class="fz-gacha-bar"><h3 class="fz-gacha-title">女優ガチャ</h3><button type="button" class="fz-gacha-btn" data-type="actress">もう一回引く</button></div>'
+		$out .= '<div class="fz-gacha-block">' . fz_gacha_bar_html( 'actress', '女優ガチャ' )
 			. '<div class="fz-featured-list fz-gacha-result" data-type="actress">' . $actress . '</div></div>';
 	}
-	$out .= '<p class="fz-note">※「大当たり」は定価から50%以上安い作品、「当たり」は20%以上安い作品です(毎朝記録した価格)。</p>';
+	$out .= '<details class="fz-gacha-rates"><summary>排出率</summary><table>';
+	if ( isset( $rates['items'] ) ) {
+		$r    = $rates['items'];
+		$out .= '<tr><th>作品ガチャ</th><td><span class="fz-rate is-ssr">大当たり</span> ' . esc_html( $r['ssr'] ) . '%</td><td><span class="fz-rate is-sr">当たり</span> ' . esc_html( $r['sr'] ) . '%</td><td><span class="fz-rate is-n">ふつう</span> ' . esc_html( $r['n'] ) . '%</td></tr>';
+	}
+	if ( isset( $rates['actress'] ) ) {
+		$r    = $rates['actress'];
+		$out .= '<tr><th>女優ガチャ</th><td><span class="fz-rate is-ssr">大当たり</span> ' . esc_html( $r['ssr'] ) . '%</td><td></td><td><span class="fz-rate is-n">ふつう</span> ' . esc_html( $r['n'] ) . '%</td></tr>';
+	}
+	$out .= '</table><p>1枚あたりの確率です。今日の価格の記録から計算しています(毎朝変わります)。</p></details>';
+	$out .= '<p class="fz-note">※作品ガチャの「大当たり」は定価から50%以上安い作品、「当たり」は20%以上安い作品です(毎朝記録した価格)。女優ガチャの「大当たり」はベスト5の女優です。</p>';
 	return $out . '</section>';
 }
 add_shortcode( 'fanza_gacha', 'fz_gacha_html' );
@@ -116,27 +177,4 @@ add_action(
 			)
 		);
 	}
-);
-
-add_action(
-	'wp_footer',
-	function () {
-		?>
-<script>
-document.querySelectorAll('.fz-gacha').forEach(function (box) {
-	box.querySelectorAll('.fz-gacha-btn').forEach(function (btn) {
-		btn.addEventListener('click', function () {
-			var type = btn.dataset.type, area = box.querySelector('.fz-gacha-result[data-type="' + type + '"]');
-			btn.disabled = true; area.classList.add('is-rolling');
-			fetch(box.dataset.api + (box.dataset.api.indexOf('?') < 0 ? '?' : '&') + 'type=' + type + '&_=' + Date.now(), { credentials: 'same-origin' })
-				.then(function (r) { return r.json(); })
-				.then(function (d) { setTimeout(function () { if (d.html) { area.innerHTML = d.html; } area.classList.remove('is-rolling'); area.classList.add('is-new'); setTimeout(function () { area.classList.remove('is-new'); }, 600); btn.disabled = false; btn.textContent = 'もう一回引く'; }, 450); })
-				.catch(function () { area.classList.remove('is-rolling'); btn.disabled = false; });
-		});
-	});
-});
-</script>
-		<?php
-	},
-	20
 );

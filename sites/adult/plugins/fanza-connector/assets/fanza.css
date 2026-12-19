@@ -117,7 +117,7 @@
 /* ガチャ */
 .fz-gacha { padding: 18px 16px; border-radius: 16px; background: radial-gradient(ellipse at top, color-mix(in srgb, var(--c-primary, #e64980) 18%, transparent), transparent 70%), var(--c-surface, #f6f6f6); border: 1px solid var(--c-border, #ddd); }
 .fz-gacha-block + .fz-gacha-block { margin-top: 24px; }
-.fz-gacha-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.fz-gacha-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 12px; }
 .fz-gacha-title { margin: 0; font-size: 1.05rem; }
 .fz-gacha-btn { flex: none; border: 0; cursor: pointer; font-weight: 700; font-size: .9rem; padding: 10px 18px; border-radius: 999px; color: #fff; background: linear-gradient(135deg, var(--c-primary, #e64980), var(--c-premium, #e9c27a)); box-shadow: 0 4px 16px color-mix(in srgb, var(--c-primary, #e64980) 40%, transparent); transition: transform .15s; }
 .fz-gacha-btn:active { transform: scale(.96); }
@@ -132,6 +132,91 @@
 .fz-gacha-rare.is-ssr { background: linear-gradient(135deg, #f5c542, #e8590c); color: #fff; }
 .fz-gacha-rare.is-sr { background: var(--c-premium, #e9c27a); color: #1a1408; }
 @media (prefers-reduced-motion: reduce) { .fz-gacha-result, .fz-gacha-result.is-new > * { transition: none; animation: none; } }
+
+/* ガチャの演出(gacha.js) */
+.fz-gacha-btn { display: inline-flex; align-items: center; gap: 6px; animation: fzg-pulse 2.4s ease-in-out infinite; }
+.fz-gacha-btn:disabled { animation: none; }
+.fz-gacha-btn-ico { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(#fff 0 50%, #ffd43b 50%); box-shadow: inset 0 0 0 2px rgba(0,0,0,.15); }
+@keyframes fzg-pulse { 0%, 100% { transform: none; } 50% { transform: scale(1.05); box-shadow: 0 0 22px color-mix(in srgb, var(--c-primary, #e64980) 60%, transparent); } }
+.fz-gacha-tools { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin: -4px 0 10px; font-size: .78rem; color: var(--c-muted, #888); }
+.fz-gacha-sound { border: 1px solid var(--c-border, #ccc); background: transparent; border-radius: 999px; width: 34px; height: 30px; cursor: pointer; font-size: .9rem; line-height: 1; }
+.fz-gacha-share { margin-left: auto; font-size: .78rem; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: #000; color: #fff !important; text-decoration: none; border: 1px solid #444; white-space: nowrap; }
+.fz-gacha-bar .fz-gacha-btn { order: 3; }
+.fz-gacha-rates { margin-top: 18px; font-size: .8rem; color: var(--c-muted, #888); }
+.fz-gacha-rates summary { cursor: pointer; }
+.fz-gacha-rates table { width: 100%; border-collapse: collapse; margin: 8px 0 4px; }
+.fz-gacha-rates th, .fz-gacha-rates td { padding: 6px 4px; border-bottom: 1px solid var(--c-border, #ddd); text-align: left; white-space: nowrap; font-weight: 400; }
+.fz-rate { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: .72rem; font-weight: 700; }
+.fz-rate.is-ssr { background: linear-gradient(135deg, #f5c542, #e8590c); color: #fff; }
+.fz-rate.is-sr { background: var(--c-premium, #e9c27a); color: #1a1408; }
+.fz-rate.is-n { background: var(--c-border, #ddd); color: var(--c-text, #222); }
+
+/* 結果のカード:めくれて出る + レア度の光 */
+.fz-gacha-result.is-new > .fzg-card { animation: fzg-flip .6s cubic-bezier(.2,.8,.3,1.2) both; transform-origin: center; }
+@keyframes fzg-flip { from { opacity: 0; transform: perspective(800px) rotateY(90deg) scale(.9); } to { opacity: 1; transform: none; } }
+.fzg-card.is-ssr { box-shadow: 0 0 0 2px #f5c542, 0 0 24px rgba(245,197,66,.55); }
+.fzg-card.is-sr { box-shadow: 0 0 0 2px var(--c-premium, #e9c27a), 0 0 14px rgba(233,194,122,.35); }
+
+/* 画面いっぱいのガチャマシン */
+html.fzg-lock { overflow: hidden; }
+.fzg-overlay { --rc: #74c0fc; position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 40%, #3a1838, #0b0710 70%); opacity: 0; transition: opacity .25s; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fzg-overlay.is-on { opacity: 1; }
+.fzg-overlay.is-out { opacity: 0; }
+.fzg-overlay[data-rare="sr"] { --rc: #ff6bd6; }
+.fzg-overlay[data-rare="ssr"] { --rc: #ffd43b; }
+.fzg-overlay::before { content: ""; position: absolute; inset: -20%; background: radial-gradient(circle, rgba(255,255,255,.9) 0 1px, transparent 2px) 0 0 / 46px 46px, radial-gradient(circle, rgba(255,140,200,.7) 0 1px, transparent 2px) 23px 23px / 46px 46px; opacity: .35; animation: fzg-twinkle 6s linear infinite; }
+@keyframes fzg-twinkle { to { transform: translateY(46px); } }
+.fzg-machine { position: relative; width: 220px; transition: transform .4s, opacity .4s; }
+.fzg-dome { position: relative; width: 220px; height: 200px; border-radius: 110px 110px 18px 18px; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.55), rgba(255,255,255,.08) 40%, rgba(255,255,255,.04)); border: 3px solid rgba(255,255,255,.5); overflow: hidden; box-shadow: inset 0 -20px 40px rgba(255,61,129,.25), 0 0 40px rgba(255,61,129,.25); }
+.fzg-dome i { position: absolute; width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(rgba(255,255,255,.85) 0 48%, rgba(0,0,0,.15) 48% 52%, var(--c) 52%); transform: rotate(var(--r)); box-shadow: inset -4px -4px 8px rgba(0,0,0,.2); }
+.fzg-body { position: relative; height: 150px; margin: -6px 6px 0; border-radius: 10px 10px 22px 22px; background: linear-gradient(160deg, #ff5c97, #c2185b); box-shadow: inset 0 6px 0 rgba(255,255,255,.25), inset 0 -10px 20px rgba(0,0,0,.25), 0 14px 30px rgba(0,0,0,.5); border: 3px solid #f5c542; }
+.fzg-handle { position: absolute; left: 50%; top: 22px; width: 64px; height: 64px; margin-left: -32px; border-radius: 50%; background: radial-gradient(circle, #fff 0 55%, #f1e3c0 56%); border: 4px solid #f5c542; box-shadow: 0 3px 8px rgba(0,0,0,.3); }
+.fzg-handle span { position: absolute; left: 50%; top: 6px; bottom: 6px; width: 14px; margin-left: -7px; border-radius: 7px; background: linear-gradient(90deg, #e8590c, #f5c542); }
+.fzg-mouth { position: absolute; left: 50%; bottom: 16px; width: 70px; height: 40px; margin-left: -35px; border-radius: 30px 30px 8px 8px; background: #3b0b20; border: 3px solid #f5c542; box-shadow: inset 0 8px 12px rgba(0,0,0,.6); }
+.is-crank .fzg-handle { animation: fzg-crank 1s cubic-bezier(.5,0,.5,1) forwards; }
+.is-crank .fzg-dome i { animation: fzg-shake .18s ease-in-out 6 alternate; }
+.is-crank .fzg-machine { animation: fzg-wobble .25s ease-in-out 4 alternate; }
+@keyframes fzg-crank { to { transform: rotate(720deg); } }
+@keyframes fzg-shake { to { transform: rotate(calc(var(--r) + 40deg)) translate(3px, -6px); } }
+@keyframes fzg-wobble { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
+
+/* カプセル */
+.fzg-capsule { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; opacity: 0; pointer-events: none; z-index: 2; filter: drop-shadow(0 0 18px var(--rc)); transition: filter .3s; }
+.fzg-capsule span { position: absolute; left: 0; right: 0; height: 50%; transition: transform .45s cubic-bezier(.3,1.4,.5,1), opacity .45s, background .3s; }
+.fzg-top { top: 0; border-radius: 38px 38px 0 0; background: linear-gradient(160deg, #fff, rgba(255,255,255,.7)); border-bottom: 2px solid rgba(0,0,0,.15); }
+.fzg-bottom { bottom: 0; border-radius: 0 0 38px 38px; background: var(--rc); box-shadow: inset 0 -8px 12px rgba(0,0,0,.2); }
+.fzg-overlay[data-rare="ssr"] .fzg-bottom { background: linear-gradient(90deg, #ffd43b, #ff922b, #ffd43b, #fff3bf); background-size: 200% 100%; animation: fzg-shine 1s linear infinite; }
+@keyframes fzg-shine { to { background-position: 200% 0; } }
+.is-drop .fzg-capsule { animation: fzg-drop .9s cubic-bezier(.3,.1,.4,1) forwards; }
+@keyframes fzg-drop {
+	0% { opacity: 1; transform: translate(0, 120px) scale(.35); }
+	35% { transform: translate(0, 160px) scale(.45); }
+	60% { transform: translate(0, 60px) scale(1.3) rotate(-15deg); }
+	80% { transform: translate(0, 0) scale(1.9) rotate(8deg); }
+	100% { opacity: 1; transform: translate(0, 0) scale(1.8) rotate(0); }
+}
+.is-drop .fzg-machine { transform: translateY(80px) scale(.85); opacity: .25; }
+.is-up .fzg-capsule { animation: fzg-drop .9s forwards, fzg-rattle .08s linear 10 .9s; }
+@keyframes fzg-rattle { 0% { margin-left: -42px; } 50% { margin-left: -34px; } 100% { margin-left: -38px; } }
+.is-up::after { content: ""; position: absolute; inset: 0; background: #fff; animation: fzg-flash .5s ease-out .45s both; pointer-events: none; }
+@keyframes fzg-flash { 0% { opacity: 0; } 30% { opacity: .9; } 100% { opacity: 0; } }
+.is-open .fzg-top { transform: translateY(-70px) rotate(-35deg); opacity: 0; }
+.is-open .fzg-bottom { transform: translateY(70px) rotate(25deg); opacity: 0; }
+
+/* 光の放射とレア度の文字 */
+.fzg-burst { position: absolute; left: 50%; top: 50%; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--rc) 55%, transparent) 0 8deg, transparent 8deg 20deg); -webkit-mask: radial-gradient(circle, #000 10%, transparent 62%); mask: radial-gradient(circle, #000 10%, transparent 62%); opacity: 0; transform: scale(.2); pointer-events: none; }
+.is-open .fzg-burst { animation: fzg-burst .5s ease-out forwards, fzg-spin 8s linear infinite; }
+.fzg-overlay[data-rare="n"] .fzg-burst { display: none; }
+@keyframes fzg-burst { to { opacity: 1; transform: scale(1); } }
+@keyframes fzg-spin { to { rotate: 360deg; } }
+.fzg-label { position: absolute; left: 0; right: 0; top: 50%; margin: -30px 0 0; text-align: center; font-size: 2.6rem; font-weight: 900; letter-spacing: .06em; color: #fff; opacity: 0; transform: scale(2.5); text-shadow: 0 0 18px var(--rc), 0 0 4px var(--rc), 0 3px 0 rgba(0,0,0,.4); pointer-events: none; z-index: 3; }
+.is-open .fzg-label { animation: fzg-stamp .45s cubic-bezier(.2,1.6,.4,1) .1s forwards; }
+.fzg-overlay[data-rare="ssr"] .fzg-label { font-size: 3.2rem; background: linear-gradient(180deg, #fff9db, #ffd43b 45%, #f08c00); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 12px rgba(255,212,59,.8)); text-shadow: none; }
+.fzg-overlay[data-rare="n"] .fzg-label { font-size: 1.8rem; }
+@keyframes fzg-stamp { to { opacity: 1; transform: none; } }
+.fzg-skip { position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; margin: 0; }
+.fzg-overlay.is-skip * { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; }
+@media (prefers-reduced-motion: reduce) { .fz-gacha-btn { animation: none; } .fz-gacha-result.is-new > .fzg-card { animation: none; } }
 
 /* 売り場(同人・コミック・ゲーム) */
 .fz-floor-tag { display: inline-block; font-size: .68rem; padding: 1px 7px; border-radius: 4px; border: 1px solid var(--c-border, #ccc); color: var(--c-muted, #888); margin-bottom: 4px; }
