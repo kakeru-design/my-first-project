@@ -207,3 +207,56 @@ details.kt-venue-day .kt-races, details.kt-venue-day .kt-venue-event { margin: 0
 .kt-push-box p b { display: block; }
 .kt-push-btn { padding: 10px 16px; border: 0; border-radius: 999px; background: var(--c-primary, #0b5fd6); color: #fff; font-weight: 700; cursor: pointer; }
 .kt-push-btn[disabled] { opacity: .6; }
+
+/* 勝負度(A〜D) */
+.kt-grade { display: inline-flex; align-items: center; justify-content: center; min-width: 1.45em; height: 1.45em; padding: 0 3px; margin-left: 4px; border-radius: 4px; font-size: .78em; font-weight: 800; line-height: 1; vertical-align: middle; color: #fff; }
+.kt-grade-a { background: #e03131; }
+.kt-grade-b { background: #f08c00; }
+.kt-grade-c { background: #1c7ed6; }
+.kt-grade-d { background: #868e96; }
+.kt-grade-label { margin-left: 6px; font-weight: 700; }
+.kt-grade-legend { font-size: .78rem; color: var(--c-muted, #666); margin: 0 0 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.kt-grade-legend .kt-grade { margin: 0 2px 0 0; }
+.kt-reason-grade { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 8px 0 12px; font-size: .9rem; }
+.kt-reason-grade .kt-grade { font-size: 1rem; min-width: 1.7em; height: 1.7em; }
+.kt-reason-grade span:not(.kt-grade):not(.kt-grade-label) { color: var(--c-muted, #666); font-size: .82rem; }
+.kt-race-grade a { font-size: .82rem; margin-left: auto; }
+.kt-yusho-tag { display: inline-block; padding: 0 8px; border-radius: 999px; background: linear-gradient(135deg, #f5c542, #e8590c); color: #fff; font-size: .75rem; font-weight: 700; }
+
+/* 予想の根拠(偏差値と内訳) */
+.kt-factors { width: 100%; border-collapse: collapse; font-size: .85rem; text-align: center; }
+.kt-factors th, .kt-factors td { padding: 6px 4px; border-bottom: 1px solid var(--c-border, #ddd); white-space: nowrap; }
+.kt-factors th { font-size: .72rem; color: var(--c-muted, #666); font-weight: 600; }
+.kt-f-mark { margin-left: 3px; }
+.kt-hensa { position: relative; min-width: 64px; text-align: left; }
+.kt-hensa b { position: relative; z-index: 1; font-size: 1rem; }
+.kt-hensa-bar { position: absolute; left: 4px; bottom: 5px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #1c7ed6, #e03131); max-width: calc(100% - 8px); }
+.kt-f { font-weight: 800; }
+.kt-f.is-pp { color: #e03131; }
+.kt-f.is-p { color: #f08c00; }
+.kt-f.is-z { color: var(--c-muted, #aaa); font-weight: 400; }
+.kt-f.is-m { color: #1c7ed6; }
+.kt-f.is-mm { color: #1864ab; }
+.kt-reason-text { margin: 12px 0 0; padding-left: 1.2em; font-size: .9rem; line-height: 1.8; }
+
+/* 期待値プラスの候補 */
+.kt-ev-sum { font-size: .85rem; margin: 0 0 10px; }
+.kt-ev-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.kt-ev-list a { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "race combo res" "nums nums nums"; align-items: center; gap: 4px 10px; padding: 10px 12px; border: 1px solid var(--c-border, #ddd); border-radius: 10px; color: inherit; text-decoration: none; }
+.kt-ev-race { grid-area: race; font-weight: 700; font-size: .85rem; }
+.kt-ev-combo { grid-area: combo; font-size: 1.05rem; letter-spacing: .03em; }
+.kt-ev-nums { grid-area: nums; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .78rem; color: var(--c-muted, #666); }
+.kt-ev-val { color: #2b8a3e; font-weight: 700; }
+.kt-ev-res { grid-area: res; font-size: .78rem; color: var(--c-muted, #666); white-space: nowrap; }
+.kt-ev-res.is-hit { color: #e03131; font-weight: 700; }
+
+/* 優勝戦の一覧 */
+.kt-yusho-list { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
+@media (min-width: 700px) { .kt-yusho-list { grid-template-columns: 1fr 1fr; } }
+.kt-yusho-list a { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border: 1px solid var(--c-border, #ddd); border-radius: 10px; color: inherit; text-decoration: none; font-size: .85rem; }
+.kt-yusho-head { display: flex; align-items: center; gap: 8px; }
+.kt-yusho-head span:not(.kt-grade) { color: var(--c-muted, #666); font-size: .8rem; }
+.kt-yusho-head .kt-grade { margin-left: auto; }
+.kt-yusho-event { font-weight: 700; }
+.kt-yusho-res { font-size: .8rem; color: var(--c-muted, #666); }
+.kt-yusho-res.is-hit { color: #e03131; font-weight: 700; }

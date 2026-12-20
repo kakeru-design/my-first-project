@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const KT_REWRITE_VERSION = '3'; // ページを増やしたら上げる(書き換えルールを作り直す)
+const KT_REWRITE_VERSION = '4'; // ページを増やしたら上げる(書き換えルールを作り直す)
 
 add_action(
 	'init',
@@ -159,6 +159,13 @@ function kt_view_meta( array $v ) {
 			$p  = $v['race']['program'];
 			$vn = $venues[ $v['jcd'] ];
 			$dl = kt_date_label( $v['ymd'] );
+			if ( kt_is_yusho( $v['race'] ) ) {
+				return array(
+					'title' => $p['event'] . ' 優勝戦 予想|' . $vn . $v['rno'] . 'R(' . $dl . ')の出走表・データ予想' . ( $v['race']['result'] ? '・結果' : '' ),
+					'desc'  => $dl . ' ' . $vn . '「' . $p['event'] . '」優勝戦(' . $v['rno'] . 'R・締切' . $p['deadline'] . ')の出走表と、勝率・当地成績・モーターから計算したデータ予想。偏差値と予想の根拠、展開予測' . ( $v['race']['result'] ? '、結果と払戻金' : '' ) . 'も掲載。',
+					'crumb' => array( array( home_url( '/yusho/' ), '優勝戦' ), array( kt_venue_url( $v['jcd'] ), $vn ), array( '', $dl . ' ' . $v['rno'] . 'R' ) ),
+				);
+			}
 			return array(
 				'title' => $vn . $v['rno'] . 'R 予想・出走表(' . $dl . ')|' . $p['name'],
 				'desc'  => $dl . ' ' . $vn . $v['rno'] . 'R(' . $p['name'] . '・締切' . $p['deadline'] . ')の出走表と、勝率・当地成績・モーターから計算したデータ予想。' . ( $v['race']['result'] ? '結果と払戻金も掲載。' : '' ),
@@ -367,6 +374,11 @@ function kt_day_html( $ymd, array $day, $is_top = false ) {
 		$out .= kt_soon_html( array_slice( $soon, 0, 3 ) );
 	}
 
+	// 期待値プラスの候補(今日、または候補がある日)
+	if ( kt_today()->format( 'Ymd' ) === $ymd || array_filter( $all, 'kt_ev_picks_of' ) ) {
+		$out .= kt_ev_box_html( $all );
+	}
+
 	// おすすめの買い目: ◎の1着の見込みが高い順
 	$best = $all;
 	usort( $best, fn( $a, $b ) => array( $upcoming( $b ), $b['pred']['conf'] ) <=> array( $upcoming( $a ), $a['pred']['conf'] ) );
@@ -382,6 +394,7 @@ function kt_day_html( $ymd, array $day, $is_top = false ) {
 
 	// 場ごと(折りたたみ。閉じているときは次のレースだけ見せる)
 	$out .= '<section class="kt-section"><h2 class="kt-h2">レース場ごとの予想<small>押すと全レースが開きます</small></h2>';
+	$out .= '<p class="kt-grade-legend">勝負度: ' . kt_grade_badge( array( 'conf' => 1 ) ) . '本命が堅い ' . kt_grade_badge( array( 'conf' => KT_GRADE_CUTS['B'] ) ) . 'やや堅い ' . kt_grade_badge( array( 'conf' => KT_GRADE_CUTS['C'] ) ) . '混戦気味 ' . kt_grade_badge( array( 'conf' => 0 ) ) . '波乱含み <a href="' . esc_url( home_url( '/record/#kt-grade' ) ) . '">成績 ›</a></p>';
 	foreach ( $day as $jcd => $races ) {
 		$first = reset( $races );
 		$next  = null;
@@ -393,7 +406,7 @@ function kt_day_html( $ymd, array $day, $is_top = false ) {
 			$hits += ! empty( $r['settle']['bet_hit'] ) ? 1 : 0;
 		}
 		$summary = $next
-			? '次は' . (int) $next['rno'] . 'R ' . esc_html( $next['program']['deadline'] ) . ' ◎' . kt_boat_html( $next['pred']['order'][0] )
+			? '次は' . (int) $next['rno'] . 'R ' . esc_html( $next['program']['deadline'] ) . ' ◎' . kt_boat_html( $next['pred']['order'][0] ) . kt_grade_badge( kt_shown_pred( $next ) )
 			: '本日のレースは終了' . ( $hits ? '(3連単 的中' . $hits . 'R)' : '' );
 		$out .= '<details class="kt-venue-day"><summary><b>' . esc_html( $venues[ $jcd ] ) . '</b><span class="kt-venue-next">' . $summary . '</span></summary>';
 		$out .= '<p class="kt-venue-event">' . esc_html( $first['program']['event'] . ' ' . $first['program']['day'] . '日目' ) . ' / <a href="' . esc_url( kt_venue_url( $jcd ) ) . '">' . esc_html( $venues[ $jcd ] ) . 'の傾向 ›</a></p><ol class="kt-races">';
@@ -401,7 +414,7 @@ function kt_day_html( $ymd, array $day, $is_top = false ) {
 			$top  = $r['pred']['order'][0];
 			$win  = $r['result'] ? kt_winner( $r['result'] ) : 0;
 			$hit  = $r['settle']['bet_hit'] ?? false;
-			$out .= '<li><a href="' . esc_url( kt_race_url( $ymd, $jcd, $rno ) ) . '" class="' . ( $r['result'] ? ( $hit ? 'is-hit' : 'is-done' ) : '' ) . '"><b>' . (int) $rno . 'R</b><span>' . esc_html( $r['program']['deadline'] ) . '</span>◎' . kt_boat_html( $top )
+			$out .= '<li><a href="' . esc_url( kt_race_url( $ymd, $jcd, $rno ) ) . '" class="' . ( $r['result'] ? ( $hit ? 'is-hit' : 'is-done' ) : '' ) . '"><b>' . (int) $rno . 'R' . kt_grade_badge( kt_shown_pred( $r ) ) . '</b><span>' . esc_html( $r['program']['deadline'] ) . '</span>◎' . kt_boat_html( $top )
 				. ( $win ? '<em>' . ( $hit ? '3連単 的中' : '1着は' . $win . '号艇' ) . '</em>' : '' ) . '</a></li>';
 		}
 		$out .= '</ol></details>';
@@ -415,7 +428,7 @@ function kt_day_html( $ymd, array $day, $is_top = false ) {
 	if ( false !== $i && isset( $days[ $i + 1 ] ) ) {
 		$out .= '<a href="' . esc_url( kt_day_url( $days[ $i + 1 ] ) ) . '">‹ ' . esc_html( kt_date_label( $days[ $i + 1 ] ) ) . '</a>';
 	}
-	$out .= '<a href="' . esc_url( home_url( '/record/' ) ) . '">的中実績</a>';
+	$out .= '<a href="' . esc_url( home_url( '/record/' ) ) . '">的中実績</a><a href="' . esc_url( home_url( '/yusho/' ) ) . '">優勝戦</a>';
 	if ( false !== $i && $i > 0 ) {
 		$out .= '<a href="' . esc_url( kt_day_url( $days[ $i - 1 ] ) ) . '">' . esc_html( kt_date_label( $days[ $i - 1 ] ) ) . ' ›</a>';
 	}
@@ -455,7 +468,7 @@ function kt_soon_html( array $list ) {
 		$o  .= '<li><a href="' . esc_url( kt_race_url( $r['ymd'], $r['jcd'], $r['rno'] ) ) . '">'
 			. '<span class="kt-bet-head"><b>' . esc_html( $venues[ $r['jcd'] ] . ' ' . $r['rno'] . 'R' ) . '</b><span class="kt-countdown" data-deadline="' . (int) $dl . '">締切 ' . esc_html( $r['program']['deadline'] ) . '(あと' . max( 0, (int) ceil( ( $dl - time() ) / 60 ) ) . '分)</span>'
 			. ( $r['pred2'] ? '<span class="kt-pre-badge">直前</span>' : '' )
-			. '<span class="kt-pick-mark">◎' . kt_boat_html( $pd['order'][0] ) . ' ' . esc_html( number_format( 100 * $pd['conf'] ) ) . '%</span></span>'
+			. '<span class="kt-pick-mark">' . kt_grade_badge( $pd ) . ' ◎' . kt_boat_html( $pd['order'][0] ) . ' ' . esc_html( number_format( 100 * $pd['conf'] ) ) . '%</span></span>'
 			. '<span class="kt-bet-combos">' . implode( '', array_map( fn( $b ) => '<em>' . esc_html( $b ) . ( isset( $pd['ev'][ $b ]['odds'] ) ? '<small>' . esc_html( number_format( $pd['ev'][ $b ]['odds'], 1 ) ) . '倍</small>' : '' ) . '</em>', $pd['bets'] ) ) . '<em class="kt-simple">単複 ◎' . (int) $pd['order'][0] . '</em>' . '</span>'
 			. '</a></li>';
 	}
@@ -498,7 +511,7 @@ function kt_bets_section_html( $title, $sub, array $list, $kind ) {
 		$o   .= '<li><a href="' . esc_url( kt_race_url( $r['ymd'], $r['jcd'], $r['rno'] ) ) . '">'
 			. '<span class="kt-bet-head"><b>' . esc_html( $venues[ $r['jcd'] ] . ' ' . $r['rno'] . 'R' ) . '</b><span>締切 ' . esc_html( $r['program']['deadline'] ) . '</span>'
 			. ( $r['pred2'] ? '<span class="kt-pre-badge">直前</span>' : '' )
-			. '<span class="kt-pick-mark">◎' . kt_boat_html( $top ) . ' ' . esc_html( number_format( 100 * $pd['conf'] ) ) . '%</span></span>'
+			. '<span class="kt-pick-mark">' . kt_grade_badge( $pd ) . ' ◎' . kt_boat_html( $top ) . ' ' . esc_html( number_format( 100 * $pd['conf'] ) ) . '%</span></span>'
 			. '<span class="kt-bet-combos">' . implode( '', array_map( fn( $b ) => '<em>' . esc_html( $b ) . ( isset( $pd['ev'][ $b ]['odds'] ) ? '<small>' . esc_html( number_format( $pd['ev'][ $b ]['odds'], 1 ) ) . '倍</small>' : '' ) . '</em>', $pd['bets'] ) ) . '<em class="kt-simple">単複 ◎' . (int) $pd['order'][0] . '</em>' . '</span>'
 			. ( $s ? '<span class="kt-pick-res ' . ( $s['bet_hit'] ? 'is-hit' : '' ) . '">' . ( $s['bet_hit'] ? '的中 ' . esc_html( number_format( $s['return'] ) ) . '円' : '不的中' ) . '</span>' : '' )
 			. '</a></li>';
@@ -513,7 +526,8 @@ function kt_race_html( array $r ) {
 	$pred   = $r['pred'];
 	$out    = '<article class="kt-race">';
 	$out   .= '<h1 class="kt-title">' . esc_html( $venues[ $r['jcd'] ] . ' ' . (int) $r['rno'] . 'R' ) . '<small>' . esc_html( kt_date_label( $r['ymd'] ) . ' / ' . $p['name'] . ' / ' . $p['distance'] . 'm / 締切 ' . $p['deadline'] ) . '</small></h1>';
-	$out   .= '<p class="kt-event">' . esc_html( $p['event'] . ' ' . $p['day'] . '日目' ) . '</p>';
+	$out   .= '<p class="kt-event">' . esc_html( $p['event'] . ' ' . $p['day'] . '日目' ) . ( kt_is_yusho( $r ) ? ' <span class="kt-yusho-tag">優勝戦</span>' : '' ) . '</p>';
+	$out   .= '<p class="kt-reason-grade kt-race-grade">勝負度 ' . kt_grade_badge( kt_shown_pred( $r ), true ) . '<a href="#kt-reason">予想の根拠 ›</a></p>';
 
 	// 出走表+予想
 	$out .= '<section class="kt-section"><h2 class="kt-h2">出走表とデータ予想</h2><div class="kt-table-wrap"><table class="kt-entries"><thead><tr><th>枠</th><th>選手</th><th>全国<br>勝率</th><th>当地<br>勝率</th><th>モーター<br>2連率</th><th>予想</th></tr></thead><tbody>';
@@ -529,6 +543,7 @@ function kt_race_html( array $r ) {
 	$out .= '<p class="kt-bets"><b>データ上の買い目(3連単4点)</b>' . esc_html( implode( ' / ', $pred['bets'] ) ) . '</p>';
 	$out .= '<p class="kt-bets kt-bets-simple"><b>堅く行くなら(単勝・複勝)</b>単勝 ◎' . (int) $pred['order'][0] . '号艇 / 複勝 ◎' . (int) $pred['order'][0] . '号艇</p>';
 	$out .= '<p class="kt-note">%は、その場の枠ごとの強さ(過去の結果から。データが少ない場は全国平均に寄せています)・全国と当地の勝率・級別・モーターの2連対率から計算した1着の見込みです(朝の予想)。展示航走や当日の気象は含みません。的中や利益を保証するものではありません。</p></section>';
+	$out .= str_replace( '<section class="kt-section kt-reason">', '<section class="kt-section kt-reason" id="kt-reason">', kt_reason_html( $r ) );
 	$out .= kt_tenkai_html( $r );
 	$out .= kt_prerace_html( $r );
 	$out .= kt_vote_links_html( $r );
@@ -710,6 +725,7 @@ function kt_record_html() {
 		. '<tr class="kt-compare-head"><td colspan="6">直近30日</td></tr>' . $srow( '朝の予想', $m30 ) . $srow( '直前予想', $pre30 )
 		. '<tr class="kt-compare-head"><td colspan="6">全期間</td></tr>' . $srow( '朝の予想', $all ) . $srow( '直前予想', $preal )
 		. '</tbody></table></div><p class="kt-note">複勝は、◎が2着までに入れば的中です。</p></section>';
+	$out .= kt_insight_record_html();
 	$nr = kt_note_record();
 	if ( $nr['n'] ) {
 		$out .= $box( 'note掲載レース(全期間)', $nr );
