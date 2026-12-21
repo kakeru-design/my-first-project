@@ -12,6 +12,8 @@
 defined( 'ABSPATH' ) || exit;
 
 const KT_RACER_MIN = 10;
+/** 検索結果に出す選手(A1級で、記録した出走がこれ以上)。ほかの選手のページは見られるが noindex・サイトマップに入れない(自動ページを増やしすぎない) */
+const KT_RACER_INDEX_MIN = 30;
 
 function kt_racers_table() {
 	global $wpdb;
@@ -245,7 +247,7 @@ add_filter(
 			'title'   => $r['name'] . '(競艇選手・' . $r['class'] . '・' . $r['branch'] . ')のコース別成績と出走予定',
 			'desc'    => 'ボートレーサー ' . $r['name'] . '(登録番号' . $r['toban'] . '・' . $r['class'] . '級・' . $r['branch'] . '支部)の成績。全国勝率' . number_format( (float) ( $pf['nat_win'] ?? 0 ), 2 ) . ( $c1 && $c1['n'] >= 10 ? '、1コースの1着率' . kt_pct( $c1['w1'], $c1['n'] ) . '(' . $c1['n'] . '走)' : '' ) . '。コース別の成績・平均スタート・決まり手・最近のレースと、今日の出走予定を掲載。',
 			'crumb'   => array( array( home_url( '/racer/' ), '選手' ), array( '', $r['name'] ) ),
-			'noindex' => (int) $r['starts'] < KT_RACER_MIN,
+			'noindex' => 'A1' !== (string) $r['class'] || (int) $r['starts'] < KT_RACER_INDEX_MIN,
 		);
 	},
 	10,
@@ -370,7 +372,7 @@ add_filter(
 	function ( $urls ) {
 		global $wpdb;
 		$urls[] = home_url( '/racer/' );
-		$rows   = (array) $wpdb->get_col( $wpdb->prepare( 'SELECT toban FROM ' . kt_racers_table() . ' WHERE starts >= %d ORDER BY starts DESC LIMIT 3000', KT_RACER_MIN ) ); // phpcs:ignore WordPress.DB
+		$rows   = (array) $wpdb->get_col( $wpdb->prepare( 'SELECT toban FROM ' . kt_racers_table() . " WHERE class = 'A1' AND starts >= %d ORDER BY starts DESC LIMIT 500", KT_RACER_INDEX_MIN ) ); // phpcs:ignore WordPress.DB
 		foreach ( $rows as $t ) {
 			$urls[] = kt_racer_url( $t );
 		}

@@ -761,7 +761,7 @@ function kt_sitemap_urls() {
 	$urls = array_merge( $urls, (array) apply_filters( 'kt_sitemap_urls', array() ) );
 	foreach ( kt_days( 30 ) as $i => $ymd ) {
 		$urls[] = kt_day_url( $ymd );
-		if ( $i < 3 ) { // レースのページは直近3日分だけ(古い日は日別ページからたどれる)
+		if ( $i < 1 ) { // レースのページは直近の1日分だけ(古い日は日別ページからたどれる。自動ページを増やしすぎない)
 			foreach ( kt_get_day( $ymd ) as $jcd => $races ) {
 				foreach ( array_keys( $races ) as $rno ) {
 					$urls[] = kt_race_url( $ymd, $jcd, $rno );

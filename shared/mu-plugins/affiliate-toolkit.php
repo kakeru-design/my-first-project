@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Affiliate Toolkit
  * Description: 2サイト共通のアフィリエイト機能(PR表記・リンク管理・ボタン・ランキング)。mu-plugins に設置して使う。
- * Version: 0.4.1
+ * Version: 0.4.2
  *
  * 案件データはテーマ側で `atk_links` フィルタから渡す(子テーマの affiliate-links.json)。
  *   [aff_button slug="xxx"]            … CTAボタン
@@ -486,7 +486,8 @@ add_action(
 	'wp_head',
 	function () {
 		$pub = atk_adsense_pub();
-		if ( $pub && ! is_user_logged_in() ) {
+		// atk_adsense_show: 中身の薄いページなどで広告を出さないときに false を返す(各サイトのプラグインから)
+		if ( $pub && ! is_user_logged_in() && apply_filters( 'atk_adsense_show', true ) ) {
 			echo '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-' . esc_attr( $pub ) . '" crossorigin="anonymous"></script>' . "\n";
 		}
 	},
