@@ -249,7 +249,10 @@ function kt_ev_box_html( array $all ) {
 		$out .= '<p class="kt-lead">今日はまだ候補がありません。各レースの締切の約10分前(展示航走のあと)にオッズを読み取り、基準を満たした買い目をここに出します。</p>';
 	} else {
 		$out .= '<ul class="kt-ev-list">';
-		foreach ( array_slice( $items, 0, 8 ) as [ $r, $combo, $v ] ) {
+		foreach ( array_slice( $items, 0, 8 ) as $i => [ $r, $combo, $v ] ) {
+			if ( 3 === $i ) {
+				$out .= '</ul><details class="kt-ev-more"><summary>ほかの候補(' . ( min( 8, count( $items ) ) - 3 ) . '件)</summary><ul class="kt-ev-list">';
+			}
 			[ $win, $yen ] = $r['result'] ? kt_trifecta( $r['result'] ) : array( '', 0 );
 			$res           = $r['result'] ? ( $win === $combo ? '<span class="kt-ev-res is-hit">的中 ' . esc_html( number_format( $yen ) ) . '円</span>' : '<span class="kt-ev-res">不的中(' . esc_html( $win ) . ')</span>' ) : '<span class="kt-ev-res is-wait">締切 ' . esc_html( $r['program']['deadline'] ) . '</span>';
 			$out          .= '<li><a href="' . esc_url( kt_race_url( $r['ymd'], $r['jcd'], $r['rno'] ) ) . '"><span class="kt-ev-race">' . esc_html( $venues[ $r['jcd'] ] . ' ' . $r['rno'] . 'R' ) . '</span>'
@@ -257,9 +260,9 @@ function kt_ev_box_html( array $all ) {
 				. '<span class="kt-ev-nums"><span>' . esc_html( number_format( $v['odds'], 1 ) ) . '倍</span><span>見込み' . esc_html( number_format( 100 * $v['prob'], 1 ) ) . '%</span><span class="kt-ev-val">期待値' . esc_html( number_format( $v['ev'], 2 ) ) . '</span></span>'
 				. $res . '</a></li>';
 		}
-		$out .= '</ul>';
+		$out .= count( $items ) > 3 ? '</ul></details>' : '</ul>';
 	}
-	$out .= '<p class="kt-note">期待値は「的中の見込み×オッズ」で、締切の約10分前のオッズで計算しています。オッズは締切までに変わるため、公式サイトで最新のオッズを確かめてください。見込みはデータからの推定で、利益を保証するものではありません。<a href="' . esc_url( home_url( '/record/#kt-ev' ) ) . '">これまでの成績 ›</a></p>';
+	$out .= '<p class="kt-note">期待値=見込み×締切約10分前のオッズ。オッズは締切まで変わります。利益を保証するものではありません。<a href="' . esc_url( home_url( '/record/#kt-ev' ) ) . '">これまでの成績 ›</a></p>';
 	return $out . '</section>';
 }
 

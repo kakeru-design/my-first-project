@@ -374,22 +374,17 @@ function kt_day_html( $ymd, array $day, $is_top = false ) {
 		$out .= kt_soon_html( array_slice( $soon, 0, 3 ) );
 	}
 
-	// 期待値プラスの候補(今日、または候補がある日)
-	if ( kt_today()->format( 'Ymd' ) === $ymd || array_filter( $all, 'kt_ev_picks_of' ) ) {
-		$out .= kt_ev_box_html( $all );
-	}
-
 	// おすすめの買い目: ◎の1着の見込みが高い順
 	$best = $all;
 	usort( $best, fn( $a, $b ) => array( $upcoming( $b ), $b['pred']['conf'] ) <=> array( $upcoming( $a ), $a['pred']['conf'] ) );
-	$out .= kt_bets_section_html( 'おすすめの買い目', '本命◎の1着の見込みが高いレース(3連単4点)', array_slice( $best, 0, 5 ), 'best' );
+	$out .= kt_bets_section_html( 'おすすめの買い目', '本命◎の1着の見込みが高いレース(3連単4点)', array_slice( $best, 0, 3 ), 'best' );
 
 	// 大穴候補: 1号艇の見込みが30%未満で、◎が1号艇以外
 	$ana = array_values( array_filter( $all, fn( $r ) => ( $r['pred']['prob'][1] ?? 1 ) < 0.30 && 1 !== $r['pred']['order'][0] ) );
 	usort( $ana, fn( $a, $b ) => array( $upcoming( $b ), $a['pred']['prob'][1] ) <=> array( $upcoming( $a ), $b['pred']['prob'][1] ) );
 	if ( $ana ) {
-		$out .= kt_bets_section_html( '大穴候補', 'インの1号艇が弱く、外の艇に1着の見込みがあるレース', array_slice( $ana, 0, 5 ), 'ana' );
-		$out .= '<p class="kt-note">大穴候補は配当が高くなりやすい一方、的中しにくいレースです(過去約400レースの検証では、3連単4点の的中率は約14%)。無理のない範囲でお楽しみください。</p>';
+		$out .= kt_bets_section_html( '大穴候補', 'インの1号艇が弱く、外の艇に1着の見込みがあるレース', array_slice( $ana, 0, 3 ), 'ana' );
+		$out .= '<p class="kt-note">配当は高くなりやすい一方、的中しにくいレースです(過去約400レースで3連単4点の的中率は約14%)。</p>';
 	}
 
 	// 場ごと(折りたたみ。閉じているときは次のレースだけ見せる)
@@ -420,6 +415,11 @@ function kt_day_html( $ymd, array $day, $is_top = false ) {
 		$out .= '</ol></details>';
 	}
 	$out .= '</section>';
+
+	// 期待値プラスの候補(今日、または候補がある日)。トップをすっきりさせるため場の一覧の後ろに3件だけ
+	if ( kt_today()->format( 'Ymd' ) === $ymd || array_filter( $all, 'kt_ev_picks_of' ) ) {
+		$out .= kt_ev_box_html( $all );
+	}
 
 	// 前後の日
 	$days = kt_days( 400 );

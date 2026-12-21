@@ -70,3 +70,22 @@ add_action(
 	},
 	5
 );
+
+/* トップの新着記事は5本だけ(小さいサムネの一覧)。続きは「競艇の基本」の記事一覧へ */
+add_action(
+	'pre_get_posts',
+	function ( $q ) {
+		if ( ! is_admin() && $q->is_main_query() && $q->is_home() && ! $q->is_paged() ) {
+			$q->set( 'posts_per_page', 5 );
+		}
+	}
+);
+add_action(
+	'loop_end',
+	function ( $q ) {
+		if ( $q->is_main_query() && $q->is_home() && ! $q->is_paged() ) {
+			$cat = get_category_by_slug( 'kyotei-kihon' );
+			echo '<a class="kt-more-posts" href="' . esc_url( $cat ? get_category_link( $cat ) : home_url( '/?paged=2' ) ) . '">記事をもっと見る ›</a>';
+		}
+	}
+);
