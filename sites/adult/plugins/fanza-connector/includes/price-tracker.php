@@ -402,11 +402,17 @@ function fz_pt_atts( $atts, $title, $sub ) {
 			'sub'   => $sub,
 			'hits'  => 8,
 			'more'  => '',
+			'floor' => '', // 売り場キー(videoa/doujin/comic/pcgame)。指定するとその売り場の作品だけ
 		),
 		$atts
 	);
 	$a['hits'] = max( 1, min( 100, (int) $a['hits'] ) );
 	return $a;
+}
+
+/** スナップショットの行を売り場で絞る('' ならそのまま) */
+function fz_pt_floor_rows( array $rows, $floor ) {
+	return '' === $floor || ! isset( fz_floor_catalog()[ $floor ] ) ? $rows : array_values( array_filter( $rows, fn( $r ) => fz_item_floor_key( $r['item'] ) === $floor ) );
 }
 
 function fz_pt_date_label( $date ) {
@@ -422,10 +428,11 @@ add_shortcode(
 			return $snap;
 		}
 		$a     = fz_pt_atts( $atts, '今日の値下げ', '前回より安くなった作品(' . fz_pt_date_label( $snap['date'] ) . ')' );
-		$drops = array_slice( fz_pt_drops( $snap['rows'], $snap['prev'] ), 0, $a['hits'] );
+		$rows  = fz_pt_floor_rows( $snap['rows'], $a['floor'] );
+		$drops = array_slice( fz_pt_drops( $rows, $snap['prev'] ), 0, $a['hits'] );
 		if ( ! $drops ) {
 			// 値下げがない日も枠が消えないように、割引率の高いセール作品を代わりに出す
-			$list = array_slice( fz_pt_discount_ranking( $snap['rows'] ), 0, $a['hits'] );
+			$list = array_slice( fz_pt_discount_ranking( $rows ), 0, $a['hits'] );
 			if ( ! $list ) {
 				return fz_admin_notice_html( '前回の記録より値下げされた作品も、割引中の作品もありません。' );
 			}
@@ -455,7 +462,7 @@ add_shortcode(
 			return $snap;
 		}
 		$a    = fz_pt_atts( $atts, '割引率ランキング', '定価から安くなっている順(' . fz_pt_date_label( $snap['date'] ) . ')' );
-		$list = array_slice( fz_pt_discount_ranking( $snap['rows'] ), 0, $a['hits'] );
+		$list = array_slice( fz_pt_discount_ranking( fz_pt_floor_rows( $snap['rows'], $a['floor'] ) ), 0, $a['hits'] );
 		if ( ! $list ) {
 			return fz_admin_notice_html( '割引中の作品が見つかりませんでした。' );
 		}
@@ -476,7 +483,7 @@ add_shortcode(
 		}
 		$a    = fz_pt_atts( $atts, 'もうすぐセール終了', '終わる前にチェック' );
 		$now  = time();
-		$list = array_slice( fz_pt_ending_soon( $snap['rows'], $now ), 0, $a['hits'] );
+		$list = array_slice( fz_pt_ending_soon( fz_pt_floor_rows( $snap['rows'], $a['floor'] ), $now ), 0, $a['hits'] );
 		if ( ! $list ) {
 			return fz_admin_notice_html( '終了日時が分かるセール作品はありません。' );
 		}

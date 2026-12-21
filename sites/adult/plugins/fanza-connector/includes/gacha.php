@@ -27,6 +27,13 @@ function fz_gacha_data_attrs( $gid, $rare, $title, $img, $url ) {
 	return ' data-gid="' . esc_attr( $gid ) . '" data-rare="' . esc_attr( $rare ) . '" data-title="' . esc_attr( wp_trim_words( $title, 30, '…' ) ) . '" data-img="' . esc_url( $img ) . '" data-url="' . esc_url( $url ) . '"';
 }
 
+/** ガチャの対象(動画の作品だけ。動画が0件なら全売り場) */
+function fz_gacha_rows() {
+	$rows = fz_pt_snapshot()['rows'];
+	$vid  = function_exists( 'fz_pt_floor_rows' ) ? fz_pt_floor_rows( $rows, 'videoa' ) : $rows;
+	return $vid ? $vid : $rows;
+}
+
 /**
  * 作品ガチャのカードHTML
  *
@@ -37,7 +44,7 @@ function fz_gacha_items_html( $count = FZ_GACHA_ITEMS, $guarantee = false ) {
 	if ( ! function_exists( 'fz_pt_snapshot' ) ) {
 		return '';
 	}
-	$rows = fz_pt_snapshot()['rows'];
+	$rows = fz_gacha_rows();
 	if ( ! $rows ) {
 		return '';
 	}
@@ -112,7 +119,7 @@ function fz_gacha_actress_html() {
 function fz_gacha_rates() {
 	$rates = array();
 	if ( function_exists( 'fz_pt_snapshot' ) ) {
-		$rows = fz_pt_snapshot()['rows'];
+		$rows = fz_gacha_rows();
 		if ( $rows ) {
 			$ssr = 0;
 			$sr  = 0;
@@ -162,7 +169,7 @@ function fz_gacha_html() {
 	$api   = esc_url( rest_url( 'fanza/v1/gacha' ) );
 	$rates = fz_gacha_rates();
 	$total = array(
-		'items'   => function_exists( 'fz_pt_snapshot' ) ? count( fz_pt_snapshot()['rows'] ) : 0,
+		'items'   => function_exists( 'fz_pt_snapshot' ) ? count( fz_gacha_rows() ) : 0,
 		'actress' => count( array_filter( fz_registry()['actress'], fn( $a ) => '' !== $a['name'] ) ),
 	);
 	$out   = '<section class="fz-section fz-gacha" data-api="' . $api . '" data-share="' . esc_url( home_url( '/' ) ) . '" data-total-items="' . (int) $total['items'] . '" data-total-actress="' . (int) $total['actress'] . '">';

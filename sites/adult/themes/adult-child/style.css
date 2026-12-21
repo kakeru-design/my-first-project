@@ -2,7 +2,7 @@
 Theme Name: Adult Child
 Template: affiliate-base
 Description: アダルト系アフィリエイトサイト用の子テーマ(年齢確認ゲート付き)。
-Version: 0.2.2
+Version: 0.2.3
 Text Domain: adult-child
 */
 
@@ -81,7 +81,8 @@ html.age-gate-open { overflow: hidden; }
 .fz-intro-note { font-size: .78rem; color: var(--c-muted); margin: 0 !important; }
 
 /* ヘッダーの売り場の切り替え(動画・同人・漫画・ゲーム) */
-.header-floors { width: 100%; order: -1; }
+.header-floors { flex: 1 1 0; min-width: 0; order: -1; }
+.site-header .site-branding { flex: 1 1 100%; }
 .header-floors .fz-floor-tabs { margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .header-floors .fz-floor-tabs a, .header-floors .fz-floor-tabs span { display: block; text-align: center; padding: 8px 4px; font-size: .9rem; font-weight: 700; }
 
@@ -94,7 +95,8 @@ html.age-gate-open { overflow: hidden; }
 
 /* 言語の切り替え(ヘッダー右上) */
 .site-header .container { position: relative; }
-.fz-lang { position: absolute; top: 10px; right: 12px; z-index: 60; }
+/* 売り場タブと同じ1行目の右端に置く(タブに重ならない) */
+.fz-lang { position: relative; order: -1; flex: none; margin-left: auto; z-index: 60; }
 .fz-lang-btn { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--c-border); background: var(--c-surface); color: var(--c-text); font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
 .fz-lang-btn:hover, .fz-lang-btn[aria-expanded="true"] { border-color: var(--c-primary); color: var(--c-primary); }
 .fz-lang-menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 180px; padding: 6px; border: 1px solid var(--c-border); border-radius: 12px; background: var(--c-surface); box-shadow: 0 8px 24px rgb(0 0 0 / .4); }

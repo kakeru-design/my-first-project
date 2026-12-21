@@ -431,8 +431,13 @@ function fz_most_viewed( $limit = 8 ) {
 add_shortcode(
 	'fanza_most_viewed',
 	function ( $atts ) {
-		$a     = shortcode_atts( array( 'hits' => 8, 'title' => 'いまよく見られている作品', 'sub' => 'このサイトで最近よく見られている順' ), $atts );
-		$items = fz_most_viewed( max( 1, min( 24, (int) $a['hits'] ) ) );
+		$a     = shortcode_atts( array( 'hits' => 8, 'title' => 'いまよく見られている作品', 'sub' => 'このサイトで最近よく見られている順', 'floor' => '' ), $atts );
+		$n     = max( 1, min( 24, (int) $a['hits'] ) );
+		if ( isset( fz_floor_catalog()[ $a['floor'] ] ) ) {
+			$items = array_slice( array_values( array_filter( fz_most_viewed( 60 ), fn( $it ) => fz_item_floor_key( $it ) === $a['floor'] ) ), 0, $n );
+		} else {
+			$items = fz_most_viewed( $n );
+		}
 		if ( count( $items ) < 4 ) {
 			return ''; // 数が少ないうちは出さない
 		}

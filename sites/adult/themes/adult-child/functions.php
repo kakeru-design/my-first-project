@@ -30,7 +30,8 @@ add_filter(
 );
 
 /* ------------------------------------------------------------------
- * トップページ: イチオシ女優(常に最上部) → 注目女優 → よく見られている作品 → 今日の値下げ → 終了間近 → 人気作品 → ガチャ → 新着作品 → グッズ → 女優・ジャンルから探す
+ * トップページ(動画だけ): ガチャ(最上部) → イチオシ女優 → 注目女優 → よく見られている作品 → 今日の値下げ → 終了間近 → 人気作品 → 新着作品 → グッズ → 女優・ジャンルから探す
+ * 同人・漫画・ゲームは混ぜず、ヘッダーの売り場タブから各売り場のページ(/doujin/ など)へ。
  * イチオシ女優は 設定 → FANZA連携 から差し替える。
  * ------------------------------------------------------------------ */
 add_action(
@@ -46,23 +47,15 @@ add_action(
 		if ( ! fz_is_configured() ) {
 			echo adult_child_intro_html(); // phpcs:ignore WordPress.Security.EscapeOutput
 		}
+		echo do_shortcode( '[fanza_gacha]' ); // ガチャは見つけやすいように一番上
 		echo fz_featured_html(); // phpcs:ignore WordPress.Security.EscapeOutput
 		echo do_shortcode( '[fanza_trending period="week" count="5"]' );
-		echo do_shortcode( '[fanza_most_viewed hits="8"]' );
-		echo do_shortcode( '[fanza_price_drops hits="8" more="' . esc_url( home_url( '/sale/' ) ) . '"]' );
-		echo do_shortcode( '[fanza_ending_soon hits="8" more="' . esc_url( home_url( '/sale/#ending' ) ) . '"]' );
-		echo do_shortcode( '[fanza_items title="人気の作品" sub="いま売れている作品" sort="rank" hits="8"]' );
-		// 同人・コミック・ゲーム(設定「扱う売り場」で選んだとき)
-		if ( function_exists( 'fz_floors' ) && count( fz_floors() ) > 1 ) {
-			foreach ( fz_floors() as $fk ) {
-				if ( 'videoa' !== $fk ) {
-					$label = fz_floor_catalog()[ $fk ]['label'];
-					echo do_shortcode( '[fanza_items floor="' . esc_attr( $fk ) . '" title="' . esc_attr( $label ) . 'の人気作品" sub="いま売れている順" sort="rank" hits="4" more="' . esc_url( fz_floor_url( $fk ) ) . '"]' );
-				}
-			}
-		}
-		echo do_shortcode( '[fanza_gacha]' );
-		echo do_shortcode( '[fanza_items title="新着作品" sub="最近配信された作品" sort="date" hits="8"]' );
+		// トップは動画だけ。同人・漫画・ゲームはヘッダーの売り場タブから各売り場のページへ
+		echo do_shortcode( '[fanza_most_viewed floor="videoa" hits="8"]' );
+		echo do_shortcode( '[fanza_price_drops floor="videoa" hits="8" more="' . esc_url( home_url( '/sale/videoa/' ) ) . '"]' );
+		echo do_shortcode( '[fanza_ending_soon floor="videoa" hits="8" more="' . esc_url( home_url( '/sale/videoa/#ending' ) ) . '"]' );
+		echo do_shortcode( '[fanza_items floor="videoa" title="人気の作品" sub="いま売れている作品" sort="rank" hits="8"]' );
+		echo do_shortcode( '[fanza_items floor="videoa" title="新着作品" sub="最近配信された作品" sort="date" hits="8"]' );
 		echo do_shortcode( '[fanza_goods title="人気のアダルトグッズ" sub="FANZA通販で売れているグッズ" sort="rank" hits="8"]' );
 		echo do_shortcode( '[fanza_browse]' );
 	}
@@ -188,3 +181,6 @@ add_action(
 		wp_enqueue_script( 'adult-child-lang', get_stylesheet_directory_uri() . '/assets/lang.js', array(), $ver, array( 'strategy' => 'defer', 'in_footer' => true ) );
 	}
 );
+
+/* 成人向けサイトなので AdSense は絶対に出さない(設定にIDが入っても読み込まない) */
+add_filter( 'atk_adsense_show', '__return_false', 99 );
