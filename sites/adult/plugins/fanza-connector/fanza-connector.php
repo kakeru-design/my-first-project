@@ -2,7 +2,7 @@
 /**
  * Plugin Name: FANZA Connector
  * Description: FANZA(DMM Webサービス API v3)から女優・作品情報を取得して表示する。トップの「イチオシ女優」は 設定 → FANZA連携 から差し替え可能。
- * Version: 0.15.2
+ * Version: 0.15.3
  * Requires PHP: 8.0
  *
  * ショートコード:
@@ -24,7 +24,7 @@ const FZ_OPTION       = 'fanza_connector';
 const FZ_MAX_FEATURED = 8;
 const FZ_API_BASE     = 'https://api.dmm.com/affiliate/v3/';
 const FZ_PLUGIN_FILE  = __FILE__;
-const FZ_VERSION      = '0.15.2';
+const FZ_VERSION      = '0.15.3';
 
 require_once __DIR__ . '/includes/price-tracker.php';
 require_once __DIR__ . '/includes/goods.php';
@@ -351,10 +351,11 @@ function fz_item_card_html( $item, $badge = '' ) {
 		$names = array_slice( $actresses, 0, 3 );
 		$out  .= '<p class="fz-item-actress">出演:' . esc_html( implode( '・', $names ) . ( count( $actresses ) > 3 ? '…' : '' ) ) . '</p>';
 	} else {
-		// 同人・コミック・ゲーム: サークル(メーカー)・作者
+		// 出演者のない動画・同人・コミック・ゲーム: 作者、なければメーカー(売り場ごとの呼び方)
 		$maker  = array_column( $item['iteminfo']['maker'] ?? array(), 'name' );
 		$author = array_column( $item['iteminfo']['author'] ?? array(), 'name' );
-		$who    = $author ? '作者:' . implode( '・', array_slice( $author, 0, 2 ) ) : ( $maker ? ( 'pcgame' === $fk ? 'ブランド:' : 'サークル:' ) . $maker[0] : '' );
+		$mlabel = array( 'pcgame' => 'ブランド:', 'doujin' => 'サークル:', 'comic' => '出版社:' )[ $fk ] ?? 'メーカー:';
+		$who    = $author ? '作者:' . implode( '・', array_slice( $author, 0, 2 ) ) : ( $maker ? $mlabel . $maker[0] : '' );
 		if ( $who ) {
 			$out .= '<p class="fz-item-actress">' . esc_html( $who ) . '</p>';
 		}
