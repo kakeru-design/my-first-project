@@ -371,20 +371,19 @@ function kt_day_html( $ymd, array $day, $is_top = false ) {
 	$soon = array_values( array_filter( $all, $upcoming ) );
 	usort( $soon, fn( $a, $b ) => kt_deadline_ts( $a ) <=> kt_deadline_ts( $b ) );
 	if ( $soon ) {
-		$out .= kt_soon_html( array_slice( $soon, 0, 3 ) );
+		$out .= kt_fold( kt_soon_html( array_slice( $soon, 0, 3 ) ), true );
 	}
 
 	// おすすめの買い目: ◎の1着の見込みが高い順
 	$best = $all;
 	usort( $best, fn( $a, $b ) => array( $upcoming( $b ), $b['pred']['conf'] ) <=> array( $upcoming( $a ), $a['pred']['conf'] ) );
-	$out .= kt_bets_section_html( 'おすすめの買い目', '本命◎の1着の見込みが高いレース(3連単4点)', array_slice( $best, 0, 3 ), 'best' );
+	$out .= kt_fold( kt_bets_section_html( 'おすすめの買い目', '本命◎の1着の見込みが高いレース(3連単4点)', array_slice( $best, 0, 3 ), 'best' ), true );
 
 	// 大穴候補: 1号艇の見込みが30%未満で、◎が1号艇以外
 	$ana = array_values( array_filter( $all, fn( $r ) => ( $r['pred']['prob'][1] ?? 1 ) < 0.30 && 1 !== $r['pred']['order'][0] ) );
 	usort( $ana, fn( $a, $b ) => array( $upcoming( $b ), $a['pred']['prob'][1] ) <=> array( $upcoming( $a ), $b['pred']['prob'][1] ) );
 	if ( $ana ) {
-		$out .= kt_bets_section_html( '大穴候補', 'インの1号艇が弱く、外の艇に1着の見込みがあるレース', array_slice( $ana, 0, 3 ), 'ana' );
-		$out .= '<p class="kt-note">配当は高くなりやすい一方、的中しにくいレースです(過去約400レースで3連単4点の的中率は約14%)。</p>';
+		$out .= kt_fold( kt_bets_section_html( '大穴候補', 'インの1号艇が弱く、外の艇に1着の見込みがあるレース', array_slice( $ana, 0, 3 ), 'ana' ), false, '<p class="kt-note">配当は高くなりやすい一方、的中しにくいレースです(過去約400レースで3連単4点の的中率は約14%)。</p>' );
 	}
 
 	// 場ごと(折りたたみ。閉じているときは次のレースだけ見せる)
@@ -418,7 +417,7 @@ function kt_day_html( $ymd, array $day, $is_top = false ) {
 
 	// 期待値プラスの候補(今日、または候補がある日)。トップをすっきりさせるため場の一覧の後ろに3件だけ
 	if ( kt_today()->format( 'Ymd' ) === $ymd || array_filter( $all, 'kt_ev_picks_of' ) ) {
-		$out .= kt_ev_box_html( $all );
+		$out .= kt_fold( kt_ev_box_html( $all ), false );
 	}
 
 	// 前後の日
@@ -434,6 +433,18 @@ function kt_day_html( $ymd, array $day, $is_top = false ) {
 	}
 	$out .= '</nav>';
 	return $out . '</div>';
+}
+
+/**
+ * 見出しを押すと開閉できる項目にする(<section><h2>…</h2>…</section> → <details><summary><h2>…</h2></summary>…</details>)
+ * $open: 最初から開いておくか。$extra: 中身の最後に足すHTML
+ */
+function kt_fold( $html, $open = true, $extra = '' ) {
+	if ( ! preg_match( '#^<section class="([^"]*)">(<h2 class="kt-h2">.*?</h2>)#s', $html, $m ) || '</section>' !== substr( $html, -10 ) ) {
+		return $html . $extra;
+	}
+	$body = substr( $html, strlen( $m[0] ), -10 );
+	return '<details class="' . $m[1] . ' kt-fold"' . ( $open ? ' open' : '' ) . '><summary>' . $m[2] . '</summary>' . $body . $extra . '</details>';
 }
 
 /** 締切の時刻(タイムスタンプ) */

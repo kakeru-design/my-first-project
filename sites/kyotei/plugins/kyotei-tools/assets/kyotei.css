@@ -270,3 +270,11 @@ details.kt-venue-day .kt-races, details.kt-venue-day .kt-venue-event { margin: 0
 .kt-ev-more summary { cursor: pointer; font-size: .85rem; font-weight: 700; color: var(--c-primary, #0b5fd6); padding: 6px 0; }
 .kt-ev-more .kt-ev-list { margin-top: 6px; }
 .kt-ev-box .kt-ev-list a { padding: 8px 12px; }
+
+/* 見出しを押して開閉できる項目 */
+.kt-fold > summary { list-style: none; cursor: pointer; position: relative; padding-right: 36px; }
+.kt-fold > summary::-webkit-details-marker { display: none; }
+.kt-fold > summary .kt-h2 { margin-bottom: 0; }
+.kt-fold[open] > summary .kt-h2 { margin-bottom: 12px; }
+.kt-fold > summary::after { content: "＋"; position: absolute; right: 4px; top: 0; width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 50%; background: var(--c-surface, #f1f5fc); color: var(--c-primary, #0b5fd6); font-weight: 700; }
+.kt-fold[open] > summary::after { content: "－"; }
