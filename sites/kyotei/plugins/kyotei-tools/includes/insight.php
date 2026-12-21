@@ -171,7 +171,8 @@ function kt_reason_html( array $r ) {
 	$out .= '</tbody></table></div>';
 
 	// 文章の根拠(上位2艇の、効いている材料)
-	$names = array( '枠' => '枠(コース)の有利', '勝率' => '全国勝率の高さ', '当地' => 'この場での成績', 'モーター' => 'モーターの良さ', '級別' => '級別', '展示' => '展示タイム' );
+	$names = array( '枠' => '枠(コース)の有利', '勝率' => '全国勝率の高さ', '当地' => 'この場での成績の良さ', 'モーター' => 'モーターの良さ', '級別' => '級別の高さ', '展示' => '展示タイムの速さ' );
+	$weak  = array( '枠' => '枠(コース)の不利', '勝率' => '全国勝率の低さ', '当地' => 'この場での成績の悪さ', 'モーター' => 'モーターの弱さ', '級別' => '級別の低さ', '展示' => '展示タイムの遅さ' );
 	$lines = array();
 	foreach ( array_slice( $order, 0, 2 ) as $i => $b ) {
 		$f = $fs[ $b ];
@@ -181,11 +182,22 @@ function kt_reason_html( array $r ) {
 		$name  = $r['program']['entries'][ $b ]['name'] ?? '';
 		$s     = ( 0 === $i ? '◎' : '○' ) . $b . '号艇 ' . $name . '(偏差値' . $hs[ $b ] . ')は、';
 		$s    .= $plus ? implode( '・', array_map( fn( $k ) => $names[ $k ], array_slice( $plus, 0, 3 ) ) ) . 'が強み' : '目立った強みはないものの平均以上';
-		$s    .= $minus ? '。弱みは' . implode( '・', array_map( fn( $k ) => $names[ $k ], array_slice( $minus, 0, 2 ) ) ) . '。' : '。';
+		asort( $f );
+		$minus = array_keys( array_filter( $f, fn( $v ) => $v <= -0.08 ) ); // 弱い順
+		$s    .= $minus ? '。弱みは' . implode( '・', array_map( fn( $k ) => $weak[ $k ], array_slice( $minus, 0, 2 ) ) ) . '。' : '。';
 		$lines[] = $s;
 	}
 	$gap = ( $hs[ $order[0] ] ?? 50 ) - ( $hs[ $order[1] ] ?? 50 );
-	$lines[] = $gap >= 8 ? '◎と2番手の差は大きく、データ上は◎が抜けています。' : ( $gap >= 4 ? '◎がやや優勢ですが、2番手との差は大きくありません。' : '上位の差が小さく、どの艇にもチャンスがある混戦です。' );
+	$conf    = number_format( 100 * $pd['conf'] );
+	if ( 'A' === $g ) {
+		$lines[] = '◎の1着の見込みは' . $conf . '%で、データ上は◎が抜けています。';
+	} elseif ( 'B' === $g ) {
+		$lines[] = '◎の1着の見込みは' . $conf . '%で優勢ですが、2番手以下にもチャンスがあります。';
+	} elseif ( $gap >= 8 ) {
+		$lines[] = '偏差値では◎が上位ですが、1着の見込みは' . $conf . '%で、ほかの艇が勝つ余地も大きいレースです。';
+	} else {
+		$lines[] = '◎の1着の見込みは' . $conf . '%で上位の差も小さく、どの艇にもチャンスがある混戦です。';
+	}
 	$out    .= '<ul class="kt-reason-text">';
 	foreach ( $lines as $l ) {
 		$out .= '<li>' . esc_html( $l ) . '</li>';
