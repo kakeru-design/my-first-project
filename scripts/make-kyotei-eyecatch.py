@@ -152,3 +152,61 @@ def bank(d):
 
 
 make("shitei-ginko-erabikata", EYE / "kaishuuritsu-towa.jpg", ["テレボートの", "指定銀行と選び方"], "口座はどこを選べばいい?", bank, flip=True)
+
+
+# --- 2026-12 データ記事 ---
+BLUE = (120, 180, 255)
+
+
+def big(num, cap, note):
+    def draw(d):
+        panel(d, (660, 140, 1120, 490))
+        d.text((890, 200), cap, font=f(28), fill="white", anchor="mm")
+        d.text((890, 300), num, font=f(110), fill=YEL, anchor="mm")
+        d.text((890, 410), note, font=f(26, False), fill=(200, 215, 240), anchor="mm")
+    return draw
+
+
+make("honmei-katai-race", EYE / "kaishuuritsu-towa.jpg", ["本命が堅い", "レースの見分け方"], "勝負度A〜Dで◎の1着率を比較", lambda d: bars(
+    d, 690, 170, [("勝負度A", 74.4), ("勝負度B", 62.6), ("勝負度C", 48.3), ("勝負度D", 36.9)], 80,
+    [YEL, YEL, BLUE, BLUE]))
+
+make("yushosen-yosou", EYE / "course-betsu-shoritsu.jpg", ["優勝戦は", "1号艇が強い?"], "174レースの結果で見る傾向",
+     big("70.7%", "優勝戦の1号艇1着率", "全レース平均は55.6%"), flip=True)
+
+make("kyubetsu-a1-b1", EYE / "kyotei-kaikata-kihon.jpg", ["A1・A2・B1・B2", "の違い"], "級別で1号艇の1着率はどう変わる?", lambda d: bars(
+    d, 690, 170, [("A1", 69.6), ("A2", 61.3), ("B1", 41.6), ("B2", 35.4)], 80, [YEL, YEL, BLUE, BLUE]))
+
+make("mansyu-jouken", EYE / "sanrentan-towa.jpg", ["万舟券が出やすい", "レースの条件"], "1万1,000レースで見る荒れるレース",
+     big("32.7%", "1号艇が負けたときの万舟率", "1号艇が勝ったときは3.5%"))
+
+make("kaze-nami", EYE / "motor-2rentai.jpg", ["風と波で変わる", "1コースの強さ"], "強風・高波のレースの傾向", lambda d: bars(
+    d, 690, 150, [("風0〜1m", 57.4), ("風6m以上", 49.1), ("波0〜2cm", 58.0), ("波6cm以上", 48.8)], 70,
+    [YEL, BLUE, YEL, BLUE]), flip=True)
+
+make("race-bangou", EYE / "motor-2rentai.jpg", ["1R〜12Rの", "傾向"], "レース番号別の1コース1着率", lambda d: bars(
+    d, 690, 150, [("1R", 56.9), ("3R", 46.6), ("5R", 57.8), ("10R", 59.4), ("11R", 69.8), ("12R", 69.7)], 80,
+    [YEL, BLUE, YEL, YEL, YEL, YEL]))
+
+make("nighter-morning", EYE / "kaishuuritsu-towa.jpg", ["ナイター・", "モーニング・デイ"], "開催時間帯別の1コース1着率", lambda d: bars(
+    d, 690, 190, [("モーニング", 55.9), ("デイ", 54.6), ("ナイター", 58.8)], 70), flip=True)
+
+
+def wakunari(d):
+    panel(d, (660, 120, 1120, 510))
+    d.text((890, 170), "完全な枠なり", font=f(30), fill="white", anchor="mm")
+    for i in range(6):
+        lane(d, 700 + i * 66, 220, i + 1, 54)
+    d.text((890, 360), "83.1%", font=f(100), fill=YEL, anchor="mm")
+    d.text((890, 460), "1号艇の1コース進入は99.3%", font=f(26, False), fill=(200, 215, 240), anchor="mm")
+
+
+make("shinnyu-wakunari", EYE / "course-betsu-shoritsu.jpg", ["進入は", "枠なりが基本?"], "前づけの割合と1号艇への影響", wakunari)
+
+make("touchi-shoritsu", EYE / "sanrentan-towa.jpg", ["当地勝率は", "役に立つ?"], "全国勝率との差で見る1号艇の1着率", lambda d: bars(
+    d, 690, 150, [("全国5未満", 38.1), ("全国5点台", 56.0), ("全国6点台", 68.4), ("全国7点台", 72.0)], 80,
+    [BLUE, YEL, YEL, YEL]), flip=True)
+
+make("setsu-nichime", EYE / "kyotei-kaikata-kihon.jpg", ["初日と最終日で", "傾向は変わる?"], "開催日ごとの1コース1着率", lambda d: bars(
+    d, 690, 150, [("1日目", 52.1), ("2日目", 53.3), ("3日目", 53.6), ("4日目", 54.5), ("5日目", 63.6), ("6日目", 62.5)], 70,
+    [BLUE, YEL, YEL, YEL, YEL, YEL]))
