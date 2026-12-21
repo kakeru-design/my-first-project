@@ -342,3 +342,8 @@ html.fzg-lock { overflow: hidden; }
 .fz-pager { display: flex; justify-content: center; gap: 12px; margin: 20px 0; }
 .fz-pager a { padding: 10px 22px; border-radius: 999px; border: 1px solid var(--c-border, #ccc); color: inherit; text-decoration: none; }
 .fz-mylist .fz-clear-hist { background: none; border: 0; cursor: pointer; color: var(--c-muted, #888); font-size: .82rem; }
+
+/* アダルトグッズのページ(/goods/) */
+.fz-goods-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.fz-goods-jump a { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--c-border, #333); color: inherit; text-decoration: none; font-size: .82rem; }
+.fz-goods-jump a:hover { border-color: var(--c-primary, #ff3d7f); color: var(--c-primary, #ff3d7f); }

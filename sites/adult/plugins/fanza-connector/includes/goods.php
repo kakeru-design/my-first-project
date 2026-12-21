@@ -80,3 +80,30 @@ function fz_goods_html( $atts = array() ) {
 	return $out . '</div></section>';
 }
 add_shortcode( 'fanza_goods', 'fz_goods_html' );
+
+/* ------------------------------------------------------------------
+ * アダルトグッズの専用ページ /goods/
+ * ------------------------------------------------------------------ */
+
+add_action(
+	'init',
+	function () {
+		add_rewrite_rule( '^goods/?$', 'index.php?fz_view=goods', 'top' );
+	},
+	9 // pages.php の書き換えルールの反映(優先度10)より前に登録する
+);
+
+function fz_goods_url() {
+	return home_url( '/goods/' );
+}
+
+function fz_goods_page_html() {
+	$out  = '<article class="fz-profile fz-goods-page">';
+	$out .= '<header class="fz-profile-head"><div><h1 class="fz-profile-name">アダルトグッズの人気ランキング・新作</h1><p class="fz-profile-ruby">FANZA通販のグッズ</p></div></header>';
+	$out .= '<p class="fz-profile-lead">FANZA通販で売れているアダルトグッズを、人気順・新着順・評価の高い順にまとめています。価格や在庫は変わることがあるため、購入前にFANZA通販の販売ページでご確認ください。</p>';
+	$out .= '<nav class="fz-goods-jump"><a href="#goods-rank">人気ランキング</a><a href="#goods-new">新着</a><a href="#goods-review">評価が高い</a></nav>';
+	$out .= '<div id="goods-rank">' . fz_goods_html( array( 'title' => '人気ランキング', 'sub' => 'いま売れている順', 'sort' => 'rank', 'hits' => 20 ) ) . '</div>';
+	$out .= '<div id="goods-new">' . fz_goods_html( array( 'title' => '新着グッズ', 'sub' => '最近発売されたグッズ', 'sort' => 'date', 'hits' => 12 ) ) . '</div>';
+	$out .= '<div id="goods-review">' . fz_goods_html( array( 'title' => '評価が高いグッズ', 'sub' => 'レビューの評価が高い順', 'sort' => 'review', 'hits' => 12 ) ) . '</div>';
+	return $out . '</article>';
+}

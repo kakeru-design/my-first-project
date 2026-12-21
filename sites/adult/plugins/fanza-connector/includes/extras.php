@@ -84,6 +84,9 @@ add_action(
 );
 
 function fz_extra_view( $view ) {
+	if ( 'goods' === $view ) {
+		return array( 'view' => 'goods', 'indexed' => true );
+	}
 	if ( 'mylist' === $view ) {
 		return array( 'view' => 'mylist', 'indexed' => false );
 	}
@@ -97,7 +100,7 @@ function fz_extra_view( $view ) {
 }
 
 function fz_extra_view_url( array $v ) {
-	return in_array( $v['view'], array( 'search', 'mylist' ), true ) ? home_url( '/' . $v['view'] . '/' ) : null;
+	return in_array( $v['view'], array( 'search', 'mylist', 'goods' ), true ) ? home_url( '/' . $v['view'] . '/' ) : null;
 }
 
 function fz_extra_view_meta( array $v ) {
@@ -107,6 +110,12 @@ function fz_extra_view_meta( array $v ) {
 				'title' => '作品を絞り込んで探す|割引率・価格・収録時間・評価で検索',
 				'desc'  => 'FANZAの人気作品・新作を、割引率・価格・収録時間・レビューの評価・ジャンルで絞り込んで探せます。毎朝の価格の記録をもとに、いまの価格で並べ替えできます。',
 				'crumb' => array( array( '', '絞り込み検索' ) ),
+			);
+		case 'goods':
+			return array(
+				'title' => 'アダルトグッズの人気ランキング・新作|FANZA通販',
+				'desc'  => 'FANZA通販で売れているアダルトグッズを、人気ランキング・新着・評価の高い順にまとめています。',
+				'crumb' => array( array( '', 'アダルトグッズ' ) ),
 			);
 		case 'mylist':
 			return array(
@@ -124,6 +133,8 @@ function fz_extra_view_html( array $v ) {
 			return fz_search_page_html();
 		case 'mylist':
 			return fz_mylist_page_html();
+		case 'goods':
+			return fz_goods_page_html();
 	}
 	return null;
 }

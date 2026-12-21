@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const FZ_REWRITE_VERSION = '7';
+const FZ_REWRITE_VERSION = '8';
 const FZ_REG_OPTION      = 'fz_registry';
 const FZ_REG_MAX         = 600;
 
@@ -240,7 +240,7 @@ function fz_view() {
 	if ( in_array( $view, array( 'item', 'maker', 'list' ), true ) ) {
 		return $cache = fz_item_view( $view, $id );
 	}
-	if ( in_array( $view, array( 'search', 'mylist' ), true ) ) {
+	if ( in_array( $view, array( 'search', 'mylist', 'goods' ), true ) ) {
 		return $cache = fz_extra_view( $view );
 	}
 	fz_registry_refresh();
@@ -914,7 +914,7 @@ add_shortcode( 'fanza_browse', 'fz_browse_html' );
 
 function fz_all_view_urls() {
 	$reg  = fz_registry();
-	$urls = array( home_url( '/sale/' ), home_url( '/genre/' ), home_url( '/search/' ) );
+	$urls = array( home_url( '/sale/' ), home_url( '/genre/' ), home_url( '/search/' ), home_url( '/goods/' ) );
 	if ( $reg['actress'] ) {
 		$urls[] = home_url( '/actress/' );
 	}

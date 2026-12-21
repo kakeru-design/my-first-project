@@ -56,7 +56,7 @@ add_action(
 		echo do_shortcode( '[fanza_ending_soon floor="videoa" hits="8" more="' . esc_url( home_url( '/sale/videoa/#ending' ) ) . '"]' );
 		echo do_shortcode( '[fanza_items floor="videoa" title="人気の作品" sub="いま売れている作品" sort="rank" hits="8"]' );
 		echo do_shortcode( '[fanza_items floor="videoa" title="新着作品" sub="最近配信された作品" sort="date" hits="8"]' );
-		echo do_shortcode( '[fanza_goods title="人気のアダルトグッズ" sub="FANZA通販で売れているグッズ" sort="rank" hits="8"]' );
+		echo do_shortcode( '[fanza_goods title="人気のアダルトグッズ" sub="FANZA通販で売れているグッズ" sort="rank" hits="4" more="' . esc_url( home_url( '/goods/' ) ) . '"]' ); // 一覧は /goods/
 		echo do_shortcode( '[fanza_browse]' );
 	}
 );
@@ -81,6 +81,7 @@ add_action(
 		<nav class="header-tools" aria-label="探す">
 			<a href="<?php echo esc_url( home_url( '/search/' ) ); ?>">絞り込み検索</a>
 			<a href="<?php echo esc_url( home_url( '/sale/' ) ); ?>">今日の値下げ</a>
+			<a href="<?php echo esc_url( home_url( '/goods/' ) ); ?>">アダルトグッズ</a>
 			<a href="<?php echo esc_url( home_url( '/mylist/' ) ); ?>">♡ お気に入り<span class="fz-fav-count" hidden></span></a>
 		</nav>
 		<?php endif; ?>
