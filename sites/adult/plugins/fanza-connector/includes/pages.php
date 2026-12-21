@@ -994,6 +994,9 @@ function fz_floor_page_html( $fk ) {
 	$out .= '<header class="fz-profile-head"><div><h1 class="fz-profile-name">' . esc_html( $f['name'] ) . 'のセール・人気作品</h1></div></header>';
 	$out .= '<p class="fz-profile-lead">' . esc_html( $f['name'] ) . 'の今日の値下げ・セール中の作品と、人気作品・新作をまとめています。価格は毎朝記録したものです。購入前にFANZAの販売ページで最新の価格をご確認ください。</p>';
 	$out .= fz_floor_nav_html( $fk );
+	if ( function_exists( 'fz_gacha_html' ) ) {
+		$out .= fz_gacha_html( array( 'floor' => $fk ) ); // その売り場の作品だけのガチャ
+	}
 	if ( function_exists( 'fz_pt_snapshot' ) ) {
 		$rows = array_values( array_filter( fz_pt_snapshot()['rows'], fn( $r ) => fz_item_floor_key( $r['item'] ) === $fk ) );
 		$sale = array_slice( fz_pt_discount_ranking( $rows ), 0, 8 );
