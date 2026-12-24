@@ -278,3 +278,86 @@ details.kt-venue-day .kt-races, details.kt-venue-day .kt-venue-event { margin: 0
 .kt-fold[open] > summary .kt-h2 { margin-bottom: 12px; }
 .kt-fold > summary::after { content: "＋"; position: absolute; right: 4px; top: 0; width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 50%; background: var(--c-surface, #f1f5fc); color: var(--c-primary, #0b5fd6); font-weight: 700; }
 .kt-fold[open] > summary::after { content: "－"; }
+
+/* ===== レースページ(0.16) ===== */
+/* 6艇の中でいちばん良い数字 */
+.kt-bv { display: inline-block; padding: 1px 6px; border: 2px solid #e03131; border-radius: 999px; color: #c92a2a; font-weight: 700; line-height: 1.4; }
+.kt-entries td small.kt-bv { display: table; margin: 2px auto 0; padding: 0 5px; font-size: .7rem; color: #c92a2a; }
+.kt-best-key { display: inline-block; width: 1.3em; height: 1.3em; line-height: 1.1em; text-align: center; border: 2px solid #e03131; border-radius: 50%; color: transparent; vertical-align: -.25em; margin-right: 2px; }
+/* 1R〜12Rの帯 */
+.kt-rstrip { margin: 10px 0 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.kt-rstrip ol { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0 0 4px; }
+.kt-rstrip li { flex: 0 0 auto; }
+.kt-rstrip a, .kt-rstrip li > span { display: flex; flex-direction: column; align-items: center; min-width: 52px; padding: 5px 6px; border: 1px solid var(--c-border, #ddd); border-radius: 8px; color: inherit; text-decoration: none; line-height: 1.25; }
+.kt-rstrip b { font-size: .9rem; }
+.kt-rstrip em { font-style: normal; font-size: .68rem; color: var(--c-muted, #666); white-space: nowrap; }
+.kt-rstrip .is-done a { background: var(--c-surface, #f1f5fc); }
+.kt-rstrip .is-hit a, .kt-rstrip .is-hit > span { border-color: #e03131; }
+.kt-rstrip em.is-hit { color: #e03131; font-weight: 700; }
+.kt-rstrip .is-soon em { color: #e03131; font-weight: 700; }
+.kt-rstrip .is-current > span { background: var(--c-primary, #0b5fd6); border-color: var(--c-primary, #0b5fd6); color: #fff; }
+.kt-rstrip .is-current em { color: #fff; }
+/* 水面の1行 */
+.kt-cond { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 4px 0 10px; font-size: .88rem; font-weight: 700; }
+.kt-cond small { font-weight: 400; font-size: .72rem; color: var(--c-muted, #666); }
+.kt-cond .is-strong { color: #c92a2a; }
+.kt-cond.is-wait { font-weight: 400; font-size: .8rem; color: var(--c-muted, #666); }
+.kt-cond-note { margin-top: -6px; }
+/* タブ */
+.kt-tabs { display: none; }
+.kt-tabs-on .kt-tabs { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 6px 0 14px; padding: 6px 0; background: var(--c-bg, #fff); border-bottom: 2px solid var(--c-border, #ddd); }
+.kt-tabs a { display: block; padding: 9px 4px; border-radius: 8px; text-align: center; font-weight: 700; font-size: .88rem; color: var(--c-muted, #555); text-decoration: none; background: var(--c-surface, #f1f5fc); }
+.kt-tabs a.is-on { background: var(--c-primary, #0b5fd6); color: #fff; }
+.kt-panel[hidden] { display: none; }
+/* スタート展示の図 */
+.kt-stchart { display: grid; gap: 6px; padding: 12px 10px; border-radius: 10px; background: #0a2a5c; }
+.kt-st-row { display: grid; grid-template-columns: 18px 1fr 52px; align-items: center; gap: 8px; color: #fff; }
+.kt-st-c { font-size: .8rem; opacity: .7; text-align: center; }
+.kt-st-lane { position: relative; height: 30px; overflow: hidden; background: linear-gradient(to right, transparent 0, transparent 90%, #ff6b6b 90%, #ff6b6b calc(90% + 2px), transparent calc(90% + 2px)); border-bottom: 1px dashed rgb(255 255 255 / .2); }
+.kt-st-boat { position: absolute; top: 2px; transform: translateX(-100%); transition: left .6s ease; }
+.kt-st-boat::before { content: ""; position: absolute; right: 100%; top: 50%; width: 40px; height: 2px; background: linear-gradient(to left, rgb(255 255 255 / .5), transparent); }
+.kt-st-v { font-size: .9rem; font-weight: 700; text-align: right; font-feature-settings: "tnum"; }
+.kt-st-row.is-best .kt-st-v { color: #ffd43b; }
+.kt-st-row.is-f .kt-st-v { color: #ff6b6b; }
+/* 今日の的中の帯 */
+.kt-ticker { display: flex; align-items: stretch; margin: 6px 0 12px; border-radius: 10px; overflow: hidden; border: 1px solid #ffc9c9; background: #fff5f5; font-size: .85rem; }
+.kt-ticker-label { flex: none; display: flex; align-items: center; gap: 4px; padding: 6px 10px; background: #e03131; color: #fff; font-weight: 700; font-size: .78rem; }
+.kt-ticker-label b { background: #fff; color: #e03131; border-radius: 999px; padding: 0 6px; font-size: .75rem; }
+.kt-ticker-view { flex: 1; overflow: hidden; }
+.kt-ticker-track { display: flex; width: max-content; animation: kt-tick calc(var(--n, 6) * 3.5s) linear infinite; }
+.kt-ticker-track.is-still { animation: none; }
+.kt-ticker-dup { display: flex; }
+.kt-ticker a { display: inline-flex; gap: 6px; align-items: baseline; padding: 7px 12px; white-space: nowrap; color: #c92a2a; text-decoration: none; font-weight: 700; }
+.kt-ticker a b { color: var(--c-text, #1b2333); font-weight: 700; }
+.kt-ticker:hover .kt-ticker-track { animation-play-state: paused; }
+@keyframes kt-tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .kt-ticker-track { animation: none; } .kt-ticker-view { overflow-x: auto; } .kt-ticker-dup { display: none; } }
+
+/* 会員コード */
+.kt-lock { margin: 12px 0; padding: 14px; border: 1px dashed var(--c-primary, #0b5fd6); border-radius: 10px; background: var(--c-surface, #f1f5fc); font-size: .88rem; }
+.kt-lock p { margin: 0 0 8px; }
+.kt-lock-title { font-weight: 700; }
+.kt-lock-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 !important; }
+.kt-btn { display: inline-block; padding: 9px 16px; border: 0; border-radius: 999px; background: var(--c-primary, #0b5fd6); color: #fff !important; font-weight: 700; font-size: .88rem; text-decoration: none; cursor: pointer; }
+.kt-btn.is-sub { background: #fff; color: var(--c-primary, #0b5fd6) !important; border: 1px solid var(--c-primary, #0b5fd6); }
+.kt-member-form { margin: 16px 0; }
+.kt-member-form label { display: block; font-weight: 700; margin-bottom: 6px; }
+.kt-member-form div { display: flex; gap: 8px; }
+.kt-member-form input { flex: 1; min-width: 0; padding: 9px 12px; border: 1px solid var(--c-border, #ccc); border-radius: 8px; font-size: 1rem; }
+.kt-member-msg { padding: 10px 12px; border-radius: 8px; font-size: .9rem; }
+.kt-member-msg.is-ok { background: #ebfbee; color: #2b8a3e; }
+.kt-member-msg.is-ng { background: #fff5f5; color: #c92a2a; }
+.kt-member-points { font-size: .88rem; padding-left: 1.2em; }
+
+/* みんなの本命 */
+.kt-mv-grid { display: grid; gap: 6px; }
+.kt-mv-btn { position: relative; display: grid; grid-template-columns: auto 6.5em 1fr 3em; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 1px solid var(--c-border, #ddd); border-radius: 10px; background: #fff; font: inherit; font-size: .88rem; text-align: left; color: inherit; cursor: pointer; }
+.kt-mv-btn:not(:disabled):hover { border-color: var(--c-primary, #0b5fd6); }
+.kt-mv-btn:disabled { cursor: default; }
+.kt-mv-btn.is-mine { border: 2px solid var(--c-primary, #0b5fd6); background: var(--c-surface, #f1f5fc); }
+.kt-mv-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.kt-mv-bar { height: 10px; border-radius: 999px; background: var(--c-surface, #eef2f8); overflow: hidden; }
+.kt-mv-bar i { display: block; height: 100%; background: var(--c-primary, #0b5fd6); border-radius: 999px; transition: width .5s ease; }
+.kt-mv-pct { text-align: right; font-weight: 700; font-feature-settings: "tnum"; }
+.kt-mv-total { margin: 8px 0 0; font-size: .82rem; color: var(--c-muted, #555); }
+.kt-mv-vs { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 10px 12px; border-radius: 10px; background: var(--c-surface, #f1f5fc); font-size: .9rem; }

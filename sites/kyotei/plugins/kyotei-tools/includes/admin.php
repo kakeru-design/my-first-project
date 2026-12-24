@@ -177,6 +177,7 @@ function kt_render_admin() {
 			通知の登録数: <?php global $wpdb; echo (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . kt_push_table() ); // phpcs:ignore WordPress.DB ?>件</small></p>
 		</form>
 		<?php echo kt_note_admin_html(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+		<?php echo kt_member_admin_html(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		<?php
 		echo kt_copy_box_html( 'kt-sns', '今日のSNS投稿文(X・Threads)', kt_sns_text(), 9, true, '今日の番組表がまだ取り込まれていません。' ); // phpcs:ignore WordPress.Security.EscapeOutput
 		echo kt_copy_box_html( 'kt-ch-today', '1万円チャレンジの宣伝文(今日の3レース・朝に投稿)', kt_challenge_sns_text( 'today' ), 12, true, '今日のチャレンジのレースがまだ決まっていません(前日21時か、今日の朝7時半ごろに決まります)。' ); // phpcs:ignore

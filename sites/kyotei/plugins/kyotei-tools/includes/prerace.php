@@ -184,23 +184,35 @@ function kt_prerace_html( array $r ) {
 	}
 	$b   = $p2['before'];
 	$out = '<section class="kt-section kt-prerace"><h2 class="kt-h2">直前予想<small>' . esc_html( wp_date( 'G:i', (int) $p2['made_at'] ) ) . '時点の展示・オッズ</small></h2>';
-	$out .= '<p class="kt-weather">' . esc_html( trim( ( $b['weather'] ?? '' ) . ' / 風 ' . ( $b['wind']['dir'] ?? '' ) . ' ' . ( $b['wind']['m'] ?? '-' ) . 'm / 波 ' . ( $b['wave'] ?? '-' ) . 'cm' ) ) . '</p>';
-	$out .= '<div class="kt-table-wrap"><table class="kt-entries"><thead><tr><th>枠</th><th>展示<br>タイム</th><th>展示<br>進入</th><th>朝の予想</th><th>直前予想</th></tr></thead><tbody>';
+	$ex   = array_map( fn( $x ) => ! empty( $x['exhibit'] ) ? $x['exhibit'] : null, $b['boats'] ?? array() );
+	$sts  = array_map( fn( $x ) => ( $v = kt_st_value( $x['st'] ?? '' ) ) !== null && $v >= 0 ? $v : null, $b['boats'] ?? array() );
+	$bex  = kt_best_boats( $ex, 'min' );
+	$bst  = kt_best_boats( $sts, 'min' );
+	$bp2  = kt_best_boats( $p2['prob'] ?? array() );
+	$out .= '<div class="kt-table-wrap"><table class="kt-entries"><thead><tr><th>枠</th><th>展示<br>タイム</th><th>展示<br>ST</th><th>展示<br>進入</th><th>チルト</th><th>朝の予想</th><th>直前予想</th></tr></thead><tbody>';
 	foreach ( $r['program']['entries'] as $bt => $e ) {
 		$x    = $b['boats'][ $bt ] ?? array();
-		$out .= '<tr><td>' . kt_boat_html( $bt ) . '</td><td>' . esc_html( isset( $x['exhibit'] ) && $x['exhibit'] ? number_format( $x['exhibit'], 2 ) : '-' ) . '</td><td>' . esc_html( $x['course'] ?? '-' ) . '</td>'
+		$out .= '<tr><td>' . kt_boat_html( $bt ) . '</td>'
+			. kt_best_td( esc_html( isset( $x['exhibit'] ) && $x['exhibit'] ? number_format( $x['exhibit'], 2 ) : '-' ), in_array( $bt, $bex, true ) )
+			. kt_best_td( esc_html( '' !== (string) ( $x['st'] ?? '' ) ? $x['st'] : '-' ), in_array( $bt, $bst, true ) )
+			. '<td>' . esc_html( $x['course'] ?? '-' ) . '</td>'
+			. '<td>' . esc_html( isset( $x['tilt'] ) && null !== $x['tilt'] ? number_format( $x['tilt'], 1 ) : '-' ) . '</td>'
 			. '<td>' . esc_html( ( $r['pred']['marks'][ $bt ] ?? '' ) . ' ' . number_format( 100 * ( $r['pred']['prob'][ $bt ] ?? 0 ) ) . '%' ) . '</td>'
-			. '<td class="kt-mark"><b>' . esc_html( $p2['marks'][ $bt ] ?? '' ) . '</b><small>' . esc_html( number_format( 100 * ( $p2['prob'][ $bt ] ?? 0 ) ) ) . '%</small></td></tr>';
-	}
-	$out .= '</tbody></table></div>';
-	$out .= '<div class="kt-table-wrap"><table class="kt-months"><thead><tr><th>直前の買い目</th><th>見込み</th><th>オッズ</th><th>期待値</th></tr></thead><tbody>';
-	foreach ( $p2['ev'] as $bt => $v ) {
-		$out .= '<tr><td><b>' . esc_html( $bt ) . '</b></td><td>' . esc_html( number_format( 100 * $v['prob'], 1 ) ) . '%</td><td>' . esc_html( null !== $v['odds'] ? number_format( $v['odds'], 1 ) . '倍' : '-' ) . '</td><td class="' . ( null !== $v['ev'] && $v['ev'] >= 1 ? 'kt-ev-good' : '' ) . '">' . esc_html( null !== $v['ev'] ? number_format( $v['ev'], 2 ) : '-' ) . '</td></tr>';
+			. '<td class="kt-mark"><b>' . esc_html( $p2['marks'][ $bt ] ?? '' ) . '</b><small' . ( in_array( $bt, $bp2, true ) ? ' class="kt-bv"' : '' ) . '>' . esc_html( number_format( 100 * ( $p2['prob'][ $bt ] ?? 0 ) ) ) . '%</small></td></tr>';
 	}
 	$out .= '</tbody></table></div>';
 	$out .= '<p class="kt-bets kt-bets-simple"><b>堅く行くなら(単勝・複勝)</b>単勝 ◎' . (int) $p2['order'][0] . '号艇 / 複勝 ◎' . (int) $p2['order'][0] . '号艇</p>';
-	if ( ! empty( $p2['value'] ) ) {
-		$out .= '<p class="kt-bets"><b>期待値の高い組み合わせ(参考)</b>' . implode( ' / ', array_map( fn( $k, $v ) => esc_html( $k . '(' . number_format( $v['odds'], 1 ) . '倍・期待値' . number_format( $v['ev'], 2 ) . ')' ), array_keys( $p2['value'] ), $p2['value'] ) ) . '</p>';
+	if ( ! function_exists( 'kt_member_can_see' ) || kt_member_can_see( $r ) ) {
+		$out .= '<div class="kt-table-wrap"><table class="kt-months"><thead><tr><th>直前の買い目</th><th>見込み</th><th>オッズ</th><th>期待値</th></tr></thead><tbody>';
+		foreach ( $p2['ev'] as $bt => $v ) {
+			$out .= '<tr><td><b>' . esc_html( $bt ) . '</b></td><td>' . esc_html( number_format( 100 * $v['prob'], 1 ) ) . '%</td><td>' . esc_html( null !== $v['odds'] ? number_format( $v['odds'], 1 ) . '倍' : '-' ) . '</td><td class="' . ( null !== $v['ev'] && $v['ev'] >= 1 ? 'kt-ev-good' : '' ) . '">' . esc_html( null !== $v['ev'] ? number_format( $v['ev'], 2 ) : '-' ) . '</td></tr>';
+		}
+		$out .= '</tbody></table></div>';
+		if ( ! empty( $p2['value'] ) ) {
+			$out .= '<p class="kt-bets"><b>期待値の高い組み合わせ(参考)</b>' . implode( ' / ', array_map( fn( $k, $v ) => esc_html( $k . '(' . number_format( $v['odds'], 1 ) . '倍・期待値' . number_format( $v['ev'], 2 ) . ')' ), array_keys( $p2['value'] ), $p2['value'] ) ) . '</p>';
+		}
+	} else {
+		$out .= kt_member_lock_html();
 	}
 	$out .= '<p class="kt-note">直前予想は、展示タイムと展示の進入(入ったコースの、その場での強さ)を加えた見込みです。期待値は「的中の見込み×オッズ」です。1.00を超えると、計算上は払戻の見込みが購入額を上回ります。ただし見込みはデータからの推定で、オッズは締切までに変わります。的中や利益を保証するものではありません。</p></section>';
 	return $out;
