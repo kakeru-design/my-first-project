@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const KT_REWRITE_VERSION = '4'; // ページを増やしたら上げる(書き換えルールを作り直す)
+const KT_REWRITE_VERSION = '5'; // ページを増やしたら上げる(書き換えルールを作り直す)
 
 add_action(
 	'init',
