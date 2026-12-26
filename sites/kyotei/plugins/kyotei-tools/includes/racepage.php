@@ -123,8 +123,8 @@ function kt_st_chart_html( array $r ) {
 	$changed = array_filter( $rows, fn( $row, $c ) => $row[0] !== $c, ARRAY_FILTER_USE_BOTH );
 	$out     = '<div class="kt-stchart" role="img" aria-label="スタート展示のST">';
 	foreach ( $rows as $c => [ $no, $st, $v ] ) {
-		// ST 0.00 が線の位置(右から10%)、0.40 で左端。フライングは線の右側
-		$pos  = null === $v ? 0 : max( 0, min( 100, 90 - ( $v / 0.40 ) * 82 ) );
+		// 艇の右端の位置(%)。ST 0.00 が線(90%)、0.40 で 12%。それより遅い・不明は 10%(艇が左にはみ出して見えなくならないように)
+		$pos  = null === $v ? 10 : max( 10, min( 100, 90 - ( $v / 0.40 ) * 78 ) );
 		$out .= '<div class="kt-st-row' . ( in_array( $no, $best, true ) ? ' is-best' : '' ) . ( null !== $v && $v < 0 ? ' is-f' : '' ) . '">'
 			. '<span class="kt-st-c">' . (int) $c . '</span>'
 			. '<span class="kt-st-lane"><span class="kt-st-boat" style="left:' . esc_attr( number_format( $pos, 1, '.', '' ) ) . '%">' . kt_boat_html( $no ) . '</span></span>'

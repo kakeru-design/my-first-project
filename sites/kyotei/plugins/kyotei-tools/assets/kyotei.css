@@ -282,7 +282,7 @@ details.kt-venue-day .kt-races, details.kt-venue-day .kt-venue-event { margin: 0
 /* ===== レースページ(0.16) ===== */
 /* 6艇の中でいちばん良い数字 */
 .kt-bv { display: inline-block; padding: 1px 6px; border: 2px solid #e03131; border-radius: 999px; color: #c92a2a; font-weight: 700; line-height: 1.4; }
-.kt-entries td small.kt-bv { display: table; margin: 2px auto 0; padding: 0 5px; font-size: .7rem; color: #c92a2a; }
+.kt-entries td small.kt-bv { display: table; border-collapse: separate; margin: 2px auto 0; padding: 0 5px; font-size: .7rem; color: #c92a2a; }
 .kt-best-key { display: inline-block; width: 1.3em; height: 1.3em; line-height: 1.1em; text-align: center; border: 2px solid #e03131; border-radius: 50%; color: transparent; vertical-align: -.25em; margin-right: 2px; }
 /* 1R〜12Rの帯 */
 .kt-rstrip { margin: 10px 0 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
