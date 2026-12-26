@@ -361,3 +361,15 @@ details.kt-venue-day .kt-races, details.kt-venue-day .kt-venue-event { margin: 0
 .kt-mv-pct { text-align: right; font-weight: 700; font-feature-settings: "tnum"; }
 .kt-mv-total { margin: 8px 0 0; font-size: .82rem; color: var(--c-muted, #555); }
 .kt-mv-vs { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 10px 12px; border-radius: 10px; background: var(--c-surface, #f1f5fc); font-size: .9rem; }
+
+/* 展開のアニメーション */
+.kt-anim { margin: 10px 0 14px; }
+.kt-anim-stage svg { display: block; width: 100%; height: auto; border-radius: 10px; }
+.kt-anim-cap { margin: 8px 0 6px; font-weight: 700; font-size: .92rem; min-height: 1.4em; }
+.kt-anim-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.kt-anim-btns button { padding: 6px 10px; border: 1px solid var(--c-border, #ccd); border-radius: 999px; background: #fff; font: inherit; font-size: .8rem; color: inherit; cursor: pointer; }
+.kt-anim-btns button.is-on { background: var(--c-primary, #0b5fd6); border-color: var(--c-primary, #0b5fd6); color: #fff; font-weight: 700; }
+.kt-anim-btns button.is-result { border-color: #e03131; }
+.kt-anim-btns button.is-result.is-on { background: #e03131; }
+.kt-anim-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 8px 0 0; font-size: .72rem; color: var(--c-muted, #666); }
+.kt-anim-again { padding: 4px 10px; border: 1px solid var(--c-border, #ccd); border-radius: 6px; background: #fff; font: inherit; font-size: .78rem; cursor: pointer; }

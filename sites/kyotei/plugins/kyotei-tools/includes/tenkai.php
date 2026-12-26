@@ -145,6 +145,7 @@ function kt_tenkai_html( array $r ) {
 	}
 	$out  = '<section class="kt-section kt-tenkai"><h2 class="kt-h2">展開予測<small>' . ( 'pred2' === $t['which'] ? '直前予想(展示の進入)から' : '朝の予想から' ) . '</small></h2>';
 	$out .= '<p class="kt-tenkai-main">' . esc_html( kt_tenkai_text( $t ) ) . '</p>';
+	$out .= kt_tenkai_anim_html( $r, $t );
 	$out .= '<p class="kt-tenkai-course"><b>進入の想定</b>' . esc_html( implode( ' ', str_split( kt_tenkai_courses_text( $t ) ) ) ) . ( 'exhibit' === $t['source'] ? '(スタート展示の進入)' : '(枠なり)' ) . '</p>';
 	$out .= '<ul class="kt-kima">';
 	foreach ( $t['kimarite'] as $k => $p ) {
@@ -210,4 +211,93 @@ function kt_tenkai_verify( array $r, $which = 'pred' ) {
 		'scenario_hit' => $sc && $winner === $sc['boat'] && $kima === $sc['kimarite'],
 		'tenkai'       => $t,
 	);
+}
+
+/**
+ * 展開のアニメーション(assets/tenkai.js が描く)のデータ
+ * 筋書き: 展開予測の上位3つ+結果が出ていれば実際の決まり手
+ */
+function kt_tenkai_anim_html( array $r, array $t ) {
+	$pred = $r[ $t['which'] ] ?? array();
+	$prob = (array) ( $pred['prob'] ?? array() );
+	if ( count( $prob ) < 2 || ! $t['scenarios'] ) {
+		return '';
+	}
+	$st = array();
+	foreach ( (array) ( $r['pred2']['before']['boats'] ?? array() ) as $b => $x ) {
+		$v = function_exists( 'kt_st_value' ) ? kt_st_value( $x['st'] ?? '' ) : null;
+		if ( null !== $v ) {
+			$st[ (int) $b ] = $v;
+		}
+	}
+	$boats = array();
+	foreach ( $t['courses'] as $b => $c ) {
+		$boats[] = array( 'b' => (int) $b, 'c' => (int) $c, 'st' => $st[ (int) $b ] ?? null );
+	}
+	arsort( $prob );
+	$order_for = function ( $w ) use ( $prob ) {
+		$o = array( (int) $w );
+		foreach ( array_keys( $prob ) as $b ) {
+			if ( (int) $b !== (int) $w ) {
+				$o[] = (int) $b;
+			}
+		}
+		return $o;
+	};
+	$sc = array();
+	foreach ( array_slice( $t['scenarios'], 0, 3 ) as $i => $x ) {
+		$pct  = round( 100 * $x['prob'] );
+		$sc[] = array(
+			'boat'     => (int) $x['boat'],
+			'kimarite' => $x['kimarite'],
+			'order'    => $order_for( $x['boat'] ),
+			'short'    => $x['boat'] . '号艇 ' . $x['kimarite'] . ' ' . $pct . '%',
+			'label'    => ( 0 === $i ? '本線' : '崩れるなら' ) . ': ' . $x['boat'] . '号艇の' . $x['kimarite'] . '(見込み' . $pct . '%)',
+		);
+	}
+	$start = 0;
+	$res   = $r['result'] ?? null;
+	if ( $res && ! empty( $res['kimarite'] ) && ! empty( $res['order'] ) ) {
+		$order = array();
+		$rc    = array();
+		$rst   = array();
+		foreach ( $res['order'] as $o ) {
+			$b = (int) $o['boat'];
+			if ( is_numeric( $o['place'] ) ) {
+				$order[] = $b;
+			}
+			if ( ! empty( $o['course'] ) ) {
+				$rc[ $b ] = (int) $o['course'];
+			}
+			$v = function_exists( 'kt_st_value' ) ? kt_st_value( $o['st'] ?? '' ) : null;
+			if ( null !== $v ) {
+				$rst[ $b ] = $v;
+			}
+		}
+		foreach ( $order_for( $order[0] ?? 1 ) as $b ) {
+			if ( ! in_array( $b, $order, true ) ) {
+				$order[] = $b;
+			}
+		}
+		if ( $order ) {
+			$sc[]  = array(
+				'boat'     => $order[0],
+				'kimarite' => $res['kimarite'],
+				'order'    => $order,
+				'courses'  => count( $rc ) === count( $boats ) ? (object) $rc : null,
+				'st'       => $rst ? (object) $rst : null,
+				'short'    => '結果 ' . $order[0] . '号艇 ' . $res['kimarite'],
+				'label'    => '実際の結果: ' . $order[0] . '号艇の' . $res['kimarite'] . '(進入とSTは本番のもの)',
+				'result'   => true,
+			);
+			$start = count( $sc ) - 1;
+		}
+	}
+	$data = array( 'boats' => $boats, 'scenarios' => $sc, 'start' => $start );
+	return '<div class="kt-anim" data-anim="' . esc_attr( wp_json_encode( $data, JSON_UNESCAPED_UNICODE ) ) . '">'
+		. '<div class="kt-anim-stage"></div>'
+		. '<p class="kt-anim-cap" aria-live="polite"></p>'
+		. '<div class="kt-anim-btns"></div>'
+		. '<p class="kt-anim-foot"><button type="button" class="kt-anim-again">もう一度再生</button><span>動きはイメージです(決まり手の型に、進入・ST・見込みをあてはめて自動で描いています)。</span></p>'
+		. '</div>';
 }
