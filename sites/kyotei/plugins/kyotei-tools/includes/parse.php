@@ -84,7 +84,10 @@ function kt_parse_program( $text ) {
 					'motor_no' => (int) $nums[4],
 					'motor_2'  => (float) $nums[5],
 					'boat_no'  => (int) $nums[6],
-					'boat_2'   => (float) $nums[7],
+					// ボート2連率は桁位置で読む(すぐ後ろの今節成績とつながって読めてしまうことがあるため)
+					'boat_2'   => (float) trim( substr( $raw, 58, 6 ) ),
+					// 今節成績(この節でここまでの着順。1日2文字ずつ。数字以外はフライング・欠場など)
+					'series'   => rtrim( substr( $raw, 64, 12 ) ),
 				);
 			}
 		}

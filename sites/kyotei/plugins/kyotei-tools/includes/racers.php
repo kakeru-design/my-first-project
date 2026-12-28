@@ -188,6 +188,9 @@ function kt_racers_rebuild() {
 		);
 	}
 	delete_transient( 'kt_racer_tobans' );
+	if ( function_exists( 'kt_racer_hist_build' ) ) {
+		update_option( 'kt_racer_hist', kt_racer_hist_build(), false ); // 予想に使う選手の記録(model2.php)
+	}
 	return count( $acc );
 }
 add_action( 'kt_cron_results_yesterday', fn() => kt_log( '選手ページの集計', kt_racers_rebuild() ), 30 );

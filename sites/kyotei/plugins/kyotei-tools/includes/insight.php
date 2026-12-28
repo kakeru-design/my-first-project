@@ -99,48 +99,34 @@ function kt_factors( array $r ) {
 	if ( ! $entries || ! function_exists( 'kt_factor_parts' ) ) {
 		return array();
 	}
-	$parts = kt_factor_parts( $entries );
-	$jcd   = (string) $r['jcd'];
-	// 枠: 場ごとの枠の強さ(直前予想で展示の進入があればコース)
 	$courses = array();
-	if ( ! empty( $r['pred2']['before'] ) && function_exists( 'kt_exhibit_courses' ) ) {
-		$courses = kt_exhibit_courses( $r['pred2']['before'], $entries );
-	}
-	$lane = array();
-	foreach ( $entries as $b => $e ) {
-		$lane[ $b ] = function_exists( 'kt_lane_rate' ) ? log( max( 1e-6, isset( $courses[ $b ] ) ? kt_lane_rate( $jcd, $courses[ $b ], 'c' ) : kt_lane_rate( $jcd, $b, 'w' ) ) ) : $parts[ $b ]['枠'];
-	}
-	$lm = array_sum( $lane ) / max( 1, count( $lane ) );
-	// 展示タイム(直前予想のとき)
-	$ex = array();
-	foreach ( (array) ( $r['pred2']['before']['boats'] ?? array() ) as $b => $x ) {
-		if ( isset( $entries[ $b ] ) && ! empty( $x['exhibit'] ) ) {
-			$ex[ (int) $b ] = (float) $x['exhibit'];
+	$ex      = array();
+	if ( ! empty( $r['pred2']['before'] ) ) {
+		if ( function_exists( 'kt_exhibit_courses' ) ) {
+			$courses = kt_exhibit_courses( $r['pred2']['before'], $entries );
+		}
+		foreach ( (array) ( $r['pred2']['before']['boats'] ?? array() ) as $b => $x ) {
+			if ( isset( $entries[ $b ] ) && ! empty( $x['exhibit'] ) ) {
+				$ex[ (int) $b ] = (float) $x['exhibit'];
+			}
+		}
+		if ( count( $ex ) !== count( $entries ) ) {
+			$ex = array();
 		}
 	}
-	$ex_z = array();
-	if ( $r['pred2'] && count( $ex ) === count( $entries ) && count( $ex ) > 1 ) {
-		$m  = array_sum( $ex ) / count( $ex );
-		$sd = sqrt( array_sum( array_map( fn( $v ) => ( $v - $m ) ** 2, $ex ) ) / count( $ex ) );
-		foreach ( $ex as $b => $v ) {
-			$ex_z[ $b ] = $sd > 0 ? - KT_EXHIBIT_W * ( $v - $m ) / $sd : 0;
-		}
-	}
-	$out = array();
-	foreach ( $entries as $b => $e ) {
-		$out[ $b ] = array(
-			'枠'   => $lane[ $b ] - $lm,
-			'勝率'  => $parts[ $b ]['勝率'],
-			'当地'  => $parts[ $b ]['当地成績'],
-			'モーター' => $parts[ $b ]['モーター'],
-			'級別'  => $parts[ $b ]['級別'],
-		);
-		if ( $ex_z ) {
-			$out[ $b ]['展示'] = $ex_z[ $b ] ?? 0;
+	$parts = kt_m2_scores( $entries, (string) $r['jcd'], $courses, $ex )['parts'];
+	$show  = array( '枠' => '枠', '勝率' => '勝率', '当地成績' => '当地', 'モーター' => 'モーター', '級別' => '級別', '今節' => '今節', 'ST' => 'ST', '記録' => '実績', '展示' => '展示' );
+	$out   = array();
+	foreach ( $parts as $b => $p ) {
+		foreach ( $show as $g => $label ) {
+			if ( isset( $p[ $g ] ) ) {
+				$out[ $b ][ $label ] = $p[ $g ];
+			}
 		}
 	}
 	return $out;
 }
+
 
 /** レースのページ: 偏差値・内訳・予想の根拠 */
 function kt_reason_html( array $r ) {
@@ -171,8 +157,8 @@ function kt_reason_html( array $r ) {
 	$out .= '</tbody></table></div>';
 
 	// 文章の根拠(上位2艇の、効いている材料)
-	$names = array( '枠' => '枠(コース)の有利', '勝率' => '全国勝率の高さ', '当地' => 'この場での成績の良さ', 'モーター' => 'モーターの良さ', '級別' => '級別の高さ', '展示' => '展示タイムの速さ' );
-	$weak  = array( '枠' => '枠(コース)の不利', '勝率' => '全国勝率の低さ', '当地' => 'この場での成績の悪さ', 'モーター' => 'モーターの弱さ', '級別' => '級別の低さ', '展示' => '展示タイムの遅さ' );
+	$names = array( '枠' => '枠(コース)の有利', '勝率' => '全国勝率の高さ', '当地' => 'この場での成績の良さ', 'モーター' => 'モーター・ボートの良さ', '級別' => '級別の高さ', '今節' => '今節の好調', 'ST' => 'スタートの速さ', '実績' => 'このコースでの実績', '展示' => '展示タイムの速さ' );
+	$weak  = array( '枠' => '枠(コース)の不利', '勝率' => '全国勝率の低さ', '当地' => 'この場での成績の悪さ', 'モーター' => 'モーター・ボートの弱さ', '級別' => '級別の低さ', '今節' => '今節の不調', 'ST' => 'スタートの遅さ', '実績' => 'このコースでの実績の少なさ', '展示' => '展示タイムの遅さ' );
 	$lines = array();
 	foreach ( array_slice( $order, 0, 2 ) as $i => $b ) {
 		$f = $fs[ $b ];

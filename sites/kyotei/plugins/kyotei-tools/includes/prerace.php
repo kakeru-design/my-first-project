@@ -17,7 +17,7 @@ function kt_fetch_race_page( $kind, $ymd, $jcd, $rno ) {
 	return ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) ? null : wp_remote_retrieve_body( $res );
 }
 
-/** 3連単 a-b-c の見込み(1着の見込みから順に選ぶ考え方) */
+/** 3連単 a-b-c の見込み(旧。いまは model2.php の kt_tri_prob) */
 function kt_trifecta_prob( array $p, $a, $b, $c ) {
 	$pa = $p[ $a ] ?? 0;
 	$pb = $p[ $b ] ?? 0;
@@ -36,54 +36,29 @@ function kt_trifecta_prob( array $p, $a, $b, $c ) {
  */
 function kt_predict_prerace( array $entries, array $before, $odds, $jcd = '' ) {
 	$courses = function_exists( 'kt_exhibit_courses' ) ? kt_exhibit_courses( $before, $entries ) : array();
-	$base    = kt_predict( $entries, $jcd, $courses );
-	$ex   = array();
+	$ex      = array();
 	foreach ( $before['boats'] ?? array() as $b => $x ) {
 		if ( isset( $entries[ $b ] ) && ! empty( $x['exhibit'] ) ) {
 			$ex[ (int) $b ] = (float) $x['exhibit'];
 		}
 	}
-	$score = array();
-	if ( count( $ex ) === count( $entries ) && count( $ex ) > 1 ) {
-		$m  = array_sum( $ex ) / count( $ex );
-		$sd = sqrt( array_sum( array_map( fn( $v ) => ( $v - $m ) ** 2, $ex ) ) / count( $ex ) );
-		$sd = $sd > 0 ? $sd : 1;
-		foreach ( $base['prob'] as $b => $pr ) {
-			$score[ $b ] = log( max( 1e-9, $pr ) ) - KT_EXHIBIT_W * ( ( $ex[ $b ] - $m ) / $sd ); // 展示タイムが速い(小さい)ほど上がる
-		}
-	} else {
-		foreach ( $base['prob'] as $b => $pr ) {
-			$score[ $b ] = log( max( 1e-9, $pr ) );
-		}
-	}
-	$mx  = max( $score );
-	$sum = 0;
-	foreach ( $score as $b => $s ) {
-		$score[ $b ] = exp( $s - $mx );
-		$sum        += $score[ $b ];
-	}
-	$prob = array_map( fn( $x ) => $x / $sum, $score );
-	arsort( $prob );
-	$order = array_keys( $prob );
-	$marks = array();
-	foreach ( array( '◎', '○', '▲', '△' ) as $i => $mk ) {
-		if ( isset( $order[ $i ] ) ) {
-			$marks[ $order[ $i ] ] = $mk;
-		}
-	}
-	$bets  = kt_bets( $order );
+	$base  = kt_predict( $entries, $jcd, $courses, count( $ex ) === count( $entries ) ? $ex : array() );
+	$prob  = $base['prob'];
+	$order = $base['order'];
+	$marks = $base['marks'];
+	$bets  = $base['bets'];
 	$table = (array) ( $odds['odds'] ?? array() );
 	$ev    = array();
 	foreach ( $bets as $bt ) {
 		[ $a, $b, $c ] = array_map( 'intval', explode( '-', $bt ) );
-		$pp           = kt_trifecta_prob( $prob, $a, $b, $c );
+		$pp           = kt_tri_prob( $prob, $a, $b, $c );
 		$ev[ $bt ]    = array( 'prob' => $pp, 'odds' => $table[ $bt ] ?? null, 'ev' => isset( $table[ $bt ] ) ? $pp * $table[ $bt ] : null );
 	}
 	// 期待値の高い買い目(見込みが5%以上の組み合わせから。細かい組み合わせほど見込みの誤差が大きいため)
 	$value = array();
 	foreach ( $table as $bt => $o ) {
 		[ $a, $b, $c ] = array_map( 'intval', explode( '-', $bt ) );
-		$pp           = kt_trifecta_prob( $prob, $a, $b, $c );
+		$pp           = kt_tri_prob( $prob, $a, $b, $c );
 		if ( $pp >= 0.05 ) {
 			$value[ $bt ] = array( 'prob' => $pp, 'odds' => $o, 'ev' => $pp * $o );
 		}

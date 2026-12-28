@@ -42,31 +42,9 @@ function kt_lane_prob( array $boats ) {
 	return array_map( fn( $x ) => $x / $s, $p );
 }
 
-/** モデルの材料ごとの効き(対数スケール。kt_predict と同じ式を分解したもの) */
-function kt_factor_parts( array $entries ) {
-	$m     = kt_model();
-	$power = array();
-	foreach ( $entries as $b => $e ) {
-		$loc         = $e['loc_win'] > 0 ? $e['loc_win'] - $e['nat_win'] : 0;
-		$power[ $b ] = array(
-			'勝率'   => $e['nat_win'],
-			'当地成績' => $m['local'] * $loc,
-			'モーター' => $m['motor'] * ( $e['motor_2'] - 33 ),
-			'級別'   => $m['class'][ $e['class'] ] ?? 0,
-		);
-	}
-	$mean = array();
-	foreach ( array( '勝率', '当地成績', 'モーター', '級別' ) as $k ) {
-		$mean[ $k ] = array_sum( array_column( $power, $k ) ) / max( 1, count( $power ) );
-	}
-	$out = array();
-	foreach ( $power as $b => $pw ) {
-		$out[ $b ] = array( '枠' => log( $m['lane'][ $b ] ?? 0.05 ) );
-		foreach ( $pw as $k => $v ) {
-			$out[ $b ][ $k ] = $m['k'] * ( $v - $mean[ $k ] );
-		}
-	}
-	return $out;
+/** モデルの材料ごとの効き(対数スケール・6艇の平均との差。kt_predict と同じ式を分解したもの) */
+function kt_factor_parts( array $entries, $jcd = '' ) {
+	return kt_m2_scores( $entries, $jcd )['parts'];
 }
 
 /**
@@ -169,7 +147,7 @@ function kt_verify_race( array $r, $which = 'pred' ) {
 	// 材料のずれ(◎が勝てなかったとき、◎と1着艇の差を材料ごとに)
 	$entries = $r['program']['entries'] ?? array();
 	if ( $winner && $winner !== $honmei && isset( $entries[ $honmei ], $entries[ $winner ] ) ) {
-		$parts = kt_factor_parts( $entries );
+		$parts = kt_factor_parts( $entries, (string) $r['jcd'] );
 		foreach ( $parts[ $honmei ] as $k => $x ) {
 			$d = $x - ( $parts[ $winner ][ $k ] ?? 0 );
 			if ( $d > 0.15 ) {

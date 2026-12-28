@@ -10,6 +10,9 @@ function apply_filters( $h, $v ) { global $KT_OVERRIDE; return $KT_OVERRIDE ? ar
 $base = dirname( __DIR__ ) . '/sites/kyotei/plugins/kyotei-tools/includes/';
 require $base . 'lzh.php';
 require $base . 'parse.php';
+function get_option( $k, $d = false ) { return array(); }
+function update_option( ...$a ) {}
+require $base . 'model2.php';
 require $base . 'predict.php';
 
 $dir = $argv[1] ?? '.';

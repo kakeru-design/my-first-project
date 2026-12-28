@@ -1,9 +1,9 @@
 <?php
 /**
  * データ予想
- * 枠番(艇番)ごとの基本の1着率に、選手の勝率・当地成績・級別・モーターの2連対率を足して
- * 6艇それぞれの1着の見込み(確率)を出す。重みは過去約6,300レースで、予想の%と実際の1着率が合うように調整した値。
- * 印: ◎○▲△ / 買い目: 3連単 ◎-○▲-○▲△(4点)
+ * 6艇それぞれの1着の見込み(確率)を出す。材料と重みは model2.php(2026年12月に作り直し)。
+ * 印: ◎○▲△ / 買い目: 3連単で見込みの高い4点(kt_bets_by_prob)
+ * kt_model() は、枠だけの基準(検証の比較用)と全国平均の枠の強さに使う。
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -23,33 +23,20 @@ function kt_model() {
 }
 
 /**
+ * 6艇の1着の見込み・印・買い目(モデルは model2.php)
  * @param array  $entries 番組表の6艇(艇番 => 選手)
- * @param string $jcd     場コード(あれば、場ごとの枠の強さを使う。kt_lane_rate())
+ * @param string $jcd     場コード(場ごとの枠の強さを使う。kt_lane_rate())
  * @param array  $courses 艇番 => 進入コース(展示の進入。あれば場ごとのコースの強さを使う)
+ * @param array  $exhibit 艇番 => 展示タイム(6艇そろっていれば直前予想のモデル)
  * @return array{prob: array<int, float>, marks: array<int, string>, order: int[], conf: float, bets: string[]}
  */
-function kt_predict( array $entries, $jcd = '', array $courses = array() ) {
-	$m = kt_model();
+function kt_predict( array $entries, $jcd = '', array $courses = array(), array $exhibit = array() ) {
 	if ( ! $entries ) {
 		return array( 'prob' => array(), 'marks' => array(), 'order' => array(), 'conf' => 0, 'bets' => array() );
 	}
-	$power = array();
-	foreach ( $entries as $b => $e ) {
-		$loc         = $e['loc_win'] > 0 ? $e['loc_win'] - $e['nat_win'] : 0;
-		$power[ $b ] = $e['nat_win'] + $m['local'] * $loc + $m['motor'] * ( $e['motor_2'] - 33 ) + ( $m['class'][ $e['class'] ] ?? 0 );
-	}
-	$mean  = array_sum( $power ) / count( $power );
-	$score = array();
-	foreach ( $power as $b => $p ) {
-		if ( '' !== (string) $jcd && function_exists( 'kt_lane_rate' ) ) {
-			$lane = isset( $courses[ $b ] ) ? kt_lane_rate( $jcd, $courses[ $b ], 'c' ) : kt_lane_rate( $jcd, $b, 'w' );
-		} else {
-			$lane = $m['lane'][ $b ] ?? 0.05;
-		}
-		$score[ $b ] = log( max( 1e-6, $lane ) ) + $m['k'] * ( $p - $mean );
-	}
-	$max = max( $score );
-	$sum = 0;
+	$score = kt_m2_scores( $entries, $jcd, $courses, $exhibit )['score'];
+	$max   = max( $score );
+	$sum   = 0;
 	foreach ( $score as $b => $s ) {
 		$score[ $b ] = exp( $s - $max );
 		$sum        += $score[ $b ];
@@ -68,11 +55,12 @@ function kt_predict( array $entries, $jcd = '', array $courses = array() ) {
 		'marks' => $marks,
 		'order' => $order,
 		'conf'  => $prob[ $order[0] ],
-		'bets'  => kt_bets( $order ),
+		'bets'  => count( $order ) >= 4 ? kt_bets_by_prob( $prob, 4 ) : array(),
+		'model' => 2,
 	);
 }
 
-/** 3連単 ◎-○▲-○▲△ の4点 */
+/** 3連単 ◎-○▲-○▲△ の4点(2026年12月までの買い目の決め方。いまは kt_bets_by_prob) */
 function kt_bets( array $order ) {
 	if ( count( $order ) < 4 ) {
 		return array();
