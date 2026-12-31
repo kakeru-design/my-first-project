@@ -2,7 +2,7 @@
 /**
  * Plugin Name: FANZA Connector
  * Description: FANZA(DMM Webサービス API v3)から女優・作品情報を取得して表示する。トップの「イチオシ女優」は 設定 → FANZA連携 から差し替え可能。
- * Version: 0.15.3
+ * Version: 0.15.4
  * Requires PHP: 8.0
  *
  * ショートコード:
@@ -24,7 +24,7 @@ const FZ_OPTION       = 'fanza_connector';
 const FZ_MAX_FEATURED = 8;
 const FZ_API_BASE     = 'https://api.dmm.com/affiliate/v3/';
 const FZ_PLUGIN_FILE  = __FILE__;
-const FZ_VERSION      = '0.15.3';
+const FZ_VERSION      = '0.15.4';
 
 require_once __DIR__ . '/includes/price-tracker.php';
 require_once __DIR__ . '/includes/goods.php';
@@ -33,6 +33,7 @@ require_once __DIR__ . '/includes/pages.php';
 require_once __DIR__ . '/includes/item-pages.php';
 require_once __DIR__ . '/includes/gacha.php';
 require_once __DIR__ . '/includes/extras.php';
+require_once __DIR__ . '/includes/cache.php';
 
 /* ==================================================================
  * 設定
