@@ -40,3 +40,20 @@ add_action(
 
 // 毎朝の価格の記録のあと、保存したページを全部消す(新しい価格で作り直させる)
 add_action( FZ_PT_CRON_HOOK, fn() => do_action( 'litespeed_purge_all' ), 99 );
+
+// このプラグインのREST(ガチャなど)は毎回ちがう結果を返すので、ページキャッシュに保存させない
+add_filter(
+	'rest_post_dispatch',
+	function ( $res, $server, $req ) {
+		if ( 0 === strpos( (string) $req->get_route(), '/fanza/v1/' ) ) {
+			do_action( 'litespeed_control_set_nocache', 'fanza-connector: random result' );
+			if ( $res instanceof WP_REST_Response ) {
+				$res->header( 'Cache-Control', 'no-store, max-age=0' );
+				$res->header( 'X-LiteSpeed-Cache-Control', 'no-cache' );
+			}
+		}
+		return $res;
+	},
+	10,
+	3
+);
