@@ -9,6 +9,6 @@
   <g transform="translate(60 410)"><rect width="520" height="84" rx="18" fill="#fff" stroke="#d9e1ee" stroke-width="3"/>
   <text x="26" y="52" font-family="Noto Sans JP, sans-serif" font-size="28" fill="#1b2333">「でも風6mだよ？」</text></g>
   <clipPath id="lc"><circle cx="650" cy="452" r="62"/></clipPath><circle cx="650" cy="452" r="66" fill="#fff" stroke="#d9e1ee" stroke-width="3"/><image href="log-fullbody.webp" x="578" y="362" width="144" height="180" clip-path="url(#lc)"/>
-  <clipPath id="sc"><rect x="790" y="60" width="370" height="440" rx="28"/></clipPath><image href="saya-icon.webp" x="760" y="60" width="440" height="440" clip-path="url(#sc)" preserveAspectRatio="xMidYMid slice"/>
-  <text x="60" y="600" font-family="Noto Sans JP, sans-serif" font-size="20" fill="#5b6475">競艇解析 公式キャラクター サヤ（AIで作画した架空のキャラクター） ※舟券は20歳から</text>
+  <clipPath id="sc"><rect x="790" y="60" width="370" height="440" rx="28"/></clipPath><image href="minamo-icon.webp" x="760" y="60" width="440" height="440" clip-path="url(#sc)" preserveAspectRatio="xMidYMid slice"/>
+  <text x="60" y="600" font-family="Noto Sans JP, sans-serif" font-size="20" fill="#5b6475">競艇解析 公式キャラクター 水瀬ミナモ ※舟券は20歳から</text>
 </svg>
