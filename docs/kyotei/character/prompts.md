@@ -4,7 +4,7 @@
 
 ## 共通の設定(英語のほうが安定する)
 ```
-Original character "Minamo", a data analyst for a boat-race statistics website.
+Original character "Minamo", the official mascot and data analyst of a boat-race statistics website committee.
 Japanese woman in her early 20s, shoulder-length straight black hair with side-swept bangs, calm friendly eyes (dark blue),
 light headset with a small microphone, royal blue (#0b5fd6) zip-up windbreaker with a small white "DATA" patch,
 white t-shirt underneath, holding a tablet showing bar charts.
