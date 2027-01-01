@@ -62,8 +62,8 @@ add_action(
 );
 
 /** X・Threads用の「今日の注目レース」投稿文 */
-function kt_sns_text() {
-	$ymd = kt_today()->format( 'Ymd' );
+function kt_sns_text( $ymd = '' ) {
+	$ymd = $ymd ?: kt_today()->format( 'Ymd' );
 	$day = kt_get_day( $ymd );
 	if ( ! $day ) {
 		return '';
@@ -75,14 +75,13 @@ function kt_sns_text() {
 		}
 	}
 	usort( $all, fn( $a, $b ) => $b['pred']['conf'] <=> $a['pred']['conf'] );
-	$lines = array( kt_date_label( $ymd ) . 'のデータ注目レース' );
+	$lines = array( 'おはようございます、競艇解析のミナモです。', kt_date_label( $ymd ) . 'の注目はこの3レース' );
 	foreach ( array_slice( $all, 0, 3 ) as $r ) {
 		$lines[] = '・' . kt_venues()[ $r['jcd'] ] . $r['rno'] . 'R(' . $r['program']['deadline'] . ')◎' . $r['pred']['order'][0] . '号艇 ' . round( 100 * $r['pred']['conf'] ) . '%';
 	}
-	$lines[] = '';
-	$lines[] = '全レースの予想と的中実績はこちら';
+	$lines[] = '外れも含めた成績はこちら👇';
 	$lines[] = home_url( '/' );
-	$lines[] = '#競艇 #ボートレース #競艇予想';
+	$lines[] = '#競艇 #ボートレース';
 	return implode( "\n", $lines );
 }
 
@@ -179,7 +178,9 @@ function kt_render_admin() {
 		<?php echo kt_note_admin_html(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		<?php echo kt_member_admin_html(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		<?php
-		echo kt_copy_box_html( 'kt-sns', '今日のSNS投稿文(X・Threads)', kt_sns_text(), 9, true, '今日の番組表がまだ取り込まれていません。' ); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo '<p>投稿文は、公式キャラクター「水瀬ミナモ」の口調です(設定: docs/kyotei/character.md)。アイコン用の画像は plugins/kyotei-tools/assets/chara/ にあります。</p>';
+		echo kt_copy_box_html( 'kt-sns', '今日の注目レース(朝に投稿)', kt_sns_text(), 9, true, '今日の番組表がまだ取り込まれていません。' ); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo kt_copy_box_html( 'kt-sns-report', '昨日の結果報告(朝に投稿・外れも含む)', kt_sns_report_text(), 11, true, '昨日の結果がまだ取り込まれていません(毎朝7時ごろに取り込みます)。' ); // phpcs:ignore WordPress.Security.EscapeOutput
 		echo kt_copy_box_html( 'kt-ch-today', '1万円チャレンジの宣伝文(今日の3レース・朝に投稿)', kt_challenge_sns_text( 'today' ), 12, true, '今日のチャレンジのレースがまだ決まっていません(前日21時か、今日の朝7時半ごろに決まります)。' ); // phpcs:ignore
 		echo kt_copy_box_html( 'kt-ch-result', '1万円チャレンジの宣伝文(結果・夜か翌朝に投稿)', kt_challenge_sns_text( 'result' ), 12, true, 'まだ結果が出そろった日がありません。' ); // phpcs:ignore
 		?>

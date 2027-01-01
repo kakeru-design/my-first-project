@@ -158,7 +158,7 @@ function kt_prerace_html( array $r ) {
 		return '';
 	}
 	$b   = $p2['before'];
-	$out = '<section class="kt-section kt-prerace"><h2 class="kt-h2">直前予想<small>' . esc_html( wp_date( 'G:i', (int) $p2['made_at'] ) ) . '時点の展示・オッズ</small></h2>';
+	$out = '<section class="kt-section kt-prerace"><h2 class="kt-h2">直前予想<small>' . esc_html( wp_date( 'G:i', (int) $p2['made_at'] ) ) . '時点の展示・オッズ</small></h2>' . ( function_exists( 'kt_chara_prerace_html' ) ? kt_chara_prerace_html( $r ) : '' );
 	$ex   = array_map( fn( $x ) => ! empty( $x['exhibit'] ) ? $x['exhibit'] : null, $b['boats'] ?? array() );
 	$sts  = array_map( fn( $x ) => ( $v = kt_st_value( $x['st'] ?? '' ) ) !== null && $v >= 0 ? $v : null, $b['boats'] ?? array() );
 	$bex  = kt_best_boats( $ex, 'min' );

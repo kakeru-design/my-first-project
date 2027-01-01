@@ -373,3 +373,10 @@ details.kt-venue-day .kt-races, details.kt-venue-day .kt-venue-event { margin: 0
 .kt-anim-btns button.is-result.is-on { background: #e03131; }
 .kt-anim-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 8px 0 0; font-size: .72rem; color: var(--c-muted, #666); }
 .kt-anim-again { padding: 4px 10px; border: 1px solid var(--c-border, #ccd); border-radius: 6px; background: #fff; font: inherit; font-size: .78rem; cursor: pointer; }
+
+/* 公式キャラクター ミナモの吹き出し */
+.kt-chara{display:flex;align-items:flex-start;gap:10px;margin:12px 0}
+.kt-chara img{flex:none;width:56px;height:56px;border-radius:50%;object-fit:cover;background:#f1f5fc;border:2px solid #d9e1ee}
+.kt-chara p{position:relative;margin:0;padding:10px 12px;background:#f1f5fc;border:1px solid #d9e1ee;border-radius:12px;font-size:.92em;line-height:1.6}
+.kt-chara p::before{content:"";position:absolute;left:-7px;top:18px;width:12px;height:12px;background:#f1f5fc;border-left:1px solid #d9e1ee;border-bottom:1px solid #d9e1ee;transform:rotate(45deg)}
+.kt-chara p b{display:block;font-size:.8em;color:#0b5fd6;margin-bottom:2px}

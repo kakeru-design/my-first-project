@@ -600,7 +600,7 @@ function kt_race_html( array $r ) {
 			}
 		}
 		$out .= '</dl>';
-		$out .= '<p class="kt-verdict ' . ( ! empty( $s['bet_hit'] ) ? 'is-hit' : '' ) . '">' . ( ! empty( $s['bet_hit'] ) ? '3連単 的中(' . esc_html( $combo ) . ' ' . esc_html( number_format( $yen ) ) . '円)' : 'データ予想の3連単は不的中' ) . ' / 本命◎は' . ( ! empty( $s['win_hit'] ) ? '1着' : '1着ならず' ) . '</p></section>';
+		$out .= '<p class="kt-verdict ' . ( ! empty( $s['bet_hit'] ) ? 'is-hit' : '' ) . '">' . ( ! empty( $s['bet_hit'] ) ? '3連単 的中(' . esc_html( $combo ) . ' ' . esc_html( number_format( $yen ) ) . '円)' : 'データ予想の3連単は不的中' ) . ' / 本命◎は' . ( ! empty( $s['win_hit'] ) ? '1着' : '1着ならず' ) . '</p>' . kt_chara_result_html( $r ) . '</section>';
 	}
 	$out .= ( $r['result'] ? $mv : '' ) . '</div>' . $vote . kt_race_tabs_js();
 

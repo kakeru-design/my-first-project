@@ -145,6 +145,7 @@ function kt_tenkai_html( array $r ) {
 	}
 	$out  = '<section class="kt-section kt-tenkai"><h2 class="kt-h2">展開予測<small>' . ( 'pred2' === $t['which'] ? '直前予想(展示の進入)から' : '朝の予想から' ) . '</small></h2>';
 	$out .= '<p class="kt-tenkai-main">' . esc_html( kt_tenkai_text( $t ) ) . '</p>';
+	$out .= function_exists( 'kt_chara_tenkai_html' ) ? kt_chara_tenkai_html( $r, $t ) : '';
 	$out .= kt_tenkai_anim_html( $r, $t );
 	$out .= '<p class="kt-tenkai-course"><b>進入の想定</b>' . esc_html( implode( ' ', str_split( kt_tenkai_courses_text( $t ) ) ) ) . ( 'exhibit' === $t['source'] ? '(スタート展示の進入)' : '(枠なり)' ) . '</p>';
 	$out .= '<ul class="kt-kima">';
